@@ -16,9 +16,13 @@
 
 *Depends on:* REG-ER-UX2 (design); REG-ER-02; REG-ER-07 (Mule API).
 
+*Forms & documents (NIS):* the bulk employee list is the digital equivalent of Form **R400F5 R0** — "List of Employed Persons for Registration" (with **R400F5A R0** continuation sheets); each employee row corresponds to a Form **R400F4 R0** (employee registration).
+
 *Acceptance Criteria:*
 - Given the employees step, when the user downloads the template and uploads a CSV, then columns are mapped and per-row pass/fail is reported.
 - Given valid rows, then employee draft records are created; given malformed rows, then they are listed with reasons without failing the whole batch.
+- Given an employer-initiated employee registration, then a DECLARATION/CONSENT step exists per employee — the digital equivalent of the legacy requirement that each employee SIGNS their own R400F4 (or makes a witnessed mark if unable to write, REG-PROC-8). Each listed employee is notified to confirm/complete their record (or, where the employee cannot act digitally, an attested paper declaration is captured at verification) BEFORE their number is issued.
+- The exact consent mechanism (employee e-confirmation vs attested declaration at card collection) is a policy value to confirm with NIS (SOFT-02); the system supports both, and no employee record reaches sign-off without a recorded declaration.
 
 *States:* Load, OK, FErr(row), SysErr, Off.
 *Coverage (traceability):* FR-14; touchpoint T-ER2.

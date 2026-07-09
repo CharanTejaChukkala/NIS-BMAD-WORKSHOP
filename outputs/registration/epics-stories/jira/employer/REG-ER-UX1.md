@@ -10,7 +10,7 @@
 *Screens:* P-07 Business details, P-08 Contact & address, P-11 Documents, P-12 Review & submit, P-17 Confirmation.
 
 *Fields to design (per screen):*
-- P-07: legal business name; Trade Name; entity type (sole trader | partnership | incorporated | cooperative); TIN; business-registration/incorporation number; compliance district; industry code; sector code; region/district.
+- P-07: legal business name; Trade Name; entity type (sole trader | partnership | incorporated | cooperative); TIN; business-registration/incorporation number; business-activity description (free text); region/district (address). NOTE: Compliance District / Industry / Sector codes are OFFICER-assigned during review (legacy "FOR OFFICIAL USE ONLY", REG-PROC-6) — do NOT design them as applicant inputs; design the officer classification into the console (O-04).
 - P-08: contact person; telephone; e-mail; business address (up to 3 lines).
 - P-11: entity-type document checklist (business registration/incorporation, TIN certificate, ID); upload control (PDF/JPG/PNG, <=5MB).
 - P-12: read-only summary; Privacy Policy & Terms acceptance; submit.

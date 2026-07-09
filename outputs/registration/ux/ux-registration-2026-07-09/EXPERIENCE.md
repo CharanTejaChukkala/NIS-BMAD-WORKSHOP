@@ -24,7 +24,8 @@ sources:
 **Three surfaces** (per AD-2 / AD-17 / AD-20):
 
 1. **React public portal** — applicants & employers, in-browser, in Guyana. Captures PII directly to the
-   on-prem ODS via MuleSoft (never Salesforce). Auth via **Keycloak** hosted pages (OIDC + PKCE, AD-18).
+   on-prem ODS via MuleSoft (never Salesforce). Auth screens are **our own React screens** (NIS-branded);
+   **Keycloak is backend-only** — identity store + token issuer, no hosted pages (AD-18, amended).
 2. **Salesforce officer console** (Lightning) — NIS staff. Holds/displays **non-PII process state only**
    (case id, type, office, status, approver, timestamps). Officer SSO via Keycloak.
 3. **Embedded on-prem PII panel** — a component inside the console that fetches/writes PII **client-side**
@@ -48,16 +49,16 @@ Legend: each screen cites its **touchpoint** and the source nodes for its conten
 | # | Screen | Touchpoint | Content / key elements | Source |
 |---|---|---|---|---|
 | P-01 | Portal landing / start | — (entry) | Sign in · Register · language; "what you'll need" | `[ASSUMPTION]` |
-| P-02 | Create account | T-ER1 / T-EE1 | Keycloak-hosted sign-up (email, password) **+ bot challenge** | REG-FRM-8/6, REG-01/FR-01, AD-18 |
-| P-03 | Sign in | T-VC1 + all | Keycloak-hosted login | REG-FRM-7/9, AD-18 |
-| P-04 | Password reset | — | Keycloak-hosted "request new password" | REG-FRM-7/9 |
+| P-02 | Create account | T-ER1 / T-EE1 | **Our React screen**: full name, e-mail (username), password + confirm (policy feedback), accept-terms, **bot challenge**. Minimal by design — identity/PII lives in the wizard, not signup. Creates the user in Keycloak via the Mule-fronted API | REG-FRM-8/6, REG-01/FR-01, AD-18 |
+| P-03 | Sign in | T-VC1 + all | **Our React screen**: e-mail, password, forgot-password link. Keycloak verifies & issues the token (backend-only) | REG-FRM-7/9, AD-18 |
+| P-04 | Password reset | — | **Our React screen**: e-mail → reset link → new password + confirm | REG-FRM-7/9 |
 | P-05 | Applicant dashboard | T-ER3/T-EE-entry | My registrations, status chips, resume draft, start new | REG-04/FR-25 |
 | P-06 | Registration type select | T-ER2/T-EE2 entry | Employer · Employed person · (Self-employed / VC light) | S-2a personas |
 
 ### A1. Employer registration wizard — J-ER (T-ER2, `P_ER_SUBMIT`)
 | # | Screen | Content / key elements | Source |
 |---|---|---|---|
-| P-07 | Business details | Legal name, **Trade Name**, entity type (sole trader/partnership/incorporated/cooperative → drives checklist), TIN, business-registration/incorporation no., compliance district / industry code / sector code, region/district — **real-time validation** (TIN format, date, region lookup) | R400F1 (FRM-2)/REG-PROC-6, REG-EXP-060, FR-05/06/06a, REG-EXP-064 |
+| P-07 | Business details | Legal name, **Trade Name**, entity type (sole trader/partnership/incorporated/cooperative → drives checklist), TIN, business-registration/incorporation no., **business-activity description** (free text → legacy ACTIVITY_TYPE), region/district (address) — **real-time validation** (TIN format, date, region lookup). *Compliance District / Industry / Sector codes are OFFICER-assigned (legacy "FOR OFFICIAL USE ONLY", REG-PROC-6) — not applicant inputs; see O-04* | R400F1 (FRM-2)/REG-PROC-6, REG-EXP-060, FR-05/06/06a, REG-EXP-064 |
 | P-08 | Contact & address | Contact person, telephone, email, business address(es) | REG-FRM-8, ER_BASIC (REG-DE-26) |
 | P-09 | Employees (optional) | Add existing employees: manual rows **or** bulk CSV | FR-14, REG-EXP-065 |
 | P-10 | Bulk CSV upload & validation | Upload, column mapping, per-row validation results, error report | FR-14, REG-EXP-065 |
@@ -97,7 +98,7 @@ Legend: each screen cites its **touchpoint** and the source nodes for its conten
 | O-01 | Officer home / dashboard | T-OFF1 | My queues, SLA-breach alerts, counts by office/type | REG-04, REG-EXP-061 |
 | O-02 | Case queue / list | T-OFF1 (`P_REG_CASE`) | Territory/office/type/status filters, routing, assignment | REG-PROC-7, AD-7 |
 | O-03 | Case detail (chrome) | T-OFF1 | case_id, type, office, status, timeline, approver, actions — **hosts the PII panel** | AD-17/AD-20 |
-| O-04 | Document verification workspace | T-OFF2 (`P_REG_DOCVERIFY`) | Required-docs checklist by type, verify/flag actions (docs shown in panel) | REG-BR-2, REG-07, FR-28 |
+| O-04 | Document verification & classification workspace | T-OFF2 (`P_REG_DOCVERIFY`) | Required-docs checklist by type, verify/flag actions (docs shown in panel); **for employer cases: officer assigns Compliance District / Industry Code / Sector Code** from governed lists (legacy "FOR OFFICIAL USE ONLY", REG-PROC-6) | REG-BR-2, REG-07, FR-28, REG-PROC-6 |
 | O-05 | Duplicate review | T-OFF4 | **Non-PII verdict** (name+DOB / business+owner) + "compare" → panel | FR-13, REG-EXP-062 |
 | O-06 | Sign-off / approval action | T-OFF4 (`P_REG_APPROVE`) | Persona-appropriate authority (Records Supervisor / Inspector chain / GM-for-VC); triggers ODS mint | REG-PROC-7/8, AD-5, REG-BR-4 |
 | O-07 | Issuance confirmation | T-OFF4 | Case → **Registered**; number issued (in ODS); certificate/credential dispatch | REG-PROC-8, REG-09, REG-EXP-064 |

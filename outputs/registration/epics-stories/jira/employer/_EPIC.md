@@ -68,6 +68,22 @@ ACCESSIBILITY FLOOR: WCAG 2.1 AA — full keyboard, screen-reader labels, focus 
 
 VISUAL: theme via design tokens; final NIS brand pending (BLOCKED: brand not yet supplied).
 
+===================== FORMS & DOCUMENTS (NIS, from records) =====================
+The online employer flow digitizes / generates these actual NIS forms:
+- R400F1 R1 — "Application for Registration as Employer" (the employer registration form itself).
+- R400F2 R0 — "Notification of Registration of Employer" (generated + emailed on approval; carries the Employer Registration Number).
+- R400F5 R0 — "List of Employed Persons for Registration" (bulk employee enrolment) + R400F5A R0 continuation sheet.
+- R400F4 R0 — employee registration form (one per existing employee, submitted with the employer's list).
+- R400F6 R0 — Social Security Card (issued to each registered employee).
+
+Required documents at employer registration (Records Section list):
+- application form (R400F1 R1); business registration OR certificate of incorporation / corporation documents; TIN certificate; one form of ID (ID card | valid passport | driver's licence | new Government ID).
+- State-allowance employers (e.g. a judge employing domestic staff): form R400F1 R1 + ID only (no business registration).
+
+Reference lookups (governed reference data): REGIONS_OF_GUYANA, WARDS_DISTRICTS_IN_GUYANA (applicant address), entity types, COUNTRIES (ISO 3166) — applicant-facing; SECTOR_CODES (ILO) and ILO_INDUSTRIAL_CLASSES — OFFICER-facing classification (assigned during review per REG-PROC-6 "FOR OFFICIAL USE ONLY", never applicant-entered; applicant supplies a free-text business-activity description → legacy ACTIVITY_TYPE).
+
+Number: the Employer Registration Number is minted by the ODS (legacy CHK_FOR_UPDATE procedure over the TB_NEXT_NEWNO counter).
+
 ===================== BLOCKERS (relevant) =====================
 - Privacy Policy & Terms text (go-live blocker) — affects Story REG-ER-06.
 - GM digital-signature legal standing (go-live) — affects certificate issuance.

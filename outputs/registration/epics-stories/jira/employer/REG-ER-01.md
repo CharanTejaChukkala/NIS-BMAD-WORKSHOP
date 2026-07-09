@@ -5,19 +5,25 @@
 
 **Description:**
 ```
-*Description:* The employer creates an account and signs in through the shared Keycloak SSO from the React public portal, so they can start and resume a registration.
-*Layer / Team:* React (public portal); integrates Keycloak-hosted auth pages.
-*Screens:* P-01 landing, P-02 create account, P-03 sign in, P-04 password reset, P-05 dashboard.
+*Description:* The employer creates an account and signs in on OUR OWN React screens (NIS-branded). Keycloak is the identity store + token issuer ONLY — it hosts no screens; our signup screen creates the user via the Mule-fronted Keycloak registration API, and login exchanges credentials for a Keycloak-issued token.
+*Layer / Team:* React (public portal) + Mule (auth endpoints) + Keycloak (backend).
+*Screens (ours):* P-01 landing, P-02 create account, P-03 sign in, P-04 password reset, P-05 dashboard.
 
-*Interface (this story):* OIDC Authorization-Code + PKCE against Keycloak (client `portal`). After login the SPA holds a short-lived bearer token (role + office claims) used on all Experience API calls. No password stored by the app.
+*Fields:*
+- P-02 Create account: full name; e-mail address (username); password; confirm password; accept-terms checkbox; bot challenge (CAPTCHA/risk). NOTE: identity/PII (DOB, mother's maiden name, NIS number, etc.) is captured in the registration WIZARD (P-07+/P-13+), NOT at signup — do not replicate the legacy portal's heavy signup form.
+- P-03 Sign in: e-mail; password; "forgot password" link.
+- P-04 Password reset: e-mail -> reset link -> new password + confirm.
 
-*Depends on:* Foundation — Keycloak realm & clients; bot-mitigation control (both are separate stories).
+*Interface (this story):* signup -> Experience API -> Keycloak registration/Admin API (never browser->Admin-API direct); login -> Keycloak token issuance (grant pattern per dev-lead decision; Keycloak verifies every credential and issues every token); the SPA then holds a short-lived bearer token (role + office claims) for all API calls. Password policy (length/complexity/lockout) is Keycloak realm config (SOFT-02).
+
+*Depends on:* Foundation — Keycloak realm & clients (REG-FND-01); bot mitigation (REG-FND-03); UX design (REG-DOC-UX2 auth screens).
 
 *Acceptance Criteria:*
-- Given the portal, when the employer creates an account, then a Keycloak PKCE flow completes and a bot challenge must pass.
-- Given valid credentials, when they sign in, then they land on the dashboard (P-05) showing their registrations and status.
-- Given an expired session, when it lapses, then re-authentication is prompted via a modal and any in-progress draft is preserved.
-- Given invalid credentials, then the Keycloak error is shown on the hosted page.
+- Given P-02, when the employer submits full name, e-mail, password + confirm and passes the bot challenge, then the account is created in Keycloak (via the Mule-fronted API) and they can sign in; the app itself never stores or verifies the password.
+- Given P-03 with valid credentials, then a Keycloak-issued token is obtained and they land on the dashboard (P-05) showing their registrations and status.
+- Given P-04, then a reset e-mail flow completes and the new password works.
+- Given invalid input (bad e-mail format, weak password, mismatch), then inline field errors + error summary appear (standard validation pattern — no popup).
+- Given an expired session, then re-authentication is prompted via a modal and any in-progress draft is preserved.
 
 *States:* OK, FErr, SysErr, Modal(session-expiry). (Definitions in the Epic.)
 *Coverage (traceability):* FR-01 (bot mitigation), FR-02 (Keycloak SSO); employer touchpoint T-ER1.

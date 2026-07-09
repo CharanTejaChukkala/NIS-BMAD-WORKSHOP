@@ -12,6 +12,8 @@
 
 *Depends on:* Foundation — case-model scaffolding; Mule API (REG-ER-07).
 
+*Forms & documents (NIS):* the case drives generation of Form **R400F2 R0** (Notification of Registration of Employer) on approval; Social Security Cards **R400F6 R0** are issued to the employer's registered employees.
+
 *Acceptance Criteria:*
 - Given a submitted employer registration, then a Registration_Case__c is created with only non-PII fields + an opaque ODS reference (no name/TIN/address on any object).
 - Given the case, then it routes by office/territory through the employer approval process to sign-off (handled in the Officer epic).

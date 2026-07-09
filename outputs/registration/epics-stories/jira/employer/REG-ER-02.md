@@ -8,7 +8,8 @@
 *Description:* The employer enters business details on the first wizard step with inline validation, so errors are caught before submission and the draft is saved to the on-prem ODS.
 *Layer / Team:* React (public portal).
 *Screen:* P-07 Business details.
-*Fields:* legal business name; Trade Name; entity type (sole trader | partnership | incorporated | cooperative); TIN; business-registration/incorporation number; compliance district; industry code; sector code; region/district.
+*Fields:* legal business name; Trade Name; entity type (sole trader | partnership | incorporated | cooperative); TIN; business-registration/incorporation number; **business-activity description** (free text, maps legacy ACTIVITY_TYPE); region/district (address).
+*IMPORTANT (from records, REG-PROC-6):* Compliance District / Industry Code / Sector Code are "FOR OFFICIAL USE ONLY" — assigned by the NIS OFFICER during review (see REG-OFF-04), NOT entered by the applicant. The applicant only describes their business activity.
 
 *Interface (this story):*
 - GET /reference/{entityTypes|regions|districts|sectors|industryCodes} to populate pick-lists.
@@ -16,6 +17,8 @@
 - Validation is authoritative server-side; client checks are UX hints.
 
 *Depends on:* REG-ER-UX1 (design); REG-ER-01 (account); REG-ER-07 (Mule API); REG-ER-09 (ODS schema).
+
+*Forms & documents (NIS):* this screen digitizes Form **R400F1 R1** — "Application for Registration as Employer".
 
 *Acceptance Criteria:*
 - Given P-07, when the employer enters the fields, then TIN (9-digit), e-mail, date, and region/district validate on blur with an inline marker plus a form-level error summary (no popup for validation).
@@ -26,5 +29,5 @@
 
 *States:* Load, OK, FErr, SysErr, Off, Block. (Definitions in the Epic.)
 *Coverage (traceability):* FR-04, FR-05, FR-06 (Trade Name), FR-06a (group/branch); touchpoint T-ER2.
-*Blockers:* exact per-field validation rules/lengths to confirm with NIS.
+*Blockers:* SOFT-03 (exact per-field validation rules/lengths to confirm with NIS).
 ```

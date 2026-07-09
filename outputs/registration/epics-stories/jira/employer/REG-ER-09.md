@@ -14,6 +14,7 @@
 - reg_employer_basic2(regno FK, ownership_code, previous_owner, date_of_acquisition, date_of_incorporation, ...)
 - reg_employer_owner(regno FK, name, title, phone); reg_employer_tin(regno FK, tin); reg_employer_note(regno FK, date_note, note, initials)
 - UTF-8, extended lengths; Trade Name first-class.
+*Data-model note:* the ER_* fields above are the LEGACY NIMS schema — the migration SOURCE + data to preserve, NOT a prescribed target. The ODS canonical schema is a design deliverable that MAY normalize/improve structure, preserving the data + invariants.
 
 *Depends on:* Foundation — ODS provisioning; reference data.
 
@@ -21,7 +22,8 @@
 - Given the schema, then it holds the legacy ER_* fields field-for-field with UTF-8/extended lengths and a Trade Name field.
 - Given a write, then format/range validation runs at capture; draft records are allowed (status=draft).
 - All employer PII lives here, on-prem — never in Salesforce.
+- This story also OWNS the employer duplicate-match implementation (business-name + owner-name matching logic behind POST /duplicate-check) — REG-ER-07 only forwards; the matching runs here.
 
-*Coverage (traceability):* FR-06 (Trade Name), FR-32/33 (governed/Unicode), data-quality-at-capture, PII residency (Guyana).
-*Blockers:* exact per-field validation rules/lengths to confirm.
+*Coverage (traceability):* FR-06 (Trade Name), FR-32/33 (governed/Unicode), NFR-05 (data-quality-at-capture), NFR-11 (PII residency).
+*Blockers:* SOFT-03 (exact per-field validation rules/lengths); ODS schema is a design deliverable (may improve on legacy).
 ```

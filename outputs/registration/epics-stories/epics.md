@@ -242,395 +242,165 @@ lifetime self-service forms. Several items blocked (BLK-03 foreign-national, BLK
 Executable verification of the NFR invariants feature ACs assert — data-residency negative test, WCAG 2.1 AA, low-bandwidth performance, and the end-to-end issuance-saga/idempotency harness. A feature story is "done" only when the relevant Epic-9 checks pass.
 **FRs covered:** — (verifies NFR-01/02/11 and AD-4/5/14/20)
 
+### Epic 10: Platform & Operations *(kickoff-readiness; enables all)*
+The operational substrate discovered too late if unowned: explicit logout & session policy on every surface (Keycloak session termination — critical on shared office machines), environments & CI/CD with the on-prem↔cloud connectivity prerequisites (firewall/CORS for the PII panel), monitoring/alerting for the async machinery (stuck saga, failed CSV, orphaned reconciliation), an on-prem audit-log viewer (the read side of NFR-06), user/role administration for the 13 offices, and ODS/Mayan backup + tested restore + DR — in-country (sovereignty applies to backups).
+**FRs covered:** — (operationalizes NFR-02/06/08/11; enables all integration stories)
+
 ---
 
-<!-- Story metadata: each story ends with **Refs:** Screens · APIs · SF objects · ODS tables · States (from the Screen×State matrix) · Traces (FR/AD/touchpoint) · Blockers. States list is the completeness contract — dev writes a test per state. -->
-> **Party-review amendments (2026-07-09):** 5 findings folded in — (1) GATE-P0 dependency on Story 1.6; (2) cross-epic saga *spans* marked on Stories 2.8/3.6 ↔ 4.5/4.6; (3) **Epic 9 Quality & NFR Verification** added; (4) **GATE-GOLIVE** milestone added to the Blockers register; (5) Story 3.8 duplicate false-positive disambiguation added.
-
-## Epic 1: Foundation — Identity, Data Core & Number Issuance
-
-Stand up the shared substrate (identity, data, minting) all journeys call.
-
-### Story 1.1: Keycloak realm, clients & SSO
-
-As an NIS platform,
-I want a single Keycloak identity provider with clients for every surface,
-So that applicants and officers authenticate once and every service trusts one token.
-
-**Acceptance Criteria:**
-**Given** the `nis` realm with clients (portal, officer-pii-panel, officer-console, mule, svc-sys-*)
-**When** an applicant signs in from the portal **Then** an OIDC Authorization-Code+PKCE flow issues a short-lived access token carrying role + office claims
-**And** the officer console obtains SSO via OIDC/SAML federation
-**And** service-to-service calls use the client-credentials grant
-**And** no NIS component stores a password of record.
-
-**Refs:** APIs: (Keycloak endpoints) · Traces: FR-02, AR-KEYCLOAK, AD-18 · States: n/a (platform)
-
-### Story 1.2: Deny-by-default RBAC enforcement across tiers
-
-As NIS,
-I want role checks enforced independently at every tier, defaulting closed,
-So that a permission gap never exposes PII or an unauthorised action.
-
-**Acceptance Criteria:**
-**Given** a Keycloak token with roles/office
-**When** a request hits React, MuleSoft, Salesforce, or the ODS **Then** each tier authorises from the token independently and **denies any action/field lacking an explicit grant**
-**And** because the full grant matrix is deferred (BLK-04), Phase-1 core role-gating fails closed
-**And** unauthorised access is logged (audit).
-
-**Refs:** Traces: FR-38a, AD-13, NFR-02 · Blockers: BLK-04 (full matrix later) · States: SysErr(403)
-
-### Story 1.3: Bot/abuse mitigation on account creation
-
-As NIS,
-I want automated abuse controls on the create-account forms,
-So that bulk fraudulent accounts can't be scripted.
-
-**Acceptance Criteria:**
-**Given** the employer and insured-person create-account forms (P-02)
-**When** account creation is attempted **Then** a bot challenge (CAPTCHA/risk) must pass on **both** forms
-**And** submissions beyond a configured rate are challenged/blocked
-**And** the control is applied consistently (no form without it).
-
-**Refs:** Screens: P-02 · Traces: FR-01, REG-01 · States: FErr, SysErr · Blockers: SOFT (thresholds TBD)
-
-### Story 1.4: ODS canonical person & employer data model
-
-As NIS,
-I want the canonical person/employer model in the ODS,
-So that all PII lives in one governed in-country store with modern names.
-
-**Acceptance Criteria:**
-**Given** the ODS PostgreSQL schema
-**When** it is provisioned **Then** `reg_person`/`reg_employer` clusters exist, folding the 18 legacy `IP_*`/`ER_*` schemas (REG-DE-13..30) field-for-field
-**And** name fields are UTF-8 and extended-length (no legacy 20/15 truncation) with a searchable `alias`
-**And** capture-time validation (format/range) is enforced (draft records allowed).
-
-**Refs:** ODS: reg_person(+children), reg_employer(+children) · Traces: FR-33, FR-34, NFR-05, AR-ODS-MODEL, AD-3, REG-DE-13..30 · Blockers: SOFT-03 (exact field rules)
-
-### Story 1.5: Governed reference data
-
-As NIS,
-I want governed, versioned reference lists,
-So that pick-lists are standards-aligned and drift-free.
-
-**Acceptance Criteria:**
-**Given** `reg_refdata`
-**When** a form requests a list **Then** `GET /reference/{list}` returns a versioned list; countries conform to **ISO 3166**
-**And** the 11 legacy lookups (REG-DE-1..11) are loaded and owned/versioned
-**And** office/occupation/sector lists are incorporated from NIS client docs.
-
-**Refs:** APIs: `GET /reference/{list}`, sys-ods · ODS: reg_refdata · Traces: FR-32, REG-DE-1..11
-
-### Story 1.6: NIS/Employer number minting service (CHK_FOR_UPDATE port)
-
-As NIS,
-I want the legacy number algorithm ported exactly into the ODS,
-So that new numbers are valid, gapless, and collision-free.
-
-**Acceptance Criteria:**
-**Given** `reg_counter` (single row) and the allocation service
-**When** a number is allocated **Then** the counter is taken under `SELECT … FOR NO KEY UPDATE`, the check digit (Luhn-style) and A/B prefix are computed exactly per REG-BR-4, and the number matches the legacy output for the same sequence
-**And** a reference test-set of legacy numbers validates byte-for-byte
-**And** no other component can compute or assign a number.
-
-**Refs:** ODS: reg_counter, reg_identifier · APIs: sys-ods `POST /allocate` · Traces: FR-11, AR-MINTER, AD-4, REG-BR-4 · **Depends: GATE-P0** (legacy reference number-set comes from Phase-0 profiling — cannot validate byte-for-byte without it)
-
-### Story 1.7: Idempotent allocation & durable issuance saga
-
-As NIS,
-I want allocation to be idempotent and survive partial failure,
-So that a number is never minted twice or orphaned across the cloud↔on-prem hop.
-
-**Acceptance Criteria:**
-**Given** `reg_allocation_ledger` with UNIQUE `case_id`
-**When** `POST /allocate` is called with a `case_id` **Then** a first call mints and records `PENDING_ACK`; a retry with the same `case_id` returns the **same** number (no second mint)
-**When** Salesforce acknowledges **Then** `POST /allocate/{case}:ack` advances the ledger to `ISSUED`
-**When** the ack leg fails **Then** the ledger outbox re-drives to completion; no committed case lacks an `ISSUED` entry.
-
-**Refs:** ODS: reg_allocation_ledger · APIs: sys-ods `POST /allocate`, `:ack` · Traces: AD-4, AD-14 · States: SysErr(retry/saga)
-
-### Story 1.8: One-number-per-person resolution
-
-As NIS,
-I want existing persons detected before minting,
-So that a status change reuses the number instead of issuing a new one.
-
-**Acceptance Criteria:**
-**Given** a registration for a person who already holds a NIS number
-**When** the record is resolved **Then** the system detects the existing person and **branches to status-change** (updates the existing record), never mints a new number
-**And** a genuinely new person proceeds to allocation.
-
-**Refs:** ODS: reg_person, reg_identifier · Traces: FR-12, REG-EXP-039 · States: Dup(existing→status-change)
-
-### Story 1.9: MuleSoft Experience + System API scaffolding
-
-As the platform,
-I want the MuleSoft API tiers scaffolded with no orchestration tier,
-So that every cross-system call has one governed path.
-
-**Acceptance Criteria:**
-**Given** MuleSoft on-prem
-**When** APIs are deployed **Then** one Experience API (portal/panel) + one System API per backend (sys-ods/mayan/nims/rules/notify/interop) exist, each validating the Keycloak token
-**And** **no Process/orchestration tier** exists (Salesforce orchestrates)
-**And** a canonical error envelope is returned to all callers.
-
-**Refs:** APIs: Experience + 6 System APIs · Traces: AR-MULE, AD-1, AD-19
-
-### Story 1.10: Salesforce case-model scaffolding (non-PII)
-
-As NIS,
-I want the Salesforce process objects that hold no PII,
-So that the officer console can orchestrate cases while PII stays in Guyana.
-
-**Acceptance Criteria:**
-**Given** the Salesforce org
-**When** objects are created **Then** `Registration_Case__c` (+ `Verification_Item__c`, `Duplicate_Flag__c`, allocation saga event) exist with **only non-PII fields** (case_id, type, office, status, opaque ODS ref, approver, timestamps)
-**And** no name/DOB/TIN/address field exists on any object
-**And** 13 offices are modelled as territories + queues with sharing rules.
-
-**Refs:** SF: Registration_Case__c + children · Traces: AR-SF-MODEL, AD-17, AD-20, AD-7, NFR-08
-
-### Story 1.11: Phase-0 NIMS profiling & minting-model decision
-
-As the programme,
-I want NIMS profiled before we commit the coexistence design,
-So that the minting model is chosen on data, not assumption.
-
-**Acceptance Criteria:**
-**Given** access to NIMS (or extracts)
-**When** profiling runs **Then** the current `TB_NEXT_NEWNO`, the allocated-number distribution, and duplicate/suspense/invalid counts are reported
-**And** the coexistence minting model is decided (NIMS-stops-minting target, else disjoint-bands fallback)
-**And** the migration is sized. **This gate (GATE-P0) unblocks Epic 6.**
-
-**Refs:** Traces: AR-PHASE0, GATE-P0, NFR-10, OD-8
-
-## Epic 2: Employer Registration (J-ER)
-
-### Story 2.1: Employer account & sign-in
-As an employer, I want to create an account and sign in, So that I can register my business online.
-**Acceptance Criteria:** **Given** the portal **When** I create an account **Then** Keycloak sign-up completes with a bot challenge (Story 1.3) **And** I can sign in/reset via Keycloak **And** invalid credentials show the Keycloak error; session expiry re-auths preserving my draft.
-**Refs:** Screens: P-01/02/03/04 · Traces: FR-01, FR-02, T-ER1, AD-18 · States: OK, FErr, SysErr, Modal(session)
-
-### Story 2.2: Employer business details capture + real-time validation
-As an employer, I want to enter my business details with instant validation, So that errors are caught before submission.
-**Acceptance Criteria:** **Given** P-07 **When** I enter legal name, **Trade Name**, entity type, TIN, business-reg/incorporation no., district/industry/sector **Then** TIN/email/date/region validate on blur with inline markers + error summary **And** entity type drives the later document checklist **And** group/multi-branch is supported per the confirmed rule (BLK-none; from client docs) **And** the draft autosaves to the ODS (PII path).
-**Refs:** Screens: P-07 · APIs: `PATCH /registrations/{id}`, sys-ods · ODS: reg_employer · Traces: FR-04/05/06/06a, T-ER2 · States: Load, OK, FErr, SysErr, Off, Block
-
-### Story 2.3: Employer contact & address
-As an employer, I want to provide contact and address details, So that NIS can reach me.
-**Acceptance Criteria:** **Given** P-08 **When** I enter contact person, telephone, email, address(es) **Then** fields validate inline **And** the draft autosaves **And** offline submission is queued.
-**Refs:** Screens: P-08 · ODS: reg_employer_basic · Traces: FR-04, T-ER2 · States: OK, FErr, SysErr, Off
-
-### Story 2.4: Employer document checklist, upload & block-on-incomplete
-As an employer, I want a document checklist that blocks submission until complete, So that my application isn't rejected for missing papers.
-**Acceptance Criteria:** **Given** P-11 with the entity-type checklist (REG-BR-2) **When** I upload a document **Then** accepted formats/size (PDF/JPG/PNG ≤5MB) are enforced with per-file inline errors **And** each item shows missing/uploaded **And** submit stays disabled with reasons until mandatory docs are present **And** the state-allowance carve-out requires form+ID only.
-**Refs:** Screens: P-11 · APIs: `POST /registrations/{id}/documents`, sys-mayan · Traces: FR-07, FR-09, REG-BR-2, T-ER2 · States: OK, FErr(file), Block, Off, SysErr
-
-### Story 2.5: Employer bulk-CSV employee upload
-As an employer HR user, I want to upload my employees by CSV, So that I don't enter them one by one.
-**Acceptance Criteria:** **Given** P-09/P-10 **When** I upload a CSV **Then** a template is available, columns are mapped, and per-row pass/fail is reported **And** valid rows create employee draft records (partial-accept) **And** malformed rows are listed without failing the batch.
-**Refs:** Screens: P-09/P-10 · APIs: `POST /registrations/{id}/employees:bulk`, job status · ODS: reg_person(draft) · Traces: FR-14, REG-EXP-065, T-ER2 · States: Load, OK, FErr(row), SysErr, Off
-
-### Story 2.6: Employer review, submit & Case creation
-As an employer, I want to review and submit, So that my registration enters processing.
-**Acceptance Criteria:** **Given** P-12 **When** I review the summary, accept Privacy/Terms, and submit **Then** an error summary blocks submit if anything is incomplete **And** on submit a `Registration_Case__c` (Channel=portal, Type=employer) is created referencing the ODS draft **And** I get a confirmation with a case reference **And** submission is durably accepted if Salesforce is briefly unavailable (queued).
-**Refs:** Screens: P-12/P-17 · APIs: `POST /registrations/{id}/submit` · SF: Registration_Case__c · Traces: FR-04, NFR-03(consent), T-ER2 · States: OK, Block, FErr, SysErr, Off(queued), Modal(confirm)
-
-### Story 2.7: Business-name + owner duplicate check
-As NIS, I want employer duplicates flagged before intake, So that duplicate employer records aren't created.
-**Acceptance Criteria:** **Given** a submitted employer case **When** intake runs **Then** `sys-ods POST /duplicate-check` matches business-name+owner and returns a **non-PII verdict** to Salesforce as a `Duplicate_Flag__c` **And** a possible match is surfaced to the officer (Epic 4), reversible.
-**Refs:** APIs: sys-ods `/duplicate-check` · SF: Duplicate_Flag__c · Traces: FR-08, REG-EXP-062, T-ER2 · States: Dup
-
-### Story 2.8: Employer Number issuance & notification (on approval)
-As an employer, I want my Employer Number after approval, So that I'm officially registered.
-**Acceptance Criteria:** **Given** officer sign-off (Epic 4) **When** the ODS mints the Employer Number **Then** the Case flips to Registered (number stored in ODS, not Salesforce) **And** I'm notified and can view the number via the portal/credential view **And** a GM-signed certificate is generated (subject to BLK-02).
-**Refs:** Screens: P-18/D-05 · Traces: FR-04, AD-20, T-ER4 · Blockers: BLK-02 (GM signature) · States: OK, SysErr · **Spans: Epic 4 (4.5/4.6)** — the employer-number issuance is one cross-epic transaction (the saga); tested **end-to-end** via Story 9.4, not in isolation
-
-## Epic 3: Employed-Person Registration (J-EE)
-
-### Story 3.1: Employee account & sign-in
-As an employed person, I want an account, So that I can register for my NIS number.
-**Acceptance Criteria:** **Given** the portal **When** I sign up **Then** Keycloak + bot challenge complete **And** sign-in/reset work **And** session expiry preserves my draft.
-**Refs:** Screens: P-02/03/04 · Traces: FR-01/02, T-EE1, AD-18 · States: OK, FErr, SysErr, Modal(session)
-
-### Story 3.2: Employee personal details (Unicode + alias) + validation
-As an employed person, I want to enter my details with my name spelled correctly, So that my record is accurate.
-**Acceptance Criteria:** **Given** P-13 **When** I enter full name (accents/hyphens render correctly), alias/call-name, DOB, sex, mother's & maiden name, place/country of birth, marital status, occupation **Then** fields validate inline **And** a >20-char accented surname is stored and displayed without truncation **And** the draft autosaves to the ODS.
-**Refs:** Screens: P-13 · ODS: reg_person · Traces: FR-33, FR-34, FR-05, REG-05, T-EE2 · States: Load, OK, FErr, SysErr, Off, Block
-
-### Story 3.3: Employee identity & documents
-As an employed person, I want to submit my ID and birth certificate, So that my identity and name are verified.
-**Acceptance Criteria:** **Given** P-14 **When** I select an ID type and upload birth certificate + photo ID **Then** the birth certificate is treated as name proof and photo ID as identity-only **And** file format/size validate **And** the checklist blocks submit until complete.
-**Refs:** Screens: P-14 · APIs: documents/sys-mayan · Traces: FR-29, REG-BR-2, REG-EXP-038, T-EE2 · States: OK, FErr(file), Block, Off
-
-### Story 3.4: Employer link
-As an employed person, I want to link my employer, So that my contributions attach correctly.
-**Acceptance Criteria:** **Given** P-15 **When** I enter/look up my employer registration number **Then** it validates against `reg_employer` **And** an unknown number shows an inline error with guidance.
-**Refs:** Screens: P-15 · ODS: reg_person_employer · Traces: FR-10, T-EE2 · States: Load, OK, FErr, Empty, SysErr
-
-### Story 3.5: Duplicate detection at submit
-As NIS, I want person duplicates flagged, So that one person doesn't get two numbers.
-**Acceptance Criteria:** **Given** a submitted employee case **When** `sys-ods /duplicate-check` runs on name+DOB (+former name, +mother's name) **Then** a possible match returns a non-PII verdict before Records-Clerk review **And** it is surfaced to the officer, reversible.
-**Refs:** APIs: sys-ods `/duplicate-check` · SF: Duplicate_Flag__c · Traces: FR-13, REG-EXP-065, T-EE2 · States: Dup
-
-### Story 3.6: Review, submit & NIS number issuance
-As an employed person, I want to submit and receive my NIS number, So that I'm registered for life.
-**Acceptance Criteria:** **Given** P-16 **When** I submit **Then** a Case is created; if I'm an existing person it branches to status-change (Story 1.8) not a new number **And** on officer sign-off the ODS mints my lifetime NIS number **And** I and my employer are notified.
-**Refs:** Screens: P-16/P-17 · Traces: FR-10, FR-12, T-EE2/T-EE4 · States: OK, Block, FErr, SysErr, Off, Dup, Modal · **Spans: Epic 4 (4.5/4.6)** — NIS-number issuance is one cross-epic transaction (the saga); tested **end-to-end** via Story 9.4
-
-### Story 3.7: Late-registration routing to Compliance
-As NIS, I want late registrations routed to Compliance, So that they're properly assessed.
-**Acceptance Criteria:** **Given** an employee whose employment start is >1 year prior **When** the case is created **Then** it auto-routes to a Compliance Inspector queue (not straight to issuance) **And** backdated-liability calculation is a Contributions concern (flagged, out of scope here).
-**Refs:** SF: Registration_Case__c(routing) · Traces: FR-15, REG-EXP-065, T-OFF1
-
-### Story 3.8: Duplicate false-positive disambiguation
-As an officer, I want to distinguish two genuinely different people who share name + DOB, So that neither is wrongly merged nor denied their own number.
-**Acceptance Criteria:** **Given** a duplicate verdict where the applicant is NOT the existing person (same name+DOB — common in sugar-belt/mining areas, per the knowledge graph) **When** I review in the panel (D-04) **Then** I can disambiguate using additional data (alias/call-name, mother's maiden name, place of birth, documents) **And** on a confirmed override both distinct persons proceed to their own numbers (no merge, no false status-change) **And** the override + reason is audited.
-**Refs:** Screens: O-05/D-04 · ODS: reg_person(alias) · Traces: FR-13, FR-34 (alias as disambiguator), FR-12, NFR-06 · States: Dup, OK, Modal(override confirm)
-
-## Epic 4: Officer Review, Approval & Issuance (J-OFF)
-
-### Story 4.1: Officer queue & routing
-As an officer, I want a work queue filtered to my office, So that I process the right cases in order.
-**Acceptance Criteria:** **Given** O-01/O-02 **When** I open my queue **Then** cases are filtered by territory/office/type/status with SLA-breach alerts **And** an empty queue shows an empty state **And** I can open/assign a case.
-**Refs:** Screens: O-01/O-02 · SF: Registration_Case__c, queues/territory · Traces: FR-25, AD-7, T-OFF1 · States: Load, Empty, OK, FErr(filter), SysErr
-
-### Story 4.2: Case detail with embedded on-prem PII panel
-As an officer, I want to see the applicant's details inside my console without PII leaving Guyana, So that I can review compliantly.
-**Acceptance Criteria:** **Given** O-03 (non-PII chrome) **When** I open a case **Then** the embedded on-prem panel (D-01) fetches PII **client-side** from the ODS via MuleSoft using my Keycloak token — never through Salesforce servers **And** if the on-prem fetch fails the panel shows its own error (chrome stays usable) **And** no PII is written to any Salesforce field/log.
-**Refs:** Screens: O-03/D-01 · APIs: `GET /persons/{ref}` (client-side) · Traces: AD-20, AR-PII-PANEL, T-OFF1 · States: Load, OK, SysErr(on-prem fetch)
-
-### Story 4.3: Baseline manual document verification
-As an officer, I want to verify documents and record the outcome, So that identity/name are confirmed before issuance.
-**Acceptance Criteria:** **Given** O-04 + the document viewer (D-03) **When** I review each required document **Then** I mark it verified/failed and the outcome is recorded (`Verification_Item__c` + Mayan flag) with who/when **And** a case cannot reach sign-off without a recorded verification outcome.
-**Refs:** Screens: O-04/D-03 · SF: Verification_Item__c · APIs: sys-mayan · Traces: FR-28a, NFR-06, REG-07, T-OFF2 · States: OK, FErr, Block
-
-### Story 4.4: Duplicate-verdict review
-As an officer, I want to review a flagged duplicate, So that I don't create a duplicate record.
-**Acceptance Criteria:** **Given** O-05 with a duplicate verdict **When** I choose compare **Then** the panel (D-04) shows the candidate's PII side-by-side (client-side) **And** I resolve the flag (dismiss/confirm) — a confirmed duplicate blocks new-number issuance and routes to status-change.
-**Refs:** Screens: O-05/D-04 · SF: Duplicate_Flag__c · Traces: FR-08, FR-13, T-OFF4 · States: Dup, OK, SysErr
-
-### Story 4.5: Persona-appropriate sign-off → mint (officer-gated)
-As a Records Supervisor (or the persona's authority), I want my sign-off to be the sole trigger for issuing a number, So that no number is minted without authority.
-**Acceptance Criteria:** **Given** O-06 with verification complete and duplicates resolved **When** I sign off **Then** a confirmation modal states the effect ("issues a permanent number") **And** on confirm the gate emits a verifiable sign-off assertion; MuleSoft `sys-ods` validates it before minting (rejects any request lacking it) **And** no sign-off → no mint **And** the persona chain is respected (Records Supervisor / Inspector→Senior(GT)→Chief / GM-for-VC).
-**Refs:** Screens: O-06 · APIs: sys-ods `/allocate` · Traces: FR-24a, AD-5, REG-PROC-7, T-OFF4 · States: OK, Block(preconditions), Modal(confirm), SysErr
-
-### Story 4.6: Issuance confirmation & saga completion
-As an officer, I want confirmation the number issued reliably, So that I trust the record.
-**Acceptance Criteria:** **Given** sign-off triggered allocation **When** the ODS returns the number **Then** the Case flips to Registered and acknowledges (ledger→ISSUED) **And** if the leg fails the saga re-drives (Story 1.7) and the officer sees a pending/retry state, never a duplicate number **And** the credential/certificate dispatch is initiated.
-**Refs:** Screens: O-07 · Traces: AD-14, T-OFF4 · States: OK, SysErr(mint-failed→retry) · **Completes: Stories 2.8 / 3.6** (issuance transaction end-to-end); E2E + idempotency test in Story 9.4
-
-### Story 4.7: Reject / request more information
-As an officer, I want to reject or ask for more info with a reason, So that applicants can correct issues.
-**Acceptance Criteria:** **Given** O-08 **When** I reject **Then** the workflow distinguishes an **automated** non-permanent rejection (system duplicate) from a **human** rejection (incomplete/failed) with a reason **And** a confirmation modal precedes commit **And** the applicant is notified with the reason.
-**Refs:** Screens: O-08 · SF: Registration_Case__c(RejectionType/Reason) · Traces: FR-27, REG-EXP-062/063, T-OFF4 · States: OK, FErr(reason), Modal
-
-### Story 4.8: Reassign / escalate (Georgetown-only step)
-As an officer, I want to escalate to Senior/Chief Inspector, So that the statutory chain is followed.
-**Acceptance Criteria:** **Given** O-09 **When** a case needs the Senior Inspector step (Georgetown-only) **Then** it routes to the correct role/office **And** an escalation is recorded with a confirmation.
-**Refs:** Screens: O-09 · Traces: REG-PROC-7, T-OFF1 · States: OK, Modal, SysErr
-
-## Epic 5: Documents, Case Tracking & Notifications
-
-### Story 5.1: Document capability (upload → Mayan) & checklist status
-As an applicant, I want my uploaded documents stored and tracked against a checklist, So that I know what's outstanding.
-**Acceptance Criteria:** **Given** the document component **When** I upload **Then** the file goes to Mayan via `sys-mayan`, referenced by opaque id in Salesforce, and the checklist item updates **And** verification flag round-trips Mayan↔Salesforce with audit (who/when).
-**Refs:** APIs: documents, sys-mayan · SF: Verification_Item__c · Traces: FR-07, NFR-06, AR-MAYAN · States: OK, FErr, SysErr, Off
-
-### Story 5.2: Document storage rules
-As NIS, I want enforced storage rules, So that uploads are safe and bounded.
-**Acceptance Criteria:** **Given** an upload **When** format/size are checked **Then** unsupported format or oversize is rejected inline **And** retention/versioning is applied per policy.
-**Refs:** APIs: sys-mayan · Traces: FR-31 · Blockers: SOFT-02 (exact limits TBC) · States: FErr, OK
-
-### Story 5.3: Applicant case-status timeline
-As an applicant, I want to see where my registration stands, So that I'm not left guessing.
-**Acceptance Criteria:** **Given** P-18 **When** I open my case **Then** a timeline shows received → documents verified → approved → number issued **And** "more info needed" is surfaced **And** an empty/loading/error state is handled.
-**Refs:** Screens: P-18 · APIs: `GET /cases/{id}/status` · Traces: FR-25, T-ER3, T-EE… · States: Load, Empty, OK, SysErr
-
-### Story 5.4: Stage notifications with fallback
-As an applicant, I want to be notified at each stage, So that I know what's happening.
-**Acceptance Criteria:** **Given** a stage transition **When** it occurs **Then** `sys-notify` sends a notification (received/verified/approved/issued) **And** an invalid email triggers a defined fallback **And** notifications appear in the portal log (P-19).
-**Refs:** Screens: P-19 · APIs: sys-notify · Traces: FR-36, BM-10, T-ER4/T-EE4 · States: Load, Empty, OK
-
-### Story 5.5: Employer-notified-of-employee-number *(config)*
-As NIS, I want the confirmed employer-notification behaviour, So that employers learn of a new employee's number per policy.
-**Acceptance Criteria:** **Given** an employee number issued **When** the policy flag is set **Then** the employer is (or isn't) notified per the confirmed decision.
-**Refs:** Traces: FR-37 · Blockers: SOFT-02 (decision TBC — build behind flag)
-
-## Epic 6: NIMS Coexistence & Migration
-
-*(All stories depend on GATE-P0 for the minting model.)*
-
-### Story 6.1: NIMS → ODS CSV import
-As the platform, I want to ingest NIMS CSV extracts into the ODS, So that legacy updates reflect in the new store.
-**Acceptance Criteria:** **Given** a NIMS CSV drop **When** `sys-nims /import` runs **Then** rows are schema-validated and upserted into the ODS as NIMS-owned records **And** malformed rows are quarantined and reported.
-**Refs:** APIs: sys-nims `/import` · Traces: AD-8, AD-10, NFR-10 · States: OK, FErr(row), SysErr
-
-### Story 6.2: ODS → NIMS CSV export
-As the platform, I want to export new-system records to NIMS, So that legacy downstream still sees ODS-minted numbers.
-**Acceptance Criteria:** **Given** new records created in the new system **When** `sys-nims /export` runs **Then** a CSV of new records (with ODS-minted numbers) is produced for NIMS import **And** exports are idempotent/traceable.
-**Refs:** APIs: sys-nims `/export` · Traces: AD-10 · States: OK, SysErr
-
-### Story 6.3: Origin-owns sync & ownership flip
-As NIS, I want each record owned by one system until migrated, So that edits never conflict.
-**Acceptance Criteria:** **Given** coexistence **When** a record exists **Then** the creating system is its sole authoritative writer; the other holds a read-only replica **And** batch migration flips ownership NIMS→ODS.
-**Refs:** Traces: AD-10 · States: n/a (data process)
-
-### Story 6.4: Ledger reconciliation with settlement clock
-As NIS, I want reconciliation that distinguishes lag from loss, So that parity isn't falsely breached nightly.
-**Acceptance Criteria:** **Given** the ODS allocation ledger **When** reconciliation runs **Then** a record/number is "lagged" within the settlement window and only "orphaned" if it misses ack past the window **And** every number traces to an ODS (or pre-cutover NIMS) issue.
-**Refs:** APIs: sys-ods `/ledger`, sys-nims `/reconcile` · ODS: reg_allocation_ledger · Traces: AD-11 · States: SysErr(orphan alert)
-
-### Story 6.5: Legacy migration & integrity
-As NIS, I want legacy records migrated with quality resolution, So that the new store is trustworthy.
-**Acceptance Criteria:** **Given** the profiled legacy data (GATE-P0) **When** migration runs **Then** records migrate with duplicate/suspense/invalid-number resolution and enrichment of incomplete records, flagged not silently altered **And** a reconciliation report proves counts.
-**Refs:** Traces: NFR-10, OD-8, GATE-P0 · States: report
-
-### Story 6.6: Reversible cutover control
-As NIS, I want cutover to be reversible until parity, So that we never strand the system of record.
-**Acceptance Criteria:** **Given** dual-run **When** cutover proceeds **Then** a rollback path is retained and NIMS is not decommissioned until number/record parity is proven and the settlement window closed.
-**Refs:** Traces: AD-11 · Blockers: depends GATE-P0
-
-## Epic 7: Verify & Instrument *(Phase 2 — outline; stories detailed when scheduled)*
-
-- **Story 7.1** Digital document verification (evidence-scored, replaces manual) — FR-28 (evidence standard TBD, GPG45-style).
-- **Story 7.2** Once-only cross-registry TIN/business verification — FR-30, sys-interop, BM-02, NFR-07.
-- **Story 7.3** Full digital persona-specific approval workflow (instruments the baseline) — FR-24.
-- **Story 7.4** SLA targets + escalation on breach — FR-26 (durations TBD, SOFT-02).
-- **Story 7.5** Full enforced RBAC grant matrix — FR-38 — **BLOCKED: BLK-04 (grant cells)**.
-- **Story 7.6** Full notification design + employer-notify finalization — FR-36/37.
-
-## Epic 8: Self-Employed, Voluntary Contributor & Digital Credential *(Phase 3 — outline)*
-
-- **Story 8.1** Self-employed registration (insured-person account, Self-Employed=Yes) — FR-17/18/19/20; compliance-first (Story 8.2).
-- **Story 8.2** Compliance bona-fide assessment BEFORE any number (O-10) — FR-17, REG-EXP-029.
-- **Story 8.3** Voluntary Contributor — existing-holder sign-in + eligibility (≥100/1yr) + GM approval + notices — FR-03/21/22/23.
-- **Story 8.4** Digital NIS card / verifiable credential — FR-35 — **BLOCKED: BLK-05 (format/legal weight)**.
-- **Story 8.5** Insured-person lifetime self-service (replacement card / change of name/address) — FR-16 (P-20/21).
-- **Story 8.6** Foreign-national / illegal-entrant registration path — **BLOCKED: BLK-03 (PENDING FROM CLIENT)**.
-
-## Epic 9: Quality & NFR Verification *(cross-cutting; gates Phase-1 acceptance)*
-
-Executable verification of the non-functional invariants that feature ACs assert but don't themselves test.
-A Phase-1 feature story is "done" only when the relevant Epic-9 checks pass.
-
-### Story 9.1: Data-residency negative test (PII never transits Salesforce)
-As NIS, I want an automated test that fails if any PII reaches Salesforce, So that the sovereignty law is **provably** enforced, not merely asserted.
-**Acceptance Criteria:** **Given** the officer console + on-prem PII panel **When** a case is worked end-to-end **Then** a CI/network assertion confirms **no PII** appears in any Salesforce-bound payload, field, or log **And** the panel's PII fetch originates client-side from the on-prem gateway (never a Salesforce server-side/Apex/External-Object path) **And** introducing a server-side PII path fails the build.
-**Refs:** Traces: NFR-11, AD-20 · Verifies: Story 4.2 · Type: negative/network test
-
-### Story 9.2: Accessibility conformance (WCAG 2.1 AA)
-As NIS, I want a11y verification across all screens and their states, So that the government accessibility floor is met on failure paths too.
-**Acceptance Criteria:** **Given** the 38 screens and their state variants (UX coverage matrix) **When** a11y checks run **Then** keyboard operability, screen-reader labelling, focus management, aria-live/aria-invalid, and non-colour error identification pass **And** accented/Unicode names render correctly **And** error/empty/loading states are covered, not only happy paths.
-**Refs:** Traces: NFR-01, UX-DR4/5/7 · Verifies: Epics 2–5 · Blockers: SOFT-01 (final brand for contrast)
-
-### Story 9.3: Performance of client-side PII fetch & portal (low-bandwidth)
-As an officer/applicant on Guyana connectivity, I want acceptable performance, So that the console and portal are usable in the field.
-**Acceptance Criteria:** **Given** representative bandwidth/latency **When** an officer opens a case (chrome + on-prem panel fetch) and an applicant loads the portal **Then** load/interaction times meet targets (TBD with NIS) **And** the panel fetch degrades gracefully (loading/timeout states) **And** low-bandwidth/assisted mode is exercised.
-**Refs:** Traces: NFR-01, AD-20 · Verifies: Story 4.2 · Blockers: SOFT-02 (targets TBD)
-
-### Story 9.4: End-to-end issuance saga & idempotency harness
-As NIS, I want an automated harness for the cross-epic issuance transaction, So that officer-gated minting is proven safe under failure.
-**Acceptance Criteria:** **Given** the full path submit→verify→sign-off→mint→ack **When** the harness runs **Then** it proves: no number without a valid sign-off (AD-5); exactly one number per case under retry/duplicate-request (idempotency, AD-4); no orphaned number when the ack leg fails (saga re-drive, AD-14); and a mint-failure surfaces a retry state, never a duplicate.
-**Refs:** Traces: AD-4, AD-5, AD-14 · Verifies: Stories 1.6/1.7, 2.8, 3.6, 4.5/4.6 · Type: E2E
+## Stories — authoritative manifest (see `jira/` folder)
+
+> The individual, **self-contained, Jira-ready** story files live in `jira/<epic>/` — one file per story plus an
+> `_EPIC.md` context file per epic. **Export from there.** Each summary leads with the technology/team; all
+> detail (interfaces, screens, states, the real NIS form codes, and acceptance criteria) lives in each file's
+> Description (no separate AC field, matching the `GNP1-531` Jira export). Label `NISPHASE-1`.
+>
+> **Amendments applied (2026-07-09):** party-review (GATE-P0 dep on the minter; cross-epic saga spans; Epic 9
+> added; GATE-GOLIVE milestone; false-positive-duplicate story) and coverage gap-fill (portal shell P-06;
+> help/legal/error P-22; assisted-digital/offline channel; GATE-GOLIVE go-live-readiness item; token
+> normalization). **ODS data-model caveat:** legacy NIMS `IP_*`/`ER_*` fields are the *migration source /
+> data to preserve*, **not** the prescribed ODS target — the ODS canonical schema may normalize/improve,
+> preserving data + invariants.
+>
+> Coverage (re-verified): FR-01…38 + FR-06a/24a/28a/38a · NFR-01…11 · screens P-01…22, O-01…10, D-01…05 ·
+> blockers BLK-01…05, GATE-P0, GATE-GOLIVE, SOFT-01…03 — all traceable to a story.
+
+### Epic 1 — Foundation *(jira/foundation/ — 11 stories)*
+| Story | Summary |
+|---|---|
+| REG-FND-01 | Security \| Keycloak realm, clients, roles & SSO |
+| REG-FND-02 | Security \| Deny-by-default RBAC enforcement across all tiers |
+| REG-FND-03 | React \| Bot/abuse mitigation on account-creation forms |
+| REG-FND-04 | ODS \| Canonical person & employer data model (fold 18 legacy schemas) |
+| REG-FND-05 | ODS \| Governed reference data (ISO 3166 + 11 legacy lookups) |
+| REG-FND-06 | ODS \| Number minting service — CHK_FOR_UPDATE port (gapless, check-digit) |
+| REG-FND-07 | ODS \| Idempotent allocation & durable issuance saga (ledger) |
+| REG-FND-08 | ODS \| One-number-per-person resolution (status-change branch) |
+| REG-FND-09 | Mule \| Registration integration API scaffolding (no orchestration tier) |
+| REG-FND-10 | Salesforce \| Registration_Case__c scaffolding (non-PII) + territory/queues |
+| REG-FND-11 | Data \| Phase-0 NIMS profiling & minting-model decision (GATE-P0) |
+
+### Epic 2 — Employer Registration (J-ER) *(jira/employer/ — 12 stories)*
+| Story | Summary |
+|---|---|
+| REG-ER-UX1 | UX \| Employer registration wizard — screen, interaction & state design |
+| REG-ER-UX2 | UX \| Employer bulk-CSV upload — screen & results/error-state design |
+| REG-ER-01 | React \| Employer account creation & sign-in via Keycloak |
+| REG-ER-02 | React \| Employer business details capture with real-time validation |
+| REG-ER-03 | React \| Employer contact & address capture |
+| REG-ER-04 | React \| Employer document checklist, upload & block-on-incomplete |
+| REG-ER-05 | React \| Employer bulk-CSV employee upload with validation results |
+| REG-ER-06 | React \| Employer review, consent, submit & confirmation |
+| REG-ER-07 | Mule \| Registration integration API (employer) |
+| REG-ER-08 | Salesforce \| Registration_Case__c (employer) + approval + queues + duplicate flag |
+| REG-ER-09 | ODS \| reg_employer schema (fold ER_* tables) + capture-time validation |
+| REG-ER-10 | Salesforce \| State-allowance employer carve-out (form + ID only) |
+
+### Epic 3 — Employed-Person Registration (J-EE) *(jira/employed-person/ — 9 stories)*
+| Story | Summary |
+|---|---|
+| REG-EE-UX1 | UX \| Employed-person registration wizard — screen, interaction & state design |
+| REG-EE-01 | React \| Employee account creation & sign-in via Keycloak |
+| REG-EE-02 | React \| Employee personal details capture (Unicode + alias) with validation |
+| REG-EE-03 | React \| Employee identity & document capture (birth-cert = name proof) |
+| REG-EE-04 | React \| Employer link (validate employer registration number) |
+| REG-EE-05 | React \| Employee review, submit & NIS-number confirmation |
+| REG-EE-06 | Mule \| Registration integration API (employee) — submit, duplicate-check & allocate |
+| REG-EE-07 | Salesforce \| Registration_Case__c (employee) + approval + late-reg routing + duplicate flag |
+| REG-EE-08 | ODS \| reg_person capture, duplicate-check & status-change branch |
+
+### Epic 4 — Officer Review, Approval & Issuance (J-OFF) *(jira/officer/ — 10 stories)*
+| Story | Summary |
+|---|---|
+| REG-OFF-UX1 | UX \| Officer console & on-prem PII panel — screen, interaction & state design |
+| REG-OFF-01 | Salesforce \| Officer queue, routing & case-detail chrome (non-PII) |
+| REG-OFF-02 | React \| On-prem PII panel — client-side PII view & edit (embedded in console) |
+| REG-OFF-03 | React \| On-prem PII panel — document viewer & duplicate compare |
+| REG-OFF-04 | Salesforce \| Baseline manual document verification (gate precondition) |
+| REG-OFF-05 | Salesforce \| Duplicate-verdict review & false-positive disambiguation |
+| REG-OFF-06 | Salesforce \| Persona-appropriate sign-off → ODS mint (officer-gated) |
+| REG-OFF-07 | Salesforce \| Issuance confirmation, saga ack & mint-failure handling |
+| REG-OFF-08 | Salesforce \| Reject / request-more-info (automated vs human) |
+| REG-OFF-09 | Salesforce \| Reassign / escalate (Senior/Chief Inspector, Georgetown-only) |
+| REG-OFF-10 | Salesforce \| Physical Social Security Card (R400F6) production & dispatch tracking |
+
+### Epic 5 — Documents, Case Tracking & Notifications *(jira/documents-tracking-notifications/ — 10 stories)*
+| Story | Summary |
+|---|---|
+| REG-DOC-UX1 | UX \| Tracking, notifications & document-upload — screen & state design |
+| REG-DOC-UX2 | UX \| Portal shell, help & assisted-digital screens — design & states |
+| REG-DOC-01 | React \| Shared document-upload component + checklist |
+| REG-DOC-02 | React \| Applicant case-status timeline |
+| REG-DOC-03 | React \| Applicant notifications view |
+| REG-DOC-04 | Mule \| Documents (Mayan) & notifications (notify) integration |
+| REG-DOC-05 | Salesforce \| Verification items, notification triggers & case-status data |
+| REG-DOC-06 | React \| Portal shell — landing, registration-type select & dashboard |
+| REG-DOC-07 | React \| Portal help, assisted-digital info & legal/error pages |
+| REG-DOC-08 | Programme \| Assisted-digital & offline-parity channel (no user excluded) |
+| REG-DOC-09 | Mule \| Notification & certificate generation (R400F2/R400F2A/VC notices) — on-prem, PII-safe |
+
+### Epic 6 — NIMS Coexistence & Migration *(jira/nims-coexistence/ — 4 stories)*
+| Story | Summary |
+|---|---|
+| REG-NIMS-01 | Mule \| sys-nims CSV import/export & reconciliation feed |
+| REG-NIMS-02 | ODS \| Origin-owns sync + ledger reconciliation with settlement clock |
+| REG-NIMS-03 | Data \| Legacy migration & number-quality integrity resolution |
+| REG-NIMS-04 | Programme \| Reversible cutover control (no sunset before parity) |
+
+### Epic 7 — Verify & Instrument *(Phase 2; jira/verify-instrument/ — 6 stories)*
+| Story | Summary |
+|---|---|
+| REG-VI-01 | Salesforce \| Digital document verification (evidence-scored) |
+| REG-VI-02 | Mule \| Once-only cross-registry TIN & business-registration verification |
+| REG-VI-03 | Salesforce \| Full digital persona-specific approval workflow |
+| REG-VI-04 | Salesforce \| SLA targets & escalation on breach |
+| REG-VI-05 | Security \| Full enforced RBAC grant matrix |
+| REG-VI-06 | Salesforce \| Full notification design & employer-notify finalization |
+
+### Epic 8 — Self-Employed, Voluntary Contributor & Digital Credential *(Phase 3; jira/selfemployed-vc-credential/ — 7 stories)*
+| Story | Summary |
+|---|---|
+| REG-SEVC-UX1 | UX \| Self-employed & Voluntary-Contributor screens — design & states |
+| REG-SEVC-01 | React \| Self-employed registration capture (compliance-first) |
+| REG-SEVC-02 | Salesforce \| Compliance bona-fide assessment BEFORE any number |
+| REG-SEVC-03 | Salesforce \| Voluntary Contributor — eligibility + direct-to-GM approval |
+| REG-SEVC-04 | Salesforce \| Digital NIS card / verifiable credential |
+| REG-SEVC-05 | React \| Lifetime self-service (replacement card, change of name/address) |
+| REG-SEVC-06 | Programme \| Foreign-national / illegal-entrant registration path |
+
+### Epic 9 — Quality & NFR Verification *(jira/quality-nfr/ — 5 stories)*
+| Story | Summary |
+|---|---|
+| REG-QA-01 | QA \| Data-residency negative test — PII never transits Salesforce |
+| REG-QA-02 | QA \| Accessibility conformance (WCAG 2.1 AA) across screens & states |
+| REG-QA-03 | QA \| Performance — client-side PII fetch & portal under low bandwidth |
+| REG-QA-04 | QA \| End-to-end issuance-saga & idempotency test harness |
+| REG-QA-05 | Programme \| Go-live readiness gate (GATE-GOLIVE) — legal & compliance sign-off |
+
+### Epic 10 — Platform & Operations *(jira/platform-ops/ — 6 stories; kickoff-readiness)*
+| Story | Summary |
+|---|---|
+| REG-OPS-01 | Security \| Explicit logout & session policy (portal, officer console, PII panel) |
+| REG-OPS-02 | DevOps \| Environments (DEV→TEST→UAT→PROD), CI/CD & on-prem↔cloud connectivity |
+| REG-OPS-03 | DevOps \| Monitoring & alerting — saga, NIMS sync, reconciliation, auth |
+| REG-OPS-04 | React \| Audit-log viewer — search who/when/what (on-prem, admin-gated) |
+| REG-OPS-05 | Security \| User & role administration — onboard/offboard officers, roles & office |
+| REG-OPS-06 | Data \| ODS & Mayan backup, tested restore & DR — in-country |
+
+> **Kickoff-readiness amendments (2026-07-09):** Epic 10 added after the readiness sweep (logout/session,
+> environments/CI-CD + PII-panel connectivity, monitoring, audit viewer, user admin, backup/DR); Sign-out
+> affordance + draft-expiry folded into REG-DOC-06/UX2; browser-support matrix added to REG-DOC-UX2.
+> Remaining kickoff conditions (external): NIMS access for GATE-P0; legal chase for GATE-GOLIVE
+> (BLK-01/02); NIS inputs (RBAC grants BLK-04, brand SOFT-01, client-doc lists).
+
+> **Flow-audit amendments (2026-07-09, pre-kickoff):** traced the employer/employee flow from the knowledge
+> graph end-to-end. Fixed: (1) **classification correction** — Compliance District / Industry / Sector codes
+> are OFFICER-assigned per the legacy "FOR OFFICIAL USE ONLY" flow (REG-PROC-6), not applicant inputs;
+> applicant supplies a business-activity description (REG-ER-02/UX1, REG-OFF-04, EXPERIENCE.md updated).
+> (2) **REG-DOC-09** added — notification/certificate generation service (R400F2 etc.), on-prem, PII-safe
+> (was asserted in ACs, built by nobody). (3) **REG-OFF-10** added — physical card (R400F6) production &
+> dispatch tracking (Dispatch Clerk flow, REG-PROC-8/REG-ACT-12). (4) React app scaffold folded into
+> REG-DOC-06; entityTypes/ID-types lists into REG-FND-05; employer duplicate-match ownership pinned to
+> REG-ER-09.
+
+**Totals:** 10 epics · 82 stories · 92 files in `jira/`.

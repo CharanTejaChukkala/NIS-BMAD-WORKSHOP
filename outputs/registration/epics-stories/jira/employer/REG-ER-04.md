@@ -16,6 +16,8 @@
 
 *Depends on:* REG-ER-UX1 (design); REG-ER-02 (entity type); REG-ER-07 (Mule API).
 
+*Forms & documents (NIS):* implements the Records Section required-documents list for an employer — business registration OR certificate of incorporation / corporation documents; TIN certificate; one form of ID (ID card | valid passport | driver's licence | new Government ID). (Attached to Form R400F1 R1.)
+
 *Acceptance Criteria:*
 - Given the checklist, when a document is uploaded, then format/size are enforced with a per-file inline error on failure and the item status shows uploaded.
 - Given a mandatory document is missing, then submit is disabled and the missing items are listed (block-on-incomplete).
@@ -23,5 +25,5 @@
 
 *States:* OK, FErr(file), Block, Off, SysErr.
 *Coverage (traceability):* FR-07; document rules; touchpoint T-ER2.
-*Blockers:* exact size/retention limits TBC.
+*Blockers:* SOFT-02 (exact document size/retention limits TBC).
 ```
