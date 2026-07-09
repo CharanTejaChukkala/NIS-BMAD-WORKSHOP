@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ============================================================================
+     REQUIREMENTS STRUCTURE MAP — REUSABLE TEMPLATE v1
+     ----------------------------------------------------------------------------
+     PURPOSE
+       A structural representation of business requirements in which every
+       element is a connected node:
+
+         L1 PERSONAS      who the requirement serves
+         L2 JOURNEYS      persona-anchored paths, each containing its ordered
+                          DIGITAL TOUCHPOINTS (user- or system-initiated)
+         L3 PROCESSES     business logic — journey-linked (triggered by a
+                          touchpoint) or independent (scheduled / event-driven);
+                          each process carries its detailed BUSINESS RULES,
+                          trigger, SLA and traceability reference
+         L4 SYSTEMS       where processes run
+         L5 DATA SOURCES  the entities processes read/write, and where each
+                          is mastered
+
+       RELATIONSHIP WEB (all rendered as connectors):
+         persona ─owns→ journey ─contains→ touchpoint ─triggers→ process
+         process ─runs on→ system     process ─reads/writes→ data entity
+         data entity ─mastered in→ system
+         independent process ─emits→ system-initiated touchpoint (back into
+         a journey — how batch jobs surface to users as notifications)
+
+     INTERACTION
+       Click any node: its whole connected thread lights up, everything else
+       dims, connectors are drawn, and the right-side inspector shows the
+       node's description, attributes, SLA, trace ID, detailed rules and
+       clickable connections. Click the background to reset.
+
+     AUTO-DERIVED APPENDICES (computed from the data, zero extra authoring):
+       - Business rules register (every rule, typed, with process/system/ref)
+       - Data × Process CRUD matrix
+       - System integration list (implied interfaces where a process on one
+         system touches data mastered in another)
+
+     HOW TO REUSE
+       Edit only the constants in the "EDIT BELOW" block:
+         META, PERSONAS, JOURNEYS, TOUCHPOINTS, PROCESSES, SYSTEMS, DATA
+       Layout, tracing, connectors and all appendices regenerate from data.
+
+     EXAMPLE CONTENT
+       Generic illustrative flow: "NimbusBank — Personal lending, lead to sale"
+       (5 personas, 5 journeys, 16 touchpoints, 14 processes, 9 systems,
+       10 data entities, 30+ rules). Replace with your own requirements.
+============================================================================ -->
+<title>Requirements Structure Map — Template v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#F5F8FA; --surface:#FFFFFF; --ink:#15293B; --ink-2:#4A5E70; --muted:#8195A4; --line:#E4EAEF;
+    --user:#235C97;  --user-bg:#E8F0F9;  --user-bd:#BBD3EE;   /* user-initiated / journeys */
+    --sys:#127C5A;   --sys-2:#0E634A;    --sys-bg:#E6F4EC; --sys-bd:#BFE3D4; /* system-initiated */
+    --proc:#6250A5;  --proc-bg:#EEEBF8;  --proc-bd:#CFC7EC;   /* processes */
+    --cap:#0F766E;   --cap-bg:#DEF3F0;   --cap-bg2:rgba(222,243,240,.32); --cap-bd:#B5E0D9; /* capabilities */
+    --ret:#0E7490;   --ret-bg:#E3F3F7;   --ret-bd:#B8DFE9;    /* data / retrieval */
+    --per:#9A5A12;   --per-bg:#FBE9D9;   --per-bd:#ECC79B;    /* persistence / writes */
+    --hand:#A15C0F;  --hand-bg:#FBF3E3;                        /* emits / independent strip */
+    --radius:14px; --radius-sm:10px;
+    --shadow:0 1px 2px rgba(21,41,59,.05),0 6px 18px rgba(21,41,59,.06);
+  }
+  body{font-family:'Inter',-apple-system,'Segoe UI',sans-serif;color:var(--ink);line-height:1.45;
+    background:radial-gradient(900px 360px at 90% -10%,#E2F2EC,transparent 60%),var(--bg)}
+  .page{max-width:1780px;margin:0 auto;padding:34px 22px 54px}
+  svg{display:block}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sys);margin-bottom:11px}
+  h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(25px,3.4vw,38px);letter-spacing:-.01em;line-height:1.1;max-width:30ch}
+  .lede{margin-top:13px;font-size:15.5px;color:var(--ink-2);max-width:96ch}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:22px 0 8px;padding:11px 15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow)}
+  .leg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2)}
+  .sw{width:12px;height:12px;border-radius:4px;flex-shrink:0;border:1px solid}
+  .sw.u{background:var(--user-bg);border-color:var(--user-bd)} .sw.s{background:var(--sys-bg);border-color:var(--sys-bd)}
+  .sw.p{background:var(--proc-bg);border-color:var(--proc-bd)} .sw.d{background:var(--ret-bg);border-color:var(--ret-bd)}
+  .sw.y{background:var(--ink);border-color:var(--ink)}
+  .ldash{width:24px;border-top:2px dashed var(--hand);flex-shrink:0}
+  .clickhint{font-size:12px;color:var(--muted);margin:0 0 16px 2px;display:flex;align-items:center;gap:7px}
+  .clickhint svg{width:14px;height:14px;color:var(--user)} .clickhint b{color:var(--user)}
+
+  .layout{display:flex;gap:16px;align-items:flex-start}
+  .mapwrap{flex:1;min-width:0;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 22px}
+  svg.flow{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+
+  .layer{margin-bottom:22px;position:relative}
+  .layer:last-child{margin-bottom:0}
+  .layer-h{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+  .layer-h .ltag{font-size:9px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--ink);border-radius:6px;padding:2px 7px}
+  .layer-h .lnm{font-family:'Fraunces',serif;font-size:14px;font-weight:600}
+  .layer-h .lsub{font-size:10px;color:var(--muted)}
+  .nodes{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch}
+
+  .node{position:relative;z-index:2;cursor:pointer;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;
+    box-shadow:0 3px 8px rgba(0,0,0,.04);transition:box-shadow .15s,opacity .2s,transform .1s;padding:8px 10px}
+  .node:hover{box-shadow:0 7px 16px rgba(0,0,0,.11)}
+  .node.dim{opacity:.16;filter:grayscale(.7)}
+  .node.lit{box-shadow:0 0 0 2px currentColor,0 8px 18px rgba(0,0,0,.13)}
+  .node.sel{transform:translateY(-1px)}
+
+  .node.persona{border-color:#C9D4DE;color:var(--ink);display:flex;gap:8px;align-items:center;min-width:180px}
+  .node.persona .pi{width:26px;height:26px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-2);flex-shrink:0}
+  .node.persona .pi svg{width:14px;height:14px}
+  .node.persona.ext .pi{background:var(--sys-bg);border-color:var(--sys-bd);color:var(--sys)}
+  .node.persona .pn{font-family:'Fraunces',serif;font-size:12.5px;font-weight:600;line-height:1.1}
+  .node.persona .pr{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:2px}
+
+  .jgroup{border:1.5px dashed var(--user-bd);border-radius:12px;padding:9px;background:rgba(232,240,249,.28);flex:1 1 300px;min-width:280px}
+  .node.journey{border-color:var(--user-bd);color:var(--user);margin-bottom:8px}
+  .node.journey .jn{font-size:11px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.journey .jo{font-size:8.5px;color:var(--ink-2);margin-top:2px;line-height:1.25}
+  .jtps{display:flex;flex-wrap:wrap;gap:7px}
+
+  .node.tp{color:var(--user);flex:1 1 118px;min-width:116px;max-width:180px;padding:7px 8px}
+  .node.tp.u{border-color:var(--user-bd)} .node.tp.s{border-color:var(--sys-bd);color:var(--sys)}
+  .tp .toprow{display:flex;align-items:center;gap:4px;margin-bottom:4px;flex-wrap:wrap}
+  .tp .seq{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;font-size:8px;font-weight:800;color:#fff;flex-shrink:0}
+  .tp.u .seq{background:var(--user)} .tp.s .seq{background:var(--sys)}
+  .tp .init{display:inline-flex;align-items:center;gap:2px;font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;padding:1px 5px;border-radius:8px;border:1px solid}
+  .tp .init svg{width:7px;height:7px}
+  .tp.u .init{background:var(--user-bg);color:var(--user);border-color:var(--user-bd)}
+  .tp.s .init{background:var(--sys-bg);color:var(--sys);border-color:var(--sys-bd)}
+  .tp .tn{font-size:9.5px;font-weight:600;color:var(--ink);line-height:1.22}
+  .tp .meta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .mini{font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;padding:1px 5px;border-radius:8px;border:1px solid}
+  .mini.ch{background:var(--bg);color:var(--ink-2);border-color:var(--line)}
+  .mini.exp{background:var(--proc-bg);color:var(--proc);border-color:var(--proc-bd)}
+  .mini.ret{background:var(--ret-bg);color:var(--ret);border-color:var(--ret-bd)}
+  .mini.per{background:var(--per-bg);color:var(--per);border-color:var(--per-bd)}
+  .mini.sla{background:var(--hand-bg);color:var(--hand);border-color:#ECD9AE}
+
+  .pstrips{display:flex;flex-direction:column;gap:10px}
+  .pstrip{border-radius:12px;padding:9px;border:1.5px dashed var(--proc-bd);background:rgba(238,235,248,.3)}
+  .pstrip.ind{border-color:#ECD9AE;background:rgba(251,243,227,.4)}
+  .pstrip .sh{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+  .pstrip .sh{color:var(--proc)} .pstrip.ind .sh{color:var(--hand)}
+  .pstrip .sh svg{width:11px;height:11px}
+  .node.proc{color:var(--proc);border-color:var(--proc-bd);flex:1 1 150px;min-width:148px;max-width:225px;padding:7px 9px}
+  .pstrip.ind .node.proc{color:var(--hand);border-color:#ECD9AE}
+  .proc .pn{font-size:9.5px;font-weight:700;color:var(--ink);line-height:1.22}
+  .proc .ptr{font-size:7.5px;color:var(--ink-2);margin-top:3px;display:flex;align-items:center;gap:3px;line-height:1.25}
+  .proc .ptr svg{width:8px;height:8px;flex-shrink:0;color:var(--muted)}
+  .proc .meta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .mini.rules{background:var(--proc-bg);color:var(--proc);border-color:var(--proc-bd)}
+  .mini.sysb{background:var(--ink);color:#fff;border-color:var(--ink);letter-spacing:.05em}
+
+  .node.system{color:var(--ink);background:var(--ink);border-color:var(--ink);padding:7px 12px;display:flex;flex-direction:column;gap:2px;min-width:120px}
+  .node.system .sa{font-size:9px;font-weight:800;letter-spacing:.07em;color:#fff}
+  .node.system .sn{font-size:8px;color:#B9C6D2;line-height:1.2}
+  .node.system .sk{font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8FDBBE;margin-top:1px}
+  .node.system.external .sk{color:#F3C98B}
+  .node.system.dim{opacity:.14}
+  .node.system.lit{box-shadow:0 0 0 2px var(--sys),0 8px 18px rgba(0,0,0,.2)}
+
+  .node.data{color:var(--ret);border-color:var(--ret-bd);background:var(--ret-bg);padding:7px 10px;min-width:130px}
+  .node.data .dn{font-size:9.5px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.data .dm{font-size:7px;font-weight:700;letter-spacing:.05em;color:var(--ret);margin-top:3px;text-transform:uppercase}
+
+  .trace{font-size:6.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+
+  /* capabilities (L3) */
+  .capdoms{display:flex;flex-wrap:wrap;gap:10px}
+  .capdom{border:1.5px dashed var(--cap-bd);border-radius:12px;padding:9px;background:var(--cap-bg2);flex:1 1 220px;min-width:210px}
+  .capdom .dh{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--cap);margin-bottom:7px}
+  .node.cap{color:var(--cap);border-color:var(--cap-bd);background:#fff;margin-bottom:7px;min-width:190px}
+  .node.cap:last-child{margin-bottom:0}
+  .node.cap .cn{font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.cap .cmeta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .reuse{font-size:6.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:8px;border:1px solid}
+  .reuse.core{background:var(--sys-bg);color:var(--sys);border-color:var(--sys-bd)}
+  .reuse.client{background:var(--per-bg);color:var(--per);border-color:var(--per-bd)}
+  .reuse.country{background:var(--user-bg);color:var(--user);border-color:var(--user-bd)}
+  .mini.capb{background:var(--cap-bg);color:var(--cap);border-color:var(--cap-bd)}
+  .node.cap.lit{box-shadow:0 0 0 2px var(--cap),0 8px 18px rgba(0,0,0,.13)}
+
+  /* steps (inside process inspector) */
+  .step{border:1px solid var(--line);border-left-width:3px;border-left-color:var(--cap);border-radius:8px;padding:7px 9px;margin-bottom:6px;background:#fff}
+  .step .sh2{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+  .step .snum{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;font-size:8px;font-weight:800;color:#fff;background:var(--cap);flex-shrink:0}
+  .step .sname{font-size:10px;font-weight:700;color:var(--ink);line-height:1.2}
+  .step .sattr{font-size:8px;color:var(--ink-2);margin-top:2px;line-height:1.4}
+  .step .sattr b{color:var(--ink)}
+  .step .srules{margin-top:5px;display:flex;flex-direction:column;gap:4px}
+  .step .srule{font-size:9px;color:var(--ink-2);line-height:1.4;padding-left:8px;border-left:2px solid var(--line)}
+  .step .srule .rt{font-size:6px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:0 5px;border-radius:7px;border:1px solid;margin-right:4px}
+
+  /* guided start */
+  .start .lens{margin:12px 0 6px;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--cap)}
+  .start .startchips{display:flex;flex-wrap:wrap;gap:5px}
+
+  /* inspector */
+  .insp{width:352px;flex-shrink:0;position:sticky;top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 17px;max-height:calc(100vh - 28px);overflow-y:auto}
+  .insp .empty{color:var(--ink-2);font-size:12.5px;line-height:1.6}
+  .insp .empty .counts{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .insp .empty .cnt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .insp .empty .cnt b{font-family:'Fraunces',serif;font-size:17px;display:block;color:var(--ink)}
+  .insp .empty .cnt span{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .insp .typ{display:inline-flex;align-items:center;gap:5px;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:9px;border:1px solid;margin-bottom:9px}
+  .insp h3{font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.2;margin-bottom:6px}
+  .insp .desc{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-bottom:11px}
+  .insp .attrs{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+  .insp .attr{display:flex;gap:8px;font-size:10.5px;line-height:1.4}
+  .insp .attr .k{width:88px;flex-shrink:0;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:2px}
+  .insp .attr .v{color:var(--ink);flex:1}
+  .insp .sect{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);margin:12px 0 7px;padding-top:11px;border-top:1px dashed var(--line)}
+  .rule{border:1px solid var(--line);border-left-width:3px;border-radius:8px;padding:7px 9px;margin-bottom:6px;background:#fff}
+  .rule .rh{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+  .rule .rid{font-size:7px;font-weight:700;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .rule .rt{font-size:6.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:8px;border:1px solid}
+  .rule .rx{font-size:10px;color:var(--ink);line-height:1.45}
+  .rule .rref{font-size:7px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;margin-top:3px}
+  .conns .grp{margin-bottom:8px}
+  .conns .gl{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+  .conns .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{cursor:pointer;font-size:8.5px;font-weight:600;padding:3px 8px;border-radius:9px;border:1px solid;background:#fff;transition:box-shadow .12s}
+  .chip:hover{box-shadow:0 3px 8px rgba(0,0,0,.12)}
+  .chip .ops{font-size:7px;font-weight:800;opacity:.75;margin-left:3px;font-family:ui-monospace,Menlo,monospace}
+
+  /* appendices */
+  .apx{margin-top:28px}
+  .apx h2{font-family:'Fraunces',serif;font-weight:600;font-size:19px;margin-bottom:4px}
+  .apx .sub{font-size:12.5px;color:var(--ink-2);margin-bottom:13px;max-width:100ch}
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:10.5px}
+  th{background:var(--bg);text-align:left;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid #EEF1F4;vertical-align:top;color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+  td .mono{font-family:ui-monospace,Menlo,monospace;font-size:9px;color:var(--muted);white-space:nowrap}
+  .crud td.c{text-align:center;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:10px;white-space:nowrap}
+  .crud th.p{text-align:center;cursor:default}
+  .intcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .intcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;box-shadow:var(--shadow)}
+  .intcard .route{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+  .intcard .sb{font-size:8px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:9px;background:var(--ink);color:#fff}
+  .intcard .arr{color:var(--hand);flex-shrink:0}.intcard .arr svg{width:15px;height:15px}
+  .intcard .kind{font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--hand)}
+  .intcard ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+  .intcard li{font-size:9.5px;color:var(--ink-2);line-height:1.4}
+  .intcard li b{color:var(--ink);font-weight:600}
+
+  .takeaway{margin-top:26px;display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sys);border-radius:var(--radius);padding:17px 21px;box-shadow:var(--shadow)}
+  .takeaway .ti{flex-shrink:0;color:var(--sys);margin-top:1px}.takeaway .ti svg{width:22px;height:22px}
+  .takeaway p{font-size:14px;color:var(--ink-2);line-height:1.6}.takeaway b{color:var(--ink)}
+  .foot{margin-top:18px;text-align:center;font-size:11px;color:var(--muted)}
+
+  @media (max-width:1150px){
+    .layout{flex-direction:column}
+    .insp{position:static;width:100%;max-height:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow" id="m-eyebrow"></div>
+  <h1 id="m-title"></h1>
+  <p class="lede" id="m-lede"></p>
+
+  <div class="legend">
+    <strong style="font-size:12px;color:var(--ink)">Legend:</strong>
+    <span class="leg"><span class="sw u"></span>User-initiated touchpoint / journey</span>
+    <span class="leg"><span class="sw s"></span>System-initiated touchpoint</span>
+    <span class="leg"><span class="sw p"></span>Process (rules & steps inside)</span>
+    <span class="leg"><span class="sw" style="background:var(--cap-bg);border-color:var(--cap-bd)"></span>Capability (cross-cutting)</span>
+    <span class="leg"><span class="sw y"></span>System</span>
+    <span class="leg"><span class="sw d"></span>Data entity</span>
+    <span class="leg"><span class="ldash"></span>process <b style="color:var(--hand)">emits</b> notification into a journey</span>
+  </div>
+  <p class="clickhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v6m0-1.5a1.6 1.6 0 0 1 3.2 0v1.5m0-1a1.6 1.6 0 0 1 3.2 0v3.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-4.3-2.5L5 16"/></svg><b>Click any node</b> to light up its entire connected thread and open its details — description, rules, SLA, trace ID and connections — in the panel on the right. Click the background to reset.</p>
+
+  <div class="layout">
+    <div class="mapwrap" id="mapwrap">
+      <svg class="flow" id="flow"></svg>
+      <div class="layer" id="L1"><div class="layer-h"><span class="ltag">L1</span><span class="lnm">Personas</span><span class="lsub">who the requirements serve</span></div><div class="nodes" id="n-personas"></div></div>
+      <div class="layer" id="L2"><div class="layer-h"><span class="ltag">L2</span><span class="lnm">Journeys & digital touchpoints</span><span class="lsub">persona-anchored, ordered left to right inside each journey</span></div><div class="nodes" id="n-journeys"></div></div>
+      <div class="layer" id="L3"><div class="layer-h"><span class="ltag">L3</span><span class="lnm">Capabilities</span><span class="lsub">cross-cutting business abilities — invoked by touchpoints, realized by processes, grouped by domain</span></div><div class="capdoms" id="n-caps"></div></div>
+      <div class="layer" id="L4"><div class="layer-h"><span class="ltag">L4</span><span class="lnm">Processes & rules</span><span class="lsub">journey-linked and independent business logic; open a process to see its ordered steps</span></div><div class="pstrips" id="n-procs"></div></div>
+      <div class="layer" id="L5"><div class="layer-h"><span class="ltag">L5</span><span class="lnm">Systems</span><span class="lsub">where processes run</span></div><div class="nodes" id="n-systems"></div></div>
+      <div class="layer" id="L6"><div class="layer-h"><span class="ltag">L6</span><span class="lnm">Data sources & entities</span><span class="lsub">what is read/written, and where it is mastered</span></div><div class="nodes" id="n-data"></div></div>
+    </div>
+    <aside class="insp" id="insp"></aside>
+  </div>
+
+  <div class="apx">
+    <h2>Business rules register</h2>
+    <p class="sub">Every rule declared on a process, typed and traced — the requirements analyst's single list, auto-derived from the map above.</p>
+    <div class="tblwrap"><table id="rules-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Capability map</h2>
+    <p class="sub">The cross-cutting, reusable spine — grouped by domain, tagged by reuse (core product vs client/country-specific), with the processes that realize each. This is the exportable catalogue: the part that stays stable when the same product is redeployed for a new client or country.</p>
+    <div class="intcards" id="cap-cards"></div>
+  </div>
+
+  <div class="apx">
+    <h2>Capability × persona coverage</h2>
+    <p class="sub">Which personas exercise each capability, derived from journeys and touchpoints — the reach of every ability across the people it serves.</p>
+    <div class="tblwrap"><table class="crud" id="cov-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Data × process CRUD matrix</h2>
+    <p class="sub">Which process Creates, Reads, Updates or Deletes each data entity — the data architect's contract, auto-derived. Hover a column header for the full process name.</p>
+    <div class="tblwrap"><table class="crud" id="crud-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Implied system integrations</h2>
+    <p class="sub">Auto-derived interfaces: wherever a process on one system reads or writes data mastered in another, an integration exists. This is the solution architect's starting interface catalogue.</p>
+    <div class="intcards" id="int-cards"></div>
+  </div>
+
+  <div class="takeaway">
+    <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg></span>
+    <p id="m-takeaway"></p>
+  </div>
+
+  <div class="foot" id="m-foot"></div>
+</div>
+
+<script>
+/* ===========================================================================
+   ============================  EDIT BELOW  =================================
+   Everything that describes YOUR requirements lives in this block.
+   =========================================================================== */
+
+/* __MODEL_START__  (generated by build.py — do not edit by hand) */
+const META = {
+  "eyebrow": "NIS Guyana — registration (line-of-business slice)",
+  "title": "The registration to-be structure: how a person or business becomes registered with NIS — employer, employed-person, self-employed and voluntary-contributor journeys, plus the internal officer/inspector approval and number-issuance journey — built on the shared cross-cutting spine (auth, MDM, rules-as-code, RBAC, interoperability, notifications, case management) rather than re-modelling it.",
+  "lede": "A composed to-be graph for the registration capability. Content is APPLIED from the human-approved decision log (05_decision_log.md, GATE: APPROVED, SAMPLING RATE 10%, BATCH DECISION: APPROVED — carry): the 42 auto + 25 review certified as-is nodes and their 56 + 12 edges are carried; the 9 decided enhancements (REG-01..REG-09) and the 4 firm to-be rules from §2f (REG-EXP-029/039/040/060) are added; the 7 deferred gaps (G-1..G-7) and the ~32 un-enhanced §2f intent rows are NOT composed and are listed as unresolved. Every node's rule/content traces to a decision-log id and a source {file, locator} (dual provenance, mode=to-be) held in each node's `prov` block and reproduced in 06_tobe.md. Unlike cross-cutting (a foundational spine with thin journeys), registration is a genuine line-of-business slice: the portal account-creation screens are real touchpoints today (REG-SYS-1) and REG-02 extends them to the actual registration transaction. The STRUCTURE — how touchpoints sequence into journeys, how processes group under capabilities, the capability boundaries, and how registration REUSES the cross-cutting foundational services (BM-01A auth, BM-02 once-only, BM-05 rules-as-code, BM-07 MDM, BM-08 RBAC, BM-10 notifications, BM-12 offline-parity, BM-15 dispute) at the step level instead of duplicating them — is the Composer's PROPOSAL, disposed at the architect gate (06_structure_proposal.md).",
+  "takeaway": "Registration is modelled as <b>five real end-user journeys<\/b> — <b>Employer<\/b>, <b>Employed Person<\/b>, <b>Self-Employed<\/b> and <b>Voluntary Contributor<\/b> registration, plus the internal <b>Officer / Inspector approval &amp; issuance<\/b> journey — each with genuine touchpoints. The <b>account-creation/login<\/b> screens (REG-FRM-6..9, REG-SYS-1) are the certified as-is entry point; enhancement <b>REG-02<\/b> extends the portal from account-management-only to the full registration transaction. Registration does <b>not<\/b> re-model the shared spine: authentication reuses cross-cutting <b>BM-01A<\/b>, electronic TIN/Business-Registration verification reuses <b>BM-02<\/b> (REG-03 folds into it), VC-eligibility automation reuses <b>BM-05<\/b>, the RBAC access matrix reuses <b>BM-08<\/b> (REG-DE-12), per-stage notifications reuse <b>BM-10<\/b>, remote/hinterland access reuses <b>BM-12<\/b>, and contribution-record disputes reuse <b>BM-15<\/b> — all referenced by trace and by shared systems (authgw, interop, rulesengine, notify, mdm, casemgmt), never duplicated as registration capabilities. Two SME-certified operative rules are load-bearing: <b>REG-BR-1<\/b> (VC eligibility ≥100 contributions + 1-year deadline) and <b>REG-BR-4<\/b> (the NIS-number CHK_FOR_UPDATE check-digit). Four firm to-be rules are composed: compliance-before-number-generation (REG-EXP-029), one-NIS-number-for-life (REG-EXP-039), VC-option-only-for-existing-holders (REG-EXP-040), and the Trade-Name / self-employed-contact field additions (REG-EXP-060). The C100F1A/F200F1 self-employed boundary (edges E-28/E-29, gap G-7) is carried forward for the <b>contributions<\/b> slice and the Weaver, not resolved here.",
+  "foot": "NIS registration to-be · composed from 05_decision_log.md (GATE: APPROVED) 2026-07-08 · reuses cross-cutting/06_tobe.json foundational spine by reference · STRUCTURE is the Composer's proposal · NOT validated for projection until a human architect signs off 06_structure_proposal.md"
+};
+const PERSONAS = [
+  {
+    "id": "employer",
+    "name": "Employer",
+    "role": "External · Registrant",
+    "goal": "Register the business once and obtain an Employer Registration Number online, without hand-carrying paper certificates",
+    "icon": "briefcase",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch REG-ACT-1 Employer)",
+        "file": "02_certified.md",
+        "locator": "REG-ACT-1 Employer (R400F1)"
+      },
+      {
+        "decision": "new-from-intent REG-02 (§2d)",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02; 04_enhancements REG-02; REG-EXP-001/064"
+      }
+    ]
+  },
+  {
+    "id": "employee",
+    "name": "Employed Person",
+    "role": "External · Registrant",
+    "goal": "Register as an employed person and receive my one NIS number for life",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch REG-ACT-2 Employed Person)",
+        "file": "02_certified.md",
+        "locator": "REG-ACT-2 Employed Person (insured-person flow)"
+      },
+      {
+        "decision": "new-from-intent REG-02, REG-EXP-039 (§2d/§2f)",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02; 2f REG-EXP-039; REG-EXP-065"
+      }
+    ]
+  },
+  {
+    "id": "selfemployed",
+    "name": "Self-Employed Person",
+    "role": "External · Registrant",
+    "goal": "Register as self-employed after a Compliance-Division bona-fide assessment, including trades with no registered business",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch REG-ACT-3 Self-Employed Person)",
+        "file": "02_certified.md",
+        "locator": "REG-ACT-3 Self-Employed Person (self-employed flow)"
+      },
+      {
+        "decision": "new-from-intent REG-EXP-029 (§2f)",
+        "file": "05_decision_log.md",
+        "locator": "2f REG-EXP-029; 03_expectations REG-EXP-029"
+      }
+    ]
+  },
+  {
+    "id": "voluntary",
+    "name": "Voluntary Contributor",
+    "role": "External · Registrant (existing NIS holder)",
+    "goal": "Register to keep contributing voluntarily after ceasing employment, if I meet the eligibility rule",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch REG-ACT-4 Voluntary Contributor)",
+        "file": "02_certified.md",
+        "locator": "REG-ACT-4 Voluntary Contributor (VC flow)"
+      },
+      {
+        "decision": "carry (§2a REG-BR-1, SME-certified); new-from-intent REG-EXP-040 (§2f)",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-BR-1; 2f REG-EXP-040"
+      }
+    ]
+  },
+  {
+    "id": "regofficer",
+    "name": "Registration Officer / Inspector",
+    "role": "Internal · Approval hierarchy",
+    "goal": "Review, verify, assess compliance, approve and issue registration numbers digitally with full case visibility",
+    "icon": "clipboard",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch REG-ACT-5..8/10/11/12; REG-ACT-9 GM for VC)",
+        "file": "02_certified.md",
+        "locator": "REG-ACT-5 Inspector s.31, REG-ACT-6 Senior Inspector (Georgetown), REG-ACT-7 Chief Inspector/Office Mgr/Supervisor, REG-ACT-8 Records Officer, REG-ACT-9 GM, REG-ACT-10 Records Section, REG-ACT-11 Supervisor-Registration, REG-ACT-12 Dispatch Clerk"
+      },
+      {
+        "decision": "new-from-intent REG-04 (§2d)",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-04; REG-PROC-7; REG-EXP-002/061"
+      }
+    ]
+  }
+];
+const JOURNEYS = [
+  {
+    "id": "J-ER",
+    "persona": "employer",
+    "name": "Register my business & get an Employer Number online",
+    "outcome": "Employer registered with electronically-verified TIN and Business Registration, Employer Registration Number issued, with status visibility",
+    "trace": "REG-02/REG-03/REG-04",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-02; new-from-standard REG-03 (fold BM-02); carry REG-PROC-2/6",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02/REG-03; §1 REG-PROC-2/6; REG-EXP-001/064"
+      }
+    ]
+  },
+  {
+    "id": "J-EE",
+    "persona": "employee",
+    "name": "Register as an employed person & get my NIS number",
+    "outcome": "Employed person registered, one NIS number for life issued via the certified check-digit algorithm, with duplicate detection at capture",
+    "trace": "REG-02/REG-BR-4/REG-EXP-039",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-02, REG-EXP-039; carry REG-PROC-3, REG-BR-4",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02; 2f REG-EXP-039; §1 REG-PROC-3; 2a REG-BR-4; REG-EXP-065"
+      }
+    ]
+  },
+  {
+    "id": "J-SE",
+    "persona": "selfemployed",
+    "name": "Register as self-employed (compliance-first)",
+    "outcome": "Self-employed person assessed by Compliance Division before any number is generated, then registered — including trades with no registered business",
+    "trace": "REG-02/REG-EXP-029",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-EXP-029, REG-02; carry REG-PROC-4",
+        "file": "05_decision_log.md",
+        "locator": "2f REG-EXP-029; 2d REG-02; §1 REG-PROC-4; E-28/E-29 boundary (G-7)"
+      }
+    ]
+  },
+  {
+    "id": "J-VC",
+    "persona": "voluntary",
+    "name": "Register as a Voluntary Contributor",
+    "outcome": "Existing NIS-number holder registered as a voluntary contributor where the eligibility rule is met, routed to the General Manager for approval",
+    "trace": "REG-BR-1/REG-EXP-040",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-5, REG-BR-1 (SME-certified); new-from-intent REG-EXP-040",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-5; 2a REG-BR-1; 2f REG-EXP-040"
+      }
+    ]
+  },
+  {
+    "id": "J-OFF",
+    "persona": "regofficer",
+    "name": "Review, approve & issue registration",
+    "outcome": "Applications routed through the approval hierarchy with case/SLA visibility, documents verified, self-employed compliance assessed, numbers generated and certificates/cards issued",
+    "trace": "REG-PROC-7/8/REG-04",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-7/8; new-from-intent REG-04",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-7/8; 2d REG-04; REG-EXP-002/044/061"
+      }
+    ]
+  }
+];
+const TOUCHPOINTS = [
+  {
+    "id": "T-ER1",
+    "journey": "J-ER",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Create employer account & sign in",
+    "desc": "Employer creates a portal account (ER create-account screen, REG-FRM-8) and authenticates via the shared whole-of-government login (BM-01A). Bot/abuse mitigation (REG-01) is added to the ER form, closing the as-is asymmetry where the insured-person form (REG-FRM-6) has a CAPTCHA and the employer form does not.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_REG_ACCOUNT"
+    ],
+    "trace": "REG-FRM-8/REG-SYS-1/REG-01/BM-01A",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-FRM-8, REG-SYS-1; new-from-standard REG-01; reuse BM-01A",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-FRM-8/REG-SYS-1; 2d REG-01; 2d-x BM-01A"
+      }
+    ]
+  },
+  {
+    "id": "T-ER2",
+    "journey": "J-ER",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit employer registration online",
+    "desc": "Employer completes the R400F1 R1 registration online (REG-02), with a new Trade Name field (REG-EXP-060); TIN and Business Registration/Incorporation certificate are verified electronically via the interoperability layer (REG-03 → BM-02) instead of attaching paper; required documents (REG-BR-2) are uploaded and verification-flagged (REG-07).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_ER_SUBMIT"
+    ],
+    "trace": "REG-02/REG-03/REG-BR-2/REG-EXP-060",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-02, REG-EXP-060; new-from-standard REG-03/REG-07; carry REG-PROC-6/REG-BR-2",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02/REG-03/REG-07; 2f REG-EXP-060; §1 REG-PROC-6; 2a REG-BR-2"
+      }
+    ]
+  },
+  {
+    "id": "T-ER3",
+    "journey": "J-ER",
+    "seq": 3,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Track application & SLA status",
+    "desc": "Employer sees where the submitted registration currently sits in the approval hierarchy and the turnaround status (REG-04), rather than the paper file being the only record of progress.",
+    "ful": [
+      "exp",
+      "ret"
+    ],
+    "triggers": [
+      "P_REG_CASE"
+    ],
+    "trace": "REG-04",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-04",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-04; REG-EXP-044/002"
+      }
+    ]
+  },
+  {
+    "id": "T-ER4",
+    "journey": "J-ER",
+    "seq": 4,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "Registration status & Employer-Number notification",
+    "desc": "System-initiated per-stage notification (received, verified, approved, number issued) and delivery of the GM-signed R400F2 certificate — as a digital certificate where adopted (REG-09). Reuses the cross-cutting notification channel (BM-10). Emitted by the approval process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-10/REG-09",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "reuse BM-10 (REG-EXP-047/048 fold-in); new-from-intent REG-09",
+        "file": "05_decision_log.md",
+        "locator": "2d-x BM-10 (REG-EXP-047/048); 2d REG-09"
+      }
+    ]
+  },
+  {
+    "id": "T-EE1",
+    "journey": "J-EE",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Create insured-person account & sign in",
+    "desc": "Employed person creates a portal account (IP create-account screen REG-FRM-6, incl. NIS Number format A1234567, DOB YYYY/MM/DD, CAPTCHA) and authenticates via the shared whole-of-government login (BM-01A).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_REG_ACCOUNT"
+    ],
+    "trace": "REG-FRM-6/REG-SYS-1/BM-01A",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-FRM-6/REG-FRM-7/REG-SYS-1; reuse BM-01A",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-FRM-6/7/REG-SYS-1; 2d-x BM-01A"
+      }
+    ]
+  },
+  {
+    "id": "T-EE2",
+    "journey": "J-EE",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit employed-person registration online",
+    "desc": "Employed person submits registration online (REG-02, REG-EXP-065). The system generates the NIS number via the certified CHK_FOR_UPDATE check-digit algorithm (REG-BR-4) and preserves one NIS number per person for life (REG-EXP-039); real-time field validation and name+DOB duplicate detection run at capture (REG-05), with extended/accented characters, longer name fields and a searchable alias field (REG-08).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_EE_SUBMIT"
+    ],
+    "trace": "REG-02/REG-BR-4/REG-EXP-039/REG-05/REG-08",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-02/REG-05/REG-08/REG-EXP-039; carry REG-PROC-3/REG-BR-4 (SME-certified)",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02/REG-05/REG-08; 2f REG-EXP-039; §1 REG-PROC-3; 2a REG-BR-4"
+      }
+    ]
+  },
+  {
+    "id": "T-EE3",
+    "journey": "J-EE",
+    "seq": 3,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Access downstream self-service forms",
+    "desc": "Registered insured person self-serves the downstream forms they may need over time — replacement card R400F13 (REG-FRM-1) and change of name/address R400F23A (REG-FRM-2) — placed on the portal (REG-02, REG-EXP-058).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_EE_SELFSERVE"
+    ],
+    "trace": "REG-FRM-1/REG-FRM-2/REG-EXP-058",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-FRM-1/REG-FRM-2; new-from-intent REG-02 (REG-EXP-058)",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-FRM-1/REG-FRM-2; 2d REG-02; REG-EXP-058"
+      }
+    ]
+  },
+  {
+    "id": "T-EE4",
+    "journey": "J-EE",
+    "seq": 4,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "Status & NIS-number-issued notification",
+    "desc": "System-initiated per-stage notification and NIS-number-issued confirmation; the employer may also be notified when a new employee's number is issued (REG-EXP-048). Reuses cross-cutting BM-10. Emitted by the approval process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-10",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "reuse BM-10 (REG-EXP-047/048 fold-in)",
+        "file": "05_decision_log.md",
+        "locator": "2d-x BM-10; REG-EXP-047/048"
+      }
+    ]
+  },
+  {
+    "id": "T-SE1",
+    "journey": "J-SE",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Create account & sign in",
+    "desc": "Self-employed applicant creates a portal account and authenticates via the shared whole-of-government login (BM-01A). Remote/hinterland applicants are served through the assisted-digital / offline-parity channel (BM-12).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_REG_ACCOUNT"
+    ],
+    "trace": "REG-SYS-1/BM-01A/BM-12",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-SYS-1; reuse BM-01A, BM-12 (REG-EXP-027/056 fold-in)",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-SYS-1; 2d-x BM-01A/BM-12"
+      }
+    ]
+  },
+  {
+    "id": "T-SE2",
+    "journey": "J-SE",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit self-employed registration (compliance-first)",
+    "desc": "Self-employed applicant submits registration (REG-02), which is modelled so Compliance-Division bona-fide assessment happens BEFORE any NIS number is generated (REG-EXP-029) — accommodating trades with no registered business. New landline/cell/email fields are captured (REG-EXP-060); forms may be submitted digitally or printed (REG-EXP-059). The C100F1A/F200F1 contributions-boundary reference (E-28/E-29, G-7) is carried forward, not resolved here.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_SE_SUBMIT"
+    ],
+    "trace": "REG-02/REG-EXP-029/REG-EXP-060",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-EXP-029/REG-EXP-060, REG-02; carry REG-PROC-4 (+E-28/E-29 → G-7)",
+        "file": "05_decision_log.md",
+        "locator": "2f REG-EXP-029/060; 2d REG-02; §1 REG-PROC-4; 2e G-7"
+      }
+    ]
+  },
+  {
+    "id": "T-SE3",
+    "journey": "J-SE",
+    "seq": 3,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "Compliance & registration status notification",
+    "desc": "System-initiated notification of compliance-assessment outcome and per-stage registration status. Reuses cross-cutting BM-10. Emitted by the approval process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-10",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "reuse BM-10 (REG-EXP-047 fold-in)",
+        "file": "05_decision_log.md",
+        "locator": "2d-x BM-10; REG-EXP-047"
+      }
+    ]
+  },
+  {
+    "id": "T-VC1",
+    "journey": "J-VC",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Sign in as an existing NIS holder",
+    "desc": "Voluntary-contributor registration appears ONLY for existing NIS-number holders and never on the first-time/new-user flow (REG-EXP-040). Authentication reuses the shared whole-of-government login (BM-01A).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_REG_ACCOUNT"
+    ],
+    "trace": "REG-EXP-040/BM-01A",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-EXP-040; reuse BM-01A",
+        "file": "05_decision_log.md",
+        "locator": "2f REG-EXP-040; 2d-x BM-01A"
+      }
+    ]
+  },
+  {
+    "id": "T-VC2",
+    "journey": "J-VC",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit voluntary-contributor registration",
+    "desc": "Existing holder submits VC registration; eligibility (≥100 paid contributions + apply within 1 year, REG-BR-1, SME-certified) is checked — automating this check against contribution history reuses the cross-cutting rules-as-code engine (BM-05, REG-EXP-031). VC registration routes directly to the General Manager per the certified VC flow (REG-PROC-5).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_VC_SUBMIT"
+    ],
+    "trace": "REG-BR-1/REG-PROC-5/BM-05",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-5, REG-BR-1 (SME-certified); reuse BM-05 (REG-EXP-031 fold-in)",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-5; 2a REG-BR-1; 2d-x BM-05"
+      }
+    ]
+  },
+  {
+    "id": "T-VC3",
+    "journey": "J-VC",
+    "seq": 3,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "VC eligibility / GM-decision notification",
+    "desc": "System-initiated notification of the eligibility outcome and the General Manager's decision. Reuses cross-cutting BM-10. Emitted by the approval process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-10",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "reuse BM-10 (REG-EXP-047 fold-in)",
+        "file": "05_decision_log.md",
+        "locator": "2d-x BM-10; REG-EXP-047"
+      }
+    ]
+  },
+  {
+    "id": "T-OFF1",
+    "journey": "J-OFF",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Work registration queue & route through the hierarchy",
+    "desc": "Officer works the registration case queue with end-to-end status/SLA visibility (REG-04) and routes each application through the certified approval hierarchy — Inspector (s.31) → Senior Inspector (Georgetown only) → Chief Inspector/Office Manager/Supervisor → Records Officer (REG-PROC-7).",
+    "ful": [
+      "exp",
+      "ret",
+      "per"
+    ],
+    "triggers": [
+      "P_REG_CASE"
+    ],
+    "trace": "REG-PROC-7/REG-04",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-7; new-from-intent REG-04",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-7; 2d REG-04; REG-EXP-002/061"
+      }
+    ]
+  },
+  {
+    "id": "T-OFF2",
+    "journey": "J-OFF",
+    "seq": 2,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Verify submitted documents",
+    "desc": "Officer verifies the required documents per registration type (REG-BR-2). The manual 'Y-flag' original-sighting practice is replaced by a digital-upload-plus-verification-flag equivalent scored against an evidence standard (REG-07); TIN and Business Registration are verified electronically via the interoperability layer (REG-03 → BM-02).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_REG_DOCVERIFY"
+    ],
+    "trace": "REG-BR-2/REG-07/REG-03",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-BR-2; new-from-standard REG-07/REG-03 (fold BM-02)",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-BR-2; 2d REG-07/REG-03; REG-EXP-054"
+      }
+    ]
+  },
+  {
+    "id": "T-OFF3",
+    "journey": "J-OFF",
+    "seq": 3,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Assess self-employed compliance (bona-fide)",
+    "desc": "Compliance Division assesses the self-employed applicant's bona-fide status BEFORE any NIS number is generated (REG-EXP-029), on the certified self-employed flow (REG-PROC-4). The exact compliance criteria still need SME confirmation (REG-EXP-026, deferred).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_SE_COMPLIANCE"
+    ],
+    "trace": "REG-EXP-029/REG-PROC-4",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-EXP-029; carry REG-PROC-4",
+        "file": "05_decision_log.md",
+        "locator": "2f REG-EXP-029; §1 REG-PROC-4; REG-EXP-026 (deferred)"
+      }
+    ]
+  },
+  {
+    "id": "T-OFF4",
+    "journey": "J-OFF",
+    "seq": 4,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Approve, generate number & issue certificate/card",
+    "desc": "Records Officer/Supervisor approves; the system generates the NIS/Employer number via the certified CHK_FOR_UPDATE check-digit algorithm (REG-BR-4), preserving one number per person for life (REG-EXP-039); the GM-signed R400F2/R400F6 certificate/card is generated (REG-PROC-8) and issued as a physical and/or digital credential (REG-09). Emits the applicant notifications.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_REG_APPROVE"
+    ],
+    "trace": "REG-BR-4/REG-PROC-8/REG-EXP-039/REG-09",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-8, REG-BR-4 (SME-certified); new-from-intent REG-EXP-039, REG-09",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-8; 2a REG-BR-4; 2f REG-EXP-039; 2d REG-09"
+      }
+    ]
+  }
+];
+const CAPABILITIES = [
+  {
+    "id": "C_ACCOUNT",
+    "name": "Self-service account creation & portal access",
+    "domain": "Registration (line of business)",
+    "reuse": "core",
+    "desc": "Create and authenticate portal accounts for insured persons and employers (REG-SYS-1; REG-FRM-6..9), with bot/abuse mitigation on both create-account forms (REG-01). Authentication itself reuses the cross-cutting whole-of-government auth layer (BM-01A) — no bespoke NIS login is modelled here.",
+    "trace": "REG-SYS-1/REG-01/BM-01A",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-SYS-1/REG-PROC-9/10/REG-FRM-6..9; new-from-standard REG-01; reuse BM-01A",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-SYS-1/REG-FRM-6..9; §1 REG-PROC-9/10; 2d REG-01; 2d-x BM-01A"
+      }
+    ]
+  },
+  {
+    "id": "C_EMPLOYER_REG",
+    "name": "Employer registration & Employer-Number issuance",
+    "domain": "Registration (line of business)",
+    "reuse": "core",
+    "desc": "Register an employer end-to-end online (REG-02) — the certified paper R400F1 flow (REG-PROC-2/6) extended to a full digital transaction — with electronic TIN/Business-Registration verification (REG-03 → BM-02) and a new Trade Name field (REG-EXP-060).",
+    "trace": "REG-02/REG-PROC-6/REG-03",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-02; new-from-standard REG-03; carry REG-PROC-2/6, REG-BR-2",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02/REG-03; §1 REG-PROC-2/6; 2a REG-BR-2; 2f REG-EXP-060"
+      }
+    ]
+  },
+  {
+    "id": "C_EMPLOYEE_REG",
+    "name": "Employed-person registration & NIS-number issuance",
+    "domain": "Registration (line of business)",
+    "reuse": "core",
+    "desc": "Register an employed person end-to-end online (REG-02; REG-EXP-065), issuing one NIS number for life (REG-EXP-039) via the certified check-digit algorithm (REG-BR-4), and exposing downstream self-service forms (REG-FRM-1/2).",
+    "trace": "REG-02/REG-BR-4/REG-EXP-039",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-02, REG-EXP-039; carry REG-PROC-3, REG-BR-4, REG-FRM-1/2",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02; 2f REG-EXP-039; §1 REG-PROC-3; 2a REG-BR-4/REG-FRM-1/2"
+      }
+    ]
+  },
+  {
+    "id": "C_SELFEMP_REG",
+    "name": "Self-employed registration (compliance-first)",
+    "domain": "Registration (line of business)",
+    "reuse": "core",
+    "desc": "Register a self-employed person on the certified flow (REG-PROC-4), modelled so Compliance-Division bona-fide assessment precedes number generation (REG-EXP-029), with new contact fields (REG-EXP-060) and digital-or-print submission (REG-EXP-059). Carries the C100F1A/F200F1 contributions boundary forward (E-28/E-29, G-7).",
+    "trace": "REG-PROC-4/REG-EXP-029",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-EXP-029, REG-02; carry REG-PROC-4 (+E-28/E-29 → G-7)",
+        "file": "05_decision_log.md",
+        "locator": "2f REG-EXP-029/060; 2d REG-02; §1 REG-PROC-4; 2e G-7"
+      }
+    ]
+  },
+  {
+    "id": "C_VC_REG",
+    "name": "Voluntary-contributor registration",
+    "domain": "Registration (line of business)",
+    "reuse": "core",
+    "desc": "Register an existing NIS-number holder as a voluntary contributor on the certified VC flow (REG-PROC-5) with the SME-certified eligibility rule (REG-BR-1) and the flow-placement constraint that the option appears only for existing holders (REG-EXP-040). Eligibility automation reuses the cross-cutting rules engine (BM-05).",
+    "trace": "REG-PROC-5/REG-BR-1/REG-EXP-040",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-5, REG-BR-1 (SME-certified); new-from-intent REG-EXP-040; reuse BM-05",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-5; 2a REG-BR-1; 2f REG-EXP-040; 2d-x BM-05"
+      }
+    ]
+  },
+  {
+    "id": "C_REG_APPROVAL",
+    "name": "Registration approval, case-tracking & issuance",
+    "domain": "Registration (line of business)",
+    "reuse": "core",
+    "desc": "Route applications through the certified approval hierarchy (REG-PROC-7) and issue certificates/cards (REG-PROC-8), instrumented with digital case-tracking and SLA/turnaround visibility (REG-04). Case tracking reuses the cross-cutting case-management platform (BM-09); per-stage notifications reuse BM-10.",
+    "trace": "REG-PROC-7/8/REG-04",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-7/8; new-from-intent REG-04; reuse BM-09/BM-10",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-7/8; 2d REG-04; 2d-x BM-10; REG-EXP-002/044/061"
+      }
+    ]
+  },
+  {
+    "id": "C_REG_DATA",
+    "name": "Registration data model, capture-time validation & reference data",
+    "domain": "Registration data & documents",
+    "reuse": "core",
+    "desc": "The registration data model (18 legacy IP_*/ER_* schemas REG-DE-13..30, image-verified) with capture-time validation (check-digit, PICTURE formats, name+DOB / business-name+owner duplicate matching — REG-05), governed reference data (ISO 3166 for countries + the 11 lookup tables — REG-06), and an extended-character / longer-name / alias data model (REG-08). Reuses the cross-cutting MDM canonical model (BM-07) and the RBAC access matrix (BM-08 / REG-DE-12).",
+    "trace": "REG-05/REG-06/REG-08/BM-07",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-DE-13..30, REG-BR-3/5; new-from-intent REG-05/REG-08; new-from-standard REG-06; reuse BM-07/BM-08",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-DE-13..30/REG-BR-3/5; 2a REG-DE-1..12; 2d REG-05/REG-06/REG-08; 2d-x BM-07/BM-08"
+      }
+    ]
+  },
+  {
+    "id": "C_REG_DOCS",
+    "name": "Registration document verification & credentials",
+    "domain": "Registration data & documents",
+    "reuse": "core",
+    "desc": "Verify required documents per registration type (REG-BR-2), replacing the manual 'Y-flag' sighting with a scored digital-upload-plus-verification-flag equivalent (REG-07 / GPG45), and issue the NIS Social Security Card (REG-FRM-5 / R400F6) as a physical and/or digital verifiable credential (REG-09). Electronic third-party verification reuses BM-02 (REG-03).",
+    "trace": "REG-BR-2/REG-07/REG-09",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-BR-2, REG-FRM-3/4/5 (existence-only); new-from-standard REG-07; new-from-intent REG-09; reuse BM-02",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-BR-2/REG-FRM-3/4/5; 2d REG-07/REG-09/REG-03; REG-EXP-045/054"
+      }
+    ]
+  }
+];
+const PROCESSES = [
+  {
+    "id": "P_REG_ACCOUNT",
+    "name": "Create portal account & authenticate",
+    "capability": "C_ACCOUNT",
+    "kind": "journey",
+    "trigger": "User action — create account / sign in",
+    "system": "portal",
+    "trace": "REG-SYS-1/REG-01/BM-01A",
+    "mode": "to-be",
+    "desc": "Certified account-creation/login flows (REG-PROC-9/10; screens REG-FRM-6..9 on REG-SYS-1) with bot/abuse mitigation added to both create-account forms (REG-01). Authentication reuses the shared whole-of-government auth layer (BM-01A). The provisional esched.nis.org.gy domain (G-5) and the placeholder portal form codes (G-6) are NOT asserted here.",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-9/10, REG-FRM-6..9, REG-SYS-1; new-from-standard REG-01; reuse BM-01A",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-9/10; 2a REG-FRM-6..9/REG-SYS-1; 2d REG-01; 2d-x BM-01A; 2e G-5/G-6"
+      },
+      {
+        "decision": "REG-COR-1 — journey-scope shared-process data edges (reg_person→person journeys J-EE/J-SE/J-VC; reg_employer→J-ER)",
+        "file": "05_decision_log.md",
+        "locator": "§3 REG-COR-1"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_person",
+        "ops": "CR",
+        "journeys": [
+          "J-EE",
+          "J-SE",
+          "J-VC"
+        ]
+      },
+      {
+        "e": "reg_employer",
+        "ops": "CR",
+        "journeys": [
+          "J-ER"
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "type": "validation",
+        "text": "IP 'Create new account' captures Username / E-mail / Password / Confirm / Full Name / DOB (YYYY/MM/DD) / Mother's Maiden Name / Place of Birth / Current Location (country dropdown) / NIS Number (format A1234567) / Self-Employed (Yes/No, default No) + CAPTCHA; ER 'Create new account' captures Employer Registration Number / E-mail / Password / Confirm / Business Name / Address / Contact Person / Telephone / Position.",
+        "ref": "REG-FRM-6/REG-FRM-8"
+      },
+      {
+        "type": "validation",
+        "text": "Apply bot/abuse mitigation (CAPTCHA, rate-limiting and/or risk-based challenge) to BOTH create-account forms — closing the certified as-is asymmetry where the employer form (REG-FRM-8) has no CAPTCHA while the insured-person form (REG-FRM-6) does.",
+        "ref": "REG-01"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Authenticate via shared government login",
+        "actor": "Applicant",
+        "system": "authgw",
+        "in": "Credentials",
+        "out": "SSO token",
+        "rules": [
+          {
+            "type": "policy",
+            "text": "Portal authentication uses the shared, Keycloak-based whole-of-government auth layer (cross-cutting BM-01A); registration builds no bespoke NIS login/SSO. REG-01 is a separate pre-authentication abuse control, not an identity system.",
+            "ref": "BM-01A/REG-01"
+          }
+        ]
+      },
+      {
+        "name": "Create IP / ER portal account",
+        "actor": "Applicant",
+        "system": "portal",
+        "in": "Account details",
+        "out": "Account created",
+        "rules": []
+      }
+    ]
+  },
+  {
+    "id": "P_ER_SUBMIT",
+    "name": "Submit & validate employer registration",
+    "capability": "C_EMPLOYER_REG",
+    "kind": "journey",
+    "trigger": "User action — submit employer registration",
+    "system": "core",
+    "trace": "REG-02/REG-03/REG-BR-2",
+    "mode": "to-be",
+    "desc": "Extend the certified paper R400F1 flow (REG-PROC-2/6) to a full online registration transaction (REG-02), capturing the new Trade Name field (REG-EXP-060), verifying TIN and Business Registration electronically (REG-03 → BM-02), and uploading/flagging the required documents (REG-BR-2 / REG-07). Opens a registration case.",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-02/REG-EXP-060; new-from-standard REG-03/REG-07; carry REG-PROC-6/REG-BR-2",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02/REG-03/REG-07; 2f REG-EXP-060; §1 REG-PROC-6; 2a REG-BR-2"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_employer",
+        "ops": "CRU"
+      },
+      {
+        "e": "reg_document",
+        "ops": "CR"
+      },
+      {
+        "e": "reg_case",
+        "ops": "C"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "The self-service portal is extended from account-creation-only to completing the employer registration transaction online, so an Employer Registration Number can be requested and issued digitally rather than 100% on paper (REG-EXP-001/064).",
+        "ref": "REG-02"
+      },
+      {
+        "type": "validation",
+        "text": "Add a 'Trade Name' field to the employer registration form (explicit change request, REG-EXP-060).",
+        "ref": "REG-EXP-060"
+      },
+      {
+        "type": "validation",
+        "text": "Required documents per registration type (TIN certificate, Business Registration/Incorporation certificate, ID, birth certificate) form the administrative gate (REG-BR-2).",
+        "ref": "REG-BR-2"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Verify TIN & Business Registration electronically",
+        "actor": "System",
+        "system": "interop",
+        "in": "TIN, Business Registration number",
+        "out": "Verified identifiers",
+        "rules": [
+          {
+            "type": "validation",
+            "text": "Verify the TIN and Business Registration/Incorporation certificate electronically via the cross-cutting once-only interoperability layer (BM-02) at R400F1 submission, instead of attaching paper certificates. REG-03 is the registration-specific instantiation of BM-02 (folded, not a separate capability).",
+            "ref": "REG-03/BM-02"
+          }
+        ]
+      },
+      {
+        "name": "Upload & verification-flag required documents",
+        "actor": "Applicant",
+        "system": "core",
+        "in": "Document scans",
+        "out": "Verification-flagged documents",
+        "rules": [
+          {
+            "type": "validation",
+            "text": "Digital-upload-plus-verification-flag replaces the manual 'Y-flag' original-sighting practice, scored against an evidence standard (REG-07 / GPG45).",
+            "ref": "REG-07"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P_EE_SUBMIT",
+    "name": "Submit employed-person registration & generate NIS number",
+    "capability": "C_EMPLOYEE_REG",
+    "kind": "journey",
+    "trigger": "User action — submit employed-person registration",
+    "system": "core",
+    "trace": "REG-02/REG-BR-4/REG-EXP-039/REG-05",
+    "mode": "to-be",
+    "desc": "Extend the certified insured-person flow (REG-PROC-3) to a full online registration (REG-02; REG-EXP-065). Generate the NIS number via the certified CHK_FOR_UPDATE check-digit algorithm (REG-BR-4), preserve one NIS number per person for life (REG-EXP-039), and run capture-time validation and duplicate detection (REG-05) with an extended-character / alias data model (REG-08).",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-02/REG-05/REG-08/REG-EXP-039; carry REG-PROC-3, REG-BR-4 (SME-certified)",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-02/REG-05/REG-08; 2f REG-EXP-039; §1 REG-PROC-3; 2a REG-BR-4"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_person",
+        "ops": "CRU"
+      },
+      {
+        "e": "reg_identifier",
+        "ops": "CRU"
+      },
+      {
+        "e": "reg_document",
+        "ops": "CR"
+      },
+      {
+        "e": "reg_case",
+        "ops": "C"
+      }
+    ],
+    "rules": [
+      {
+        "type": "derivation",
+        "text": "The NIS number is generated using the certified CHK_FOR_UPDATE (Luhn-style) check-digit algorithm (REG-BR-4, SME-certified, exact match to cross-cutting BR-17).",
+        "ref": "REG-BR-4"
+      },
+      {
+        "type": "policy",
+        "text": "One NIS number per person for life: a change of registration type (employed → self-employed) UPDATES the existing record's status and never issues a new number; logic must detect an existing person and branch to 'status change' (REG-EXP-039).",
+        "ref": "REG-EXP-039"
+      },
+      {
+        "type": "validation",
+        "text": "Enforce field-level validation at capture — live check-digit, documented PICTURE formats (e.g. SSN CHAR X(9), DATE_OF_BIRTH DATE DD-MMM-YYYY), and automated name+DOB duplicate matching flagged before human review (REG-05). Distinct from national biometric de-dup (BM-03, deferred).",
+        "ref": "REG-05"
+      },
+      {
+        "type": "validation",
+        "text": "Support full Unicode/UTF-8 and longer name fields (remove the 20-char surname / 15-char first-name truncation) and a distinct searchable alias/'call name' field (REG-08).",
+        "ref": "REG-08"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_EE_SELFSERVE",
+    "name": "Serve downstream insured-person self-service forms",
+    "capability": "C_EMPLOYEE_REG",
+    "kind": "journey",
+    "trigger": "User action — request downstream form",
+    "system": "portal",
+    "trace": "REG-FRM-1/REG-FRM-2/REG-EXP-058",
+    "mode": "to-be",
+    "desc": "Place the downstream forms an insured person needs over time on the self-service portal — replacement card R400F13 (REG-FRM-1) and change of name/address R400F23A (REG-FRM-2) — as an extension of the existing portal (REG-02, REG-EXP-058).",
+    "prov": [
+      {
+        "decision": "carry REG-FRM-1/REG-FRM-2; new-from-intent REG-02 (REG-EXP-058)",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-FRM-1/REG-FRM-2; 2d REG-02; REG-EXP-058"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_person",
+        "ops": "RU"
+      },
+      {
+        "e": "reg_credential",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "R400F13 (replacement card) and R400F23A (change of name/address) are offered as self-service forms on the insured person's portal, understood as extending REG-SYS-1 rather than building a new channel (REG-EXP-058).",
+        "ref": "REG-FRM-1/REG-FRM-2/REG-EXP-058"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_SE_SUBMIT",
+    "name": "Submit self-employed registration (compliance-first)",
+    "capability": "C_SELFEMP_REG",
+    "kind": "journey",
+    "trigger": "User action — submit self-employed registration",
+    "system": "core",
+    "trace": "REG-02/REG-EXP-029/REG-EXP-060",
+    "mode": "to-be",
+    "desc": "Extend the certified self-employed flow (REG-PROC-4) to online submission (REG-02; digital-or-print per REG-EXP-059), capturing new landline/cell/email fields (REG-EXP-060) and sequenced so Compliance-Division assessment precedes number generation (REG-EXP-029). The C100F1A/F200F1 contributions-boundary reference (E-28/E-29) is carried forward for the contributions slice / Weaver (G-7), not resolved here.",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-EXP-029/REG-EXP-060, REG-02; carry REG-PROC-4 (+E-28/E-29 → G-7); reuse BM-12",
+        "file": "05_decision_log.md",
+        "locator": "2f REG-EXP-029/060; 2d REG-02; §1 REG-PROC-4; 2e G-7; 2d-x BM-12"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_person",
+        "ops": "CRU"
+      },
+      {
+        "e": "reg_document",
+        "ops": "CR"
+      },
+      {
+        "e": "reg_case",
+        "ops": "C"
+      }
+    ],
+    "rules": [
+      {
+        "type": "routing",
+        "text": "Model the self-employed pathway so Compliance-Division bona-fide assessment happens BEFORE any NIS number is generated — accommodating trades without a registered business (plumber, electrician, roadside vendor) and a private individual acting as employer (e.g. a judge employing a housekeeper) as valid cases (REG-EXP-029). Exact compliance criteria need SME confirmation (REG-EXP-026, deferred).",
+        "ref": "REG-EXP-029"
+      },
+      {
+        "type": "validation",
+        "text": "Add landline, cell-phone and email-address fields to the self-employed registration form (explicit change request, REG-EXP-060).",
+        "ref": "REG-EXP-060"
+      },
+      {
+        "type": "policy",
+        "text": "Remote/hinterland and offshore self-employed applicants are served through the cross-cutting assisted-digital / offline-parity channel (BM-12; REG-EXP-027/056), not a registration-specific mechanism.",
+        "ref": "BM-12"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_SE_COMPLIANCE",
+    "name": "Assess self-employed compliance (bona-fide)",
+    "capability": "C_SELFEMP_REG",
+    "kind": "journey",
+    "trigger": "User action — compliance assessment",
+    "system": "officeapp",
+    "trace": "REG-EXP-029/REG-PROC-4",
+    "mode": "to-be",
+    "desc": "Compliance Division assesses the self-employed applicant's bona-fide status on the certified flow (REG-PROC-4) before number generation (REG-EXP-029). The assessment criteria, R4A interview data, and rejection criteria still require a dedicated SME session (REG-EXP-026, deferred).",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-EXP-029; carry REG-PROC-4",
+        "file": "05_decision_log.md",
+        "locator": "2f REG-EXP-029; §1 REG-PROC-4; REG-EXP-026 (deferred)"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_person",
+        "ops": "RU"
+      },
+      {
+        "e": "reg_case",
+        "ops": "RU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "eligibility",
+        "text": "A self-employed registration cannot generate a number until Compliance Division confirms bona-fide status (REG-EXP-029). The specific pass/reject criteria are deferred to SME (REG-EXP-026/028/030).",
+        "ref": "REG-EXP-029"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_VC_SUBMIT",
+    "name": "Submit voluntary-contributor registration & check eligibility",
+    "capability": "C_VC_REG",
+    "kind": "journey",
+    "trigger": "User action — submit VC registration",
+    "system": "core",
+    "trace": "REG-BR-1/REG-PROC-5/REG-EXP-040",
+    "mode": "to-be",
+    "desc": "Register an existing NIS-number holder as a voluntary contributor on the certified VC flow (REG-PROC-5), routed to the General Manager. The VC option appears only for existing holders (REG-EXP-040). The SME-certified eligibility rule (REG-BR-1) is checked; automating the check against contribution history reuses the cross-cutting rules engine (BM-05).",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-5, REG-BR-1 (SME-certified); new-from-intent REG-EXP-040; reuse BM-05",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-5; 2a REG-BR-1; 2f REG-EXP-040; 2d-x BM-05"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_person",
+        "ops": "RU"
+      },
+      {
+        "e": "reg_identifier",
+        "ops": "R"
+      },
+      {
+        "e": "reg_case",
+        "ops": "C"
+      }
+    ],
+    "rules": [
+      {
+        "type": "eligibility",
+        "text": "Voluntary-contributor eligibility: at least 100 paid contributions AND application within 1 year (SME-certified 2026-07-08; corroborates cross-cutting BR-27/BR-28).",
+        "ref": "REG-BR-1"
+      },
+      {
+        "type": "policy",
+        "text": "The VC registration option appears ONLY for existing NIS-number holders and must NOT appear on the first-time/new-user flow (REG-EXP-040).",
+        "ref": "REG-EXP-040"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Verify VC eligibility against contribution history",
+        "actor": "System",
+        "system": "rulesengine",
+        "in": "Contribution history",
+        "out": "Eligibility result",
+        "rules": [
+          {
+            "type": "eligibility",
+            "text": "Automating the VC-eligibility check (≥100 contributions + 1-year deadline) is the registration-specific instance of cross-cutting rules-as-code (BM-05, REG-EXP-031); today it is a manual paper self-declaration on the R400F1 VC form. Whether it is automated vs manual is confirmed under REG-EXP-031.",
+            "ref": "BM-05/REG-BR-1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P_REG_CASE",
+    "name": "Track registration case & SLA status",
+    "capability": "C_REG_APPROVAL",
+    "kind": "journey",
+    "trigger": "User action — view / work case",
+    "system": "casemgmt",
+    "trace": "REG-04",
+    "mode": "to-be",
+    "desc": "Instrument the certified approval hierarchy (REG-PROC-7) with digital case-tracking and SLA/turnaround visibility (REG-04) so an applicant or officer can see where a submitted application sits, rather than the paper file being the only record. Reuses the cross-cutting case-management platform (BM-09). The persona-specific chain designs (REG-EXP-061/062/063) inform this layer but are not composed as firm rules.",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-04; carry REG-PROC-7; reuse BM-09",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-04; §1 REG-PROC-7; REG-EXP-002/044/061"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_case",
+        "ops": "CRU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Every registration application is tracked as a single case end-to-end with visible status through the certified approval hierarchy — Inspector (s.31) → Senior Inspector (Georgetown only) → Chief Inspector/Office Manager/Supervisor → Records Officer (REG-PROC-7). This instruments the chain; it does not replace the hierarchy (a policy/statutory question out of scope).",
+        "ref": "REG-04/REG-PROC-7"
+      },
+      {
+        "type": "policy",
+        "text": "SLA/turnaround requirements for registration case processing (max business days, escalation on breach) are surfaced where they exist; whether SLAs exist today and who sets them is deferred to SME (REG-EXP-044).",
+        "ref": "REG-04/REG-EXP-044"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_REG_APPROVE",
+    "name": "Approve registration, generate number & issue certificate/card",
+    "capability": "C_REG_APPROVAL",
+    "kind": "journey",
+    "trigger": "User action — officer approves",
+    "system": "core",
+    "trace": "REG-PROC-8/REG-BR-4/REG-EXP-039/REG-09",
+    "mode": "to-be",
+    "desc": "On approval through the hierarchy, generate the NIS/Employer number via the certified CHK_FOR_UPDATE algorithm (REG-BR-4), preserving one number per person for life (REG-EXP-039); generate the GM-signed R400F2/R400F6 certificate/card (REG-PROC-8) and issue it as a physical and/or digital verifiable credential (REG-09). Emits the applicant/employer notifications via the cross-cutting notification hub (BM-10).",
+    "prov": [
+      {
+        "decision": "carry REG-PROC-8, REG-BR-4 (SME-certified); new-from-intent REG-EXP-039, REG-09; reuse BM-10",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-PROC-8; 2a REG-BR-4; 2f REG-EXP-039; 2d REG-09; 2d-x BM-10"
+      },
+      {
+        "decision": "REG-COR-1 — journey-scope shared-process data edges (reg_person→person journeys+J-OFF; reg_employer→J-ER+J-OFF; officer J-OFF retained on both)",
+        "file": "05_decision_log.md",
+        "locator": "§3 REG-COR-1"
+      }
+    ],
+    "emits": [
+      "T-ER4",
+      "T-EE4",
+      "T-SE3",
+      "T-VC3"
+    ],
+    "data": [
+      {
+        "e": "reg_person",
+        "ops": "RU",
+        "journeys": [
+          "J-EE",
+          "J-SE",
+          "J-VC",
+          "J-OFF"
+        ]
+      },
+      {
+        "e": "reg_employer",
+        "ops": "RU",
+        "journeys": [
+          "J-ER",
+          "J-OFF"
+        ]
+      },
+      {
+        "e": "reg_identifier",
+        "ops": "CRU"
+      },
+      {
+        "e": "reg_credential",
+        "ops": "CR"
+      },
+      {
+        "e": "reg_case",
+        "ops": "RU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "derivation",
+        "text": "Generate the NIS/Employer number with the certified CHK_FOR_UPDATE check-digit algorithm (REG-BR-4, SME-certified).",
+        "ref": "REG-BR-4"
+      },
+      {
+        "type": "policy",
+        "text": "The R400F2 letter encloses R400F5/R400F5A and per-employee R400F4, and issues R400F6 cards; the certificate is GM-signed (REG-PROC-8). Existence of R400F5/F5A/F6 is carried; their field/layout content is unsourced (G-4).",
+        "ref": "REG-PROC-8"
+      },
+      {
+        "type": "policy",
+        "text": "Issue the NIS credential as a physical card and/or a digital NIS card / verifiable digital certificate (QR-PDF or W3C VC) via email/portal (REG-09). Whether digital replaces or supplements the physical card, and its legal weight, is a policy decision (REG-EXP-045); the physical card layout is unsourced (G-1).",
+        "ref": "REG-09"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_REG_DOCVERIFY",
+    "name": "Verify registration documents",
+    "capability": "C_REG_DOCS",
+    "kind": "journey",
+    "trigger": "User action — verify documents",
+    "system": "core",
+    "trace": "REG-BR-2/REG-07/REG-03",
+    "mode": "to-be",
+    "desc": "Verify the required documents per registration type (REG-BR-2), replacing the manual 'Y-flag' original-sighting practice with a scored digital-upload-plus-verification-flag equivalent (REG-07 / GPG45) — photo ID treated as identity-only, birth certificate as name-verification. Third-party registry verification (TIN, Business Registration) reuses the interoperability layer (REG-03 → BM-02).",
+    "prov": [
+      {
+        "decision": "carry REG-BR-2; new-from-standard REG-07/REG-03 (fold BM-02)",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-BR-2; 2d REG-07/REG-03; REG-EXP-054"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_document",
+        "ops": "CRU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "validation",
+        "text": "Required documents per registration type (TIN certificate, Business Registration/Incorporation certificate, ID, birth certificate) are the certified administrative gate (REG-BR-2, triple-corroborated).",
+        "ref": "REG-BR-2"
+      },
+      {
+        "type": "validation",
+        "text": "Replace the manual 'Y-flag' original-sighting control with a digital-upload-plus-verification-flag equivalent scored against an evidence standard (REG-07 / GOV.UK GPG45); photo ID = identity-only, birth certificate = name-verification. Evidence tiers per document class need architect/SME scoping.",
+        "ref": "REG-07"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_REG_DATA_GOV",
+    "name": "Govern registration reference data & capture validation",
+    "capability": "C_REG_DATA",
+    "kind": "independent",
+    "trigger": "Scheduled / governance action",
+    "system": "mdm",
+    "trace": "REG-05/REG-06/REG-08/BM-07",
+    "mode": "to-be",
+    "desc": "Govern the registration reference/lookup tables (REG-DE-1..11) — adopt ISO 3166 for countries and a governed, versioned reference-data model (REG-06) — and define the capture-time validation rules (REG-05) and the extended-character / alias data model (REG-08) enforced by the submission processes. Reuses the cross-cutting MDM canonical model (BM-07). Row content of the 11 tables is unsourced (G-3); the RBAC grant cells are unsourced (G-2).",
+    "prov": [
+      {
+        "decision": "carry REG-DE-1..30, REG-BR-3/5; new-from-standard REG-06; new-from-intent REG-05/REG-08; reuse BM-07",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-DE-1..12; §1 REG-DE-13..30/REG-BR-3/5; 2d REG-05/REG-06/REG-08; 2d-x BM-07; 2e G-2/G-3"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "reg_refdata",
+        "ops": "CRUD"
+      },
+      {
+        "e": "reg_person",
+        "ops": "R"
+      },
+      {
+        "e": "reg_employer",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Adopt recognised code-list standards where they exist (ISO 3166-1 for COUNTRIES-TXT first) and move the 11 flat-.TXT lookup tables (REG-DE-1..11) to a governed, versioned reference-data model. The 10 Guyana/NIS-specific tables need their own governance model. Row content is unsourced (G-3).",
+        "ref": "REG-06"
+      },
+      {
+        "type": "validation",
+        "text": "Define capture-time validation for the legacy IP_*/ER_* schemas (REG-DE-13..30): live check-digit (CHK_FOR_UPDATE), PICTURE-format enforcement, and name+DOB / business-name+owner duplicate matching at application time (REG-05).",
+        "ref": "REG-05"
+      },
+      {
+        "type": "policy",
+        "text": "Printed forms carry ISO reference numbers and a revision date (REG-BR-3); the asterisk-index convention documents single and composite indexes on the legacy schemas (REG-BR-5).",
+        "ref": "REG-BR-3/REG-BR-5"
+      }
+    ],
+    "steps": []
+  }
+];
+const SYSTEMS = {
+  "portal": {
+    "name": "NIS self-service portal (REG-SYS-1, Drupal-style account module)",
+    "abbr": "PORTAL",
+    "type": "channel"
+  },
+  "officeapp": {
+    "name": "NIS office application",
+    "abbr": "OFFICE",
+    "type": "channel"
+  },
+  "authgw": {
+    "name": "Shared whole-of-government auth (Keycloak) — reused from cross-cutting BM-01A",
+    "abbr": "AUTH",
+    "type": "external"
+  },
+  "interop": {
+    "name": "Interoperability / API gateway (GRA TIN, Commercial Registry) — reused from cross-cutting BM-02",
+    "abbr": "INTEROP",
+    "type": "external"
+  },
+  "nims": {
+    "name": "NIMS legacy (Progress/4GL, OpenVMS) — source of the 18 IP_*/ER_* schemas",
+    "abbr": "NIMS",
+    "type": "legacy"
+  },
+  "core": {
+    "name": "NIS target core domain services (registration)",
+    "abbr": "CORE",
+    "type": "core"
+  },
+  "mdm": {
+    "name": "Master data management platform — reused from cross-cutting BM-07",
+    "abbr": "MDM",
+    "type": "core"
+  },
+  "casemgmt": {
+    "name": "Case & dispute management — reused from cross-cutting BM-09/BM-15",
+    "abbr": "CASE",
+    "type": "core"
+  },
+  "notify": {
+    "name": "Notification hub (SMS/mobile + email) — reused from cross-cutting BM-10",
+    "abbr": "NOTIFY",
+    "type": "core"
+  },
+  "rulesengine": {
+    "name": "Rules-as-code engine — reused from cross-cutting BM-05",
+    "abbr": "RULES",
+    "type": "core"
+  }
+};
+const DATA = [
+  {
+    "id": "reg_person",
+    "name": "Insured-person registration record",
+    "master": "mdm",
+    "desc": "Canonical insured-person registration record folding the 12 legacy IP_* schemas (REG-DE-13..24: IP_MASTER 17, IP_BASIC 46, IP_BASIC2 11, IP_TIN 2, IP_EMPLOYER 6, IP_NOTES 4, IP_SELF_EMPLOYED 8, IP_SELF_EMPLOYED2 3, IP_TEMP_TO_PERM 2, IP_CHANGE_NAME 14, IP_DEPEND 6, IP_TRANSFER 4), image-verified field-for-field. Extended-character/longer-name/alias model (REG-08); capture-time validation (REG-05). Corresponds to cross-cutting canonical `insured` (BM-07) — the Weaver resolves the shared entity by official code. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-DE-13..24; new-from-intent REG-05/REG-08; reuse BM-07",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-DE-13..24 (image-verified); 2d REG-05/REG-08; 2d-x BM-07"
+      }
+    ]
+  },
+  {
+    "id": "reg_employer",
+    "name": "Employer registration record",
+    "master": "mdm",
+    "desc": "Canonical employer registration record folding the 6 legacy ER_* schemas (REG-DE-25..30: ER_MASTER 6 with REGNO*/NAME*/TRADE_NAME* composite indexes, ER_BASIC 38, ER_BASIC2 10, ER_OWNER 4, ER_TIN 2, ER_NOTES 4), image-verified. New Trade Name field (REG-EXP-060). Corresponds to cross-cutting canonical `employer` (BM-07) — Weaver resolves. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-DE-25..30; new-from-intent REG-EXP-060; reuse BM-07",
+        "file": "05_decision_log.md",
+        "locator": "§1 REG-DE-25..30 (image-verified); 2f REG-EXP-060; 2d-x BM-07"
+      }
+    ]
+  },
+  {
+    "id": "reg_identifier",
+    "name": "NIS / Employer / VC number register",
+    "master": "mdm",
+    "desc": "Canonical identifier register — the NIS number (generated via REG-BR-4 CHK_FOR_UPDATE), the 6-digit Employer Registration Number, and (deferred) the separate VC number. Enforces one NIS number per person for life (REG-EXP-039). VC number format is deferred (REG-EXP-032, SME). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-BR-4 (SME-certified); new-from-intent REG-EXP-039",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-BR-4; 2f REG-EXP-039; REG-EXP-032 (deferred)"
+      }
+    ]
+  },
+  {
+    "id": "reg_refdata",
+    "name": "Registration reference / lookup tables",
+    "master": "mdm",
+    "desc": "The 11 registration reference/lookup tables (REG-DE-1..11: COUNTRIES, MARITAL_STATUS, OCCUPATION_CLASSIFICATIONS, REGIONS_OF_GUYANA, SECTOR_CODES, WARDS_DISTRICTS, ILO_INDUSTRIAL_CLASSES, etc.), existence attested only. To be governed and versioned, ISO 3166 for countries (REG-06). Row content is unsourced (G-3, defer — needs source). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-DE-1..11 (existence-only); new-from-standard REG-06",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-DE-1..11; 2d REG-06; 2e G-3"
+      }
+    ]
+  },
+  {
+    "id": "reg_accessmatrix",
+    "name": "Registration role / security access matrix",
+    "master": "authgw",
+    "desc": "The registration Role/Security Access Matrix (REG-DE-12) — structure extracted, grant cells unreadable/unpopulated. Folds into cross-cutting RBAC (BM-08); the grant-cell content (who-can-do-what) is unsourced and must be read out or SME-reconstructed (G-2, defer — needs source). No access-control fact is asserted here. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-DE-12 (structure-only); reuse BM-08",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-DE-12; 2d-x BM-08; 2e G-2; REG-EXP-043"
+      }
+    ]
+  },
+  {
+    "id": "reg_document",
+    "name": "Registration document & verification flag",
+    "master": "core",
+    "desc": "Uploaded registration documents (TIN cert, Business Registration/Incorporation cert, ID, birth certificate — REG-BR-2) with a verification flag replacing the manual 'Y-flag' sighting (REG-07). Electronic third-party verification via interoperability (REG-03 → BM-02). Document-storage rules (formats, size, retention, versioning) deferred (REG-EXP-011, SME). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-BR-2; new-from-standard REG-07/REG-03",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-BR-2; 2d REG-07/REG-03; REG-EXP-011 (deferred)"
+      }
+    ]
+  },
+  {
+    "id": "reg_case",
+    "name": "Registration application / case record",
+    "master": "casemgmt",
+    "desc": "The registration application tracked as a single case through the approval hierarchy (REG-PROC-7) with status/SLA visibility (REG-04). Mastered in the cross-cutting case-management platform (BM-09). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent REG-04; carry REG-PROC-7; reuse BM-09",
+        "file": "05_decision_log.md",
+        "locator": "2d REG-04; §1 REG-PROC-7"
+      }
+    ]
+  },
+  {
+    "id": "reg_credential",
+    "name": "NIS Social Security Card / digital certificate",
+    "master": "core",
+    "desc": "The NIS Social Security Card (REG-FRM-5 / R400F6, existence-only) plus an optional digital NIS card / verifiable digital certificate (QR-PDF or W3C VC) via email/portal (REG-09). Physical card field/layout is unsourced (G-1, defer — needs source). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry REG-FRM-5 (existence-only); new-from-intent REG-09",
+        "file": "05_decision_log.md",
+        "locator": "2a REG-FRM-5; 2d REG-09; REG-EXP-045; 2e G-1"
+      }
+    ]
+  }
+];
+/* __MODEL_END__ */
+
+/* ===========================================================================
+   =========================  RENDERING ENGINE  ==============================
+   No requirement-specific content below this line.
+   =========================================================================== */
+
+const ICONS = {
+  person   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>',
+  briefcase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg>',
+  shield   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>',
+  scales   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M6 7l6-2 6 2M6 7l-2.5 6a3 3 0 0 0 5 0L6 7Zm12 0-2.5 6a3 3 0 0 0 5 0L18 7Z"/></svg>',
+  clipboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6H9V4.5ZM9 11h6M9 15h4"/></svg>',
+  tap      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v6m0-1.5a1.6 1.6 0 0 1 3.2 0v1.5m0-1a1.6 1.6 0 0 1 3.2 0v3.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-4.3-2.5L5 16"/></svg>',
+  bolt     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h5L11 21l8-10.5h-5L13 3Z"/></svg>',
+  clock    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>',
+  gear     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 4v2m0 12v2M4 12h2m12 0h2M6.3 6.3l1.4 1.4m8.6 8.6 1.4 1.4m0-11.4-1.4 1.4M7.7 16.3l-1.4 1.4"/></svg>',
+  arrow    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>',
+};
+const RULE_STYLE = {
+  validation :{c:'#9A5A12', bg:'#FBE9D9', bd:'#ECC79B'},
+  eligibility:{c:'#127C5A', bg:'#E6F4EC', bd:'#BFE3D4'},
+  routing    :{c:'#235C97', bg:'#E8F0F9', bd:'#BBD3EE'},
+  derivation :{c:'#0E7490', bg:'#E3F3F7', bd:'#B8DFE9'},
+  calculation:{c:'#0E7490', bg:'#E3F3F7', bd:'#B8DFE9'},
+  policy     :{c:'#6250A5', bg:'#EEEBF8', bd:'#CFC7EC'},
+};
+const FUL_LABEL = {exp:'Experience', ret:'Retrieve', per:'Persist'};
+
+/* ---------- lookups & graph ---------- */
+const byId = (arr)=>Object.fromEntries(arr.map(x=>[x.id,x]));
+const CAPS = (typeof CAPABILITIES!=='undefined'&&CAPABILITIES)?CAPABILITIES:[];
+const P = byId(PERSONAS), J = byId(JOURNEYS), T = byId(TOUCHPOINTS), PR = byId(PROCESSES), D = byId(DATA), C = byId(CAPS);
+
+/* Normalize: capability + steps may arrive inline (generated data) or via the
+   bundled example's side-maps. After this, every process has p.capability and
+   p.steps, and every step has a rules array. */
+PROCESSES.forEach(p=>{
+  if(!p.capability && typeof PROC_CAPABILITY!=='undefined') p.capability = PROC_CAPABILITY[p.id];
+  if(!p.steps && typeof PROC_STEPS!=='undefined') p.steps = PROC_STEPS[p.id];
+  p.steps = p.steps || [];
+  p.steps.forEach(s=>{ s.rules = s.rules || []; });
+});
+
+const K = (type,id)=>type+':'+id;
+
+const EDGES = []; // {from,to,rel,ops?} — direction = downstream
+JOURNEYS.forEach(j=>EDGES.push({from:K('persona',j.persona), to:K('journey',j.id), rel:'pj'}));
+TOUCHPOINTS.forEach(t=>{
+  EDGES.push({from:K('journey',t.journey), to:K('tp',t.id), rel:'jt'});
+  (t.triggers||[]).forEach(p=>EDGES.push({from:K('tp',t.id), to:K('proc',p), rel:'tp'}));
+  /* touchpoint -invokes-> capability, derived from the processes it triggers */
+  const caps=new Set((t.triggers||[]).map(pid=>PR[pid]&&PR[pid].capability).filter(Boolean));
+  caps.forEach(cid=>{ if(C[cid]) EDGES.push({from:K('tp',t.id), to:K('cap',cid), rel:'tc'}); });
+});
+PROCESSES.forEach(p=>{
+  if(p.capability && C[p.capability]) EDGES.push({from:K('cap',p.capability), to:K('proc',p.id), rel:'cp'});
+  EDGES.push({from:K('proc',p.id), to:K('system',p.system), rel:'ps'});
+  /* optional d.journeys scopes a shared process's data edge to the journeys
+     that actually touch that entity (see data-contract.md) */
+  (p.data||[]).forEach(d=>EDGES.push({from:K('proc',p.id), to:K('data',d.e), rel:'pd', ops:d.ops, journeys:d.journeys||null}));
+  (p.emits||[]).forEach(t=>EDGES.push({from:K('proc',p.id), to:K('tp',t), rel:'emit'}));
+});
+DATA.forEach(d=>EDGES.push({from:K('data',d.id), to:K('system',d.master), rel:'ds'}));
+
+const OUT = {}, IN = {};
+EDGES.forEach(e=>{(OUT[e.from]=OUT[e.from]||[]).push(e);(IN[e.to]=IN[e.to]||[]).push(e);});
+
+function closure(k){
+  /* A capability can be realized by several processes (e.g. a shared
+     approve/issue process alongside a per-journey case-tracking process).
+     Without special-casing, highlighting one journey's touchpoint would
+     cascade THROUGH that shared capability into every OTHER process
+     realizing it — including processes triggered by unrelated personas —
+     lighting up other journeys' cards that have nothing to do with the
+     selection. A capability node is only allowed to cascade to its
+     realizing processes (forward) or invoking touchpoints (backward) when
+     the capability itself is the thing selected; reached along the way,
+     it lights up (so "this touchpoint invokes this capability" still
+     shows) but does not fan out further. */
+  const isCapRoot = k.startsWith('cap:');
+
+  /* Journey-scoped data edges (edge.journeys, from a data item's optional
+     `journeys` list) are the same idea for shared PROCESSES: one process
+     serving several journeys (e.g. a common account-creation process) whose
+     data touch depends on which journey invoked it. A selection rooted in a
+     journey, touchpoint or persona only follows a scoped edge if its journey
+     context intersects the edge's list; selecting the process itself still
+     shows every edge. */
+  let ctx = null; // Set of journey ids the selection implies; null = unscoped
+  if(k.startsWith('journey:')) ctx = new Set([k.slice(8)]);
+  else if(k.startsWith('tp:')){ const t=T[k.slice(3)]; if(t) ctx = new Set([t.journey]); }
+  else if(k.startsWith('persona:')) ctx = new Set(JOURNEYS.filter(j=>j.persona===k.slice(8)).map(j=>j.id));
+  const inCtx = js => !ctx || js.some(j=>ctx.has(j));
+
+  const lit = new Set([k]);
+  let q=[k];
+  while(q.length){
+    const n=q.pop();
+    (OUT[n]||[]).forEach(e=>{
+      if(e.journeys && !inCtx(e.journeys))return;
+      if(lit.has(e.to))return;
+      lit.add(e.to);
+      if(e.to.startsWith('cap:')&&!isCapRoot)return;
+      q.push(e.to);
+    });
+  }
+  /* Backward walk carries a journey constraint: crossing a scoped data edge
+     (entity ← process) restricts the rest of that path to the edge's
+     journeys, so selecting a data entity lights only the journeys that
+     actually touch it. null = unconstrained; a node revisited on a wider
+     path is re-expanded (constraints only ever widen, so this terminates). */
+  /* Note: the backward walk starts UNCONSTRAINED even when ctx is set — the
+     journey context governs which data edges the selection reaches forward;
+     it must not stop a reached node (e.g. an emitted notification) from
+     showing the other journeys that legitimately produce it. */
+  const anc=new Map([[k,null]]);
+  q=[{n:k,c:null}];
+  while(q.length){
+    const {n,c}=q.pop();
+    (IN[n]||[]).forEach(e=>{
+      let nc;
+      if(e.journeys){
+        nc = c ? new Set(e.journeys.filter(j=>c.has(j))) : new Set(e.journeys);
+        if(!nc.size)return;
+      }else nc = c;
+      if(e.rel==='tp' && nc){ const t=T[e.from.slice(3)]; if(t && !nc.has(t.journey))return; }
+      if(e.rel==='jt' && nc && !nc.has(e.from.slice(8)))return;
+      if(anc.has(e.from)){
+        const prev=anc.get(e.from);
+        if(prev===null)return;                       // already fully expanded
+        if(nc!==null && [...nc].every(j=>prev.has(j)))return; // nothing new
+        nc = nc===null ? null : new Set([...prev,...nc]);
+      }
+      anc.set(e.from,nc); lit.add(e.from);
+      if(e.from.startsWith('cap:')&&!isCapRoot)return;
+      q.push({n:e.from,c:nc});
+    });
+  }
+  return lit;
+}
+
+/* ---------- meta copy ---------- */
+document.getElementById('m-eyebrow').textContent=META.eyebrow;
+document.getElementById('m-title').textContent=META.title;
+document.getElementById('m-lede').textContent=META.lede;
+document.getElementById('m-takeaway').innerHTML=META.takeaway;
+document.getElementById('m-foot').textContent=META.foot;
+
+/* ---------- render map ---------- */
+const esc = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+document.getElementById('n-personas').innerHTML = PERSONAS.map(p=>
+  `<div class="node persona${p.ext?' ext':''}" data-k="${K('persona',p.id)}" style="color:var(--ink)">
+     <span class="pi">${ICONS[p.icon]||ICONS.person}</span>
+     <span><span class="pn">${esc(p.name)}</span><span class="pr">${esc(p.role)}</span></span>
+   </div>`).join('');
+
+document.getElementById('n-journeys').innerHTML = JOURNEYS.map(j=>{
+  const tps = TOUCHPOINTS.filter(t=>t.journey===j.id).sort((a,b)=>a.seq-b.seq).map(t=>{
+    const fuls=(t.ful||[]).map(f=>`<span class="mini ${f}">${f==='exp'?'E':f==='ret'?'R':'P'}</span>`).join('');
+    return `<div class="node tp ${t.init==='user'?'u':'s'}" data-k="${K('tp',t.id)}">
+      <div class="toprow"><span class="seq">${t.seq}</span><span class="init">${t.init==='user'?ICONS.tap+' User':ICONS.bolt+' System'}</span></div>
+      <div class="tn">${esc(t.name)}</div>
+      <div class="meta"><span class="mini ch">${esc(t.channel)}</span>${fuls}${t.sla?'<span class="mini sla">SLA</span>':''}</div>
+    </div>`;
+  }).join('');
+  return `<div class="jgroup">
+    <div class="node journey" data-k="${K('journey',j.id)}">
+      <div class="jn">${esc(j.name)} <span class="trace">· ${esc(j.trace||'')}</span></div>
+      <div class="jo">Persona: <b>${esc(P[j.persona].name)}</b> · Outcome: ${esc(j.outcome)}</div>
+    </div>
+    <div class="jtps">${tps}</div>
+  </div>`;
+}).join('');
+
+const REUSE_LABEL={core:'Core product', client:'Client-specific', country:'Country-specific'};
+(function(){
+  if(!CAPS.length){document.getElementById('L3').style.display='none';return;}
+  const doms=[];
+  CAPS.forEach(c=>{ if(!doms.includes(c.domain)) doms.push(c.domain); });
+  document.getElementById('n-caps').innerHTML = doms.map(dom=>{
+    const cards=CAPS.filter(c=>c.domain===dom).map(c=>{
+      const n=PROCESSES.filter(p=>p.capability===c.id).length;
+      return `<div class="node cap" data-k="${K('cap',c.id)}">
+        <div class="cn">${esc(c.name)}</div>
+        <div class="cmeta"><span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span><span class="mini capb">${n} process${n===1?'':'es'}</span><span class="trace">${esc(c.trace||'')}</span></div>
+      </div>`;
+    }).join('');
+    return `<div class="capdom"><div class="dh">${esc(dom)}</div>${cards}</div>`;
+  }).join('');
+})();
+
+function procCard(p){
+  return `<div class="node proc" data-k="${K('proc',p.id)}">
+    <div class="pn">${esc(p.name)}</div>
+    <div class="ptr">${p.kind==='independent'?ICONS.clock:ICONS.bolt}<span>${esc(p.trigger)}</span></div>
+    <div class="meta"><span class="mini sysb">${esc(SYSTEMS[p.system].abbr)}</span><span class="mini rules">${p.rules.length} rule${p.rules.length===1?'':'s'}</span>${p.sla?'<span class="mini sla">SLA</span>':''}<span class="trace">${esc(p.trace||'')}</span></div>
+  </div>`;
+}
+document.getElementById('n-procs').innerHTML =
+  `<div class="pstrip"><div class="sh">${ICONS.gear} Journey-linked processes — triggered by touchpoints</div><div class="nodes">${PROCESSES.filter(p=>p.kind!=='independent').map(procCard).join('')}</div></div>
+   <div class="pstrip ind"><div class="sh">${ICONS.clock} Independent processes — scheduled / event-driven; dashed arrows show the notifications they emit into journeys</div><div class="nodes">${PROCESSES.filter(p=>p.kind==='independent').map(procCard).join('')}</div></div>`;
+
+document.getElementById('n-systems').innerHTML = Object.entries(SYSTEMS).map(([id,s])=>
+  `<div class="node system${s.type==='external'?' external':''}" data-k="${K('system',id)}">
+     <span class="sa">${esc(s.abbr)}</span><span class="sn">${esc(s.name)}</span><span class="sk">${esc(s.type)}</span>
+   </div>`).join('');
+
+document.getElementById('n-data').innerHTML = DATA.map(d=>
+  `<div class="node data" data-k="${K('data',d.id)}">
+     <div class="dn">${esc(d.name)}</div><div class="dm">Master: ${esc(SYSTEMS[d.master].abbr)}</div>
+   </div>`).join('');
+
+/* ---------- selection & tracing ---------- */
+const mapwrap=document.getElementById('mapwrap'), flow=document.getElementById('flow'), insp=document.getElementById('insp');
+const allNodes=()=>mapwrap.querySelectorAll('.node');
+let selected=null;
+
+function clearSel(){
+  selected=null;
+  allNodes().forEach(n=>n.classList.remove('lit','dim','sel'));
+  flow.innerHTML=''; renderInspEmpty();
+}
+function select(k){
+  selected=k;
+  const lit=closure(k);
+  allNodes().forEach(n=>{
+    const nk=n.dataset.k;
+    n.classList.toggle('lit',lit.has(nk));
+    n.classList.toggle('dim',!lit.has(nk));
+    n.classList.toggle('sel',nk===k);
+  });
+  drawEdges(lit); renderInsp(k);
+}
+mapwrap.addEventListener('click',e=>{
+  const n=e.target.closest('.node');
+  if(!n){clearSel();return;}
+  e.stopPropagation();
+  const k=n.dataset.k;
+  (selected===k)?clearSel():select(k);
+});
+insp.addEventListener('click',e=>{
+  const c=e.target.closest('[data-k]');
+  if(c){select(c.dataset.k); document.querySelector(`.mapwrap .node[data-k="${CSS.escape(c.dataset.k)}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});}
+});
+
+/* ---------- edge drawing ---------- */
+const EDGE_STYLE={
+  pj  :{c:'#8195A4',w:1.5,dash:''},
+  tp  :{c:'#235C97',w:1.8,dash:''},
+  tc  :{c:'#0F766E',w:1.7,dash:''},
+  cp  :{c:'#0F766E',w:1.8,dash:''},
+  ps  :{c:'#127C5A',w:1.8,dash:''},
+  pdR :{c:'#0E7490',w:1.6,dash:''},
+  pdW :{c:'#9A5A12',w:1.8,dash:''},
+  ds  :{c:'#8195A4',w:1.3,dash:'3 3'},
+  emit:{c:'#A15C0F',w:1.9,dash:'5 4'},
+};
+function anchor(el,which){
+  const r=el.getBoundingClientRect(), c=mapwrap.getBoundingClientRect();
+  return which==='top' ? {x:r.left-c.left+r.width/2, y:r.top-c.top}
+                       : {x:r.left-c.left+r.width/2, y:r.bottom-c.top};
+}
+function drawEdges(lit){
+  const W=mapwrap.scrollWidth,H=mapwrap.scrollHeight;
+  flow.setAttribute('width',W);flow.setAttribute('height',H);flow.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s='<defs>';
+  const cols={};
+  Object.entries(EDGE_STYLE).forEach(([k,st])=>{
+    if(cols[st.c])return;cols[st.c]=1;
+    s+=`<marker id="ah-${st.c.slice(1)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${st.c}"/></marker>`;
+  });
+  s+='</defs>';
+  EDGES.forEach(e=>{
+    if(e.rel==='jt')return; // containment shown by grouping
+    if(e.rel==='tp'){ const pid=e.to.split(':')[1]; if(PR[pid]&&PR[pid].capability&&C[PR[pid].capability])return; } // routed via capability
+    if(!lit.has(e.from)||!lit.has(e.to))return;
+    const a=mapwrap.querySelector(`.node[data-k="${CSS.escape(e.from)}"]`);
+    const b=mapwrap.querySelector(`.node[data-k="${CSS.escape(e.to)}"]`);
+    if(!a||!b)return;
+    let key=e.rel;
+    if(e.rel==='pd') key=/[CUD]/.test(e.ops||'')?'pdW':'pdR';
+    const st=EDGE_STYLE[key];
+    const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    const downward = rb.top >= ra.top;
+    const p1=anchor(a,downward?'bottom':'top'), p2=anchor(b,downward?'top':'bottom');
+    const dy=Math.max(26,Math.abs(p2.y-p1.y)/2.2)*(downward?1:-1);
+    s+=`<path d="M ${p1.x} ${p1.y} C ${p1.x} ${p1.y+dy}, ${p2.x} ${p2.y-dy}, ${p2.x} ${p2.y}" fill="none" stroke="${st.c}" stroke-width="${st.w}" ${st.dash?`stroke-dasharray="${st.dash}"`:''} marker-end="url(#ah-${st.c.slice(1)})" opacity=".9"/>`;
+  });
+  flow.innerHTML=s;
+}
+window.addEventListener('resize',()=>{ if(selected) requestAnimationFrame(()=>select(selected)); });
+
+/* ---------- inspector ---------- */
+const TYPE_META={
+  persona:{lbl:'Persona',      c:'var(--ink)',  bg:'var(--bg)',      bd:'var(--line)'},
+  journey:{lbl:'Journey',      c:'var(--user)', bg:'var(--user-bg)', bd:'var(--user-bd)'},
+  tp:     {lbl:'Touchpoint',   c:'var(--user)', bg:'var(--user-bg)', bd:'var(--user-bd)'},
+  cap:    {lbl:'Capability',   c:'var(--cap)',  bg:'var(--cap-bg)',  bd:'var(--cap-bd)'},
+  proc:   {lbl:'Process',      c:'var(--proc)', bg:'var(--proc-bg)', bd:'var(--proc-bd)'},
+  system: {lbl:'System',       c:'#fff',        bg:'var(--ink)',     bd:'var(--ink)'},
+  data:   {lbl:'Data entity',  c:'var(--ret)',  bg:'var(--ret-bg)',  bd:'var(--ret-bd)'},
+};
+const REL_LABELS={
+  pj:['Owns journey','Owned by persona'], jt:['Contains touchpoint','Belongs to journey'],
+  tp:['Triggers process','Triggered by touchpoint'],
+  tc:['Invokes capability','Invoked by touchpoint'],
+  cp:['Realized by process','Realizes capability'],
+  ps:['Runs on system','Hosts process'],
+  pd:['Uses data','Used by process'], ds:['Mastered in system','Masters data entity'],
+  emit:['Emits notification','Emitted by process'],
+};
+function nodeName(k){
+  const [t,id]=k.split(':');
+  return t==='persona'?P[id].name : t==='journey'?J[id].name : t==='tp'?T[id].name
+       : t==='cap'?C[id].name : t==='proc'?PR[id].name : t==='system'?SYSTEMS[id].abbr : D[id].name;
+}
+function chipStyle(k){
+  const t=k.split(':')[0], m=TYPE_META[t];
+  return `style="color:${m.c};background:${m.bg};border-color:${m.bd}"`;
+}
+function connsHTML(k){
+  const groups={};
+  (OUT[k]||[]).forEach(e=>{if(e.rel==='jt'&&k.split(':')[0]!=='journey')return;(groups[REL_LABELS[e.rel][0]]=groups[REL_LABELS[e.rel][0]]||[]).push({k:e.to,ops:e.ops,js:e.journeys});});
+  (IN[k]||[]).forEach(e=>{(groups[REL_LABELS[e.rel][1]]=groups[REL_LABELS[e.rel][1]]||[]).push({k:e.from,ops:e.ops,js:e.journeys});});
+  const scopeNote=js=>js?` <span class="trace" title="${esc(js.map(j=>J[j]?J[j].name:j).join(' · '))}">only ${js.map(esc).join(', ')}</span>`:'';
+  const g=Object.entries(groups).map(([lbl,items])=>
+    `<div class="grp"><div class="gl">${lbl}</div><div class="chips">${
+      items.map(it=>`<span class="chip" ${chipStyle(it.k)} data-k="${it.k}">${esc(nodeName(it.k))}${it.ops?`<span class="ops">${it.ops}</span>`:''}${scopeNote(it.js)}</span>`).join('')
+    }</div></div>`).join('');
+  return g?`<div class="sect">Connected — click to navigate</div><div class="conns">${g}</div>`:'';
+}
+function attr(kk,vv){return `<div class="attr"><span class="k">${kk}</span><span class="v">${vv}</span></div>`;}
+function typePill(t){const m=TYPE_META[t];return `<span class="typ" style="color:${m.c};background:${m.bg};border-color:${m.bd}">${m.lbl}</span>`;}
+function rulesHTML(p){
+  if(!p.rules||!p.rules.length)return '';
+  return `<div class="sect">Business rules (${p.rules.length})</div>`+p.rules.map((r,i)=>{
+    const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+    return `<div class="rule" style="border-left-color:${st.c}">
+      <div class="rh"><span class="rid">${p.id}-R${i+1}</span><span class="rt" style="color:${st.c};background:${st.bg};border-color:${st.bd}">${r.type}</span></div>
+      <div class="rx">${esc(r.text)}</div>${r.ref?`<div class="rref">↳ ${esc(r.ref)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function stepsHTML(p){
+  if(!p.steps||!p.steps.length)return '';
+  return `<div class="sect">Process steps (${p.steps.length})</div>`+p.steps.map((s,i)=>{
+    const sr=(s.rules||[]).map(r=>{
+      const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+      return `<div class="srule"><span class="rt" style="color:${st.c};background:${st.bg};border-color:${st.bd}">${r.type}</span>${esc(r.text)}${r.ref?` <span class="trace">${esc(r.ref)}</span>`:''}</div>`;
+    }).join('');
+    const io=[s.in?`in: ${esc(s.in)}`:'',s.out?`out: ${esc(s.out)}`:''].filter(Boolean).join(' → ');
+    return `<div class="step">
+      <div class="sh2"><span class="snum">${i+1}</span><span class="sname">${esc(s.name)}</span></div>
+      <div class="sattr"><b>${esc(s.actor||'—')}</b>${s.system&&SYSTEMS[s.system]?' · '+esc(SYSTEMS[s.system].abbr):''}${io?' · '+io:''}</div>
+      ${sr?`<div class="srules">${sr}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function capPersonas(cid){
+  const ps=new Set();
+  TOUCHPOINTS.forEach(t=>{ if((t.triggers||[]).some(pid=>PR[pid]&&PR[pid].capability===cid)){ const j=J[t.journey]; if(j) ps.add(j.persona); } });
+  return [...ps].map(id=>P[id]?P[id].name:id);
+}
+function renderInsp(k){
+  const [t,id]=k.split(':');
+  let h='';
+  if(t==='persona'){const p=P[id];
+    h=typePill(t)+`<h3>${esc(p.name)}</h3><p class="desc">“${esc(p.goal)}”</p><div class="attrs">${attr('Role',esc(p.role))+attr('Journeys',JOURNEYS.filter(j=>j.persona===id).length)}</div>`;
+  }else if(t==='journey'){const j=J[id];
+    h=typePill(t)+`<h3>${esc(j.name)}</h3><p class="desc">Target outcome: ${esc(j.outcome)}</p><div class="attrs">${attr('Persona',esc(P[j.persona].name))+attr('Touchpoints',TOUCHPOINTS.filter(x=>x.journey===id).length)+attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(j.trace||'—')}</span>`)}</div>`;
+  }else if(t==='tp'){const x=T[id];
+    h=typePill(t)+`<h3>${esc(x.name)}</h3><p class="desc">${esc(x.desc)}</p><div class="attrs">${
+      attr('Journey',esc(J[x.journey].name)+' · step '+x.seq)+
+      attr('Initiated by',x.init==='user'?'<b style="color:var(--user)">User</b> — the persona acts':'<b style="color:var(--sys)">System</b> — notification / event surfaces to the persona')+
+      attr('Channel',esc(x.channel))+
+      attr('Fulfilment',(x.ful||[]).map(f=>FUL_LABEL[f]).join(' · '))+
+      (x.sla?attr('SLA',esc(x.sla)):'')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(x.trace||'—')}</span>`)
+    }</div>`;
+  }else if(t==='cap'){const c=C[id];
+    const procs=PROCESSES.filter(p=>p.capability===id), personas=capPersonas(id);
+    h=typePill(t)+`<h3>${esc(c.name)}</h3><p class="desc">${esc(c.desc)}</p><div class="attrs">${
+      attr('Domain',esc(c.domain))+
+      attr('Reuse',`<span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span>`)+
+      attr('Realized by',procs.length+' process'+(procs.length===1?'':'es'))+
+      attr('Exercised by',personas.length?personas.join(' · '):'—')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(c.trace||'—')}</span>`)
+    }</div>`;
+  }else if(t==='proc'){const p=PR[id];
+    h=typePill(t)+`<h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p><div class="attrs">${
+      attr('Kind',p.kind==='independent'?'<b style="color:var(--hand)">Independent</b> — scheduled / event-driven, no touchpoint trigger':'Journey-linked — triggered by a touchpoint')+
+      (p.capability&&C[p.capability]?attr('Capability',esc(C[p.capability].name)):'')+
+      attr('Trigger',esc(p.trigger))+
+      attr('Runs on',esc(SYSTEMS[p.system].name))+
+      (p.sla?attr('SLA',esc(p.sla)):'')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(p.trace||'—')}</span>`)
+    }</div>`+rulesHTML(p)+stepsHTML(p);
+  }else if(t==='system'){const s=SYSTEMS[id];
+    const procs=PROCESSES.filter(p=>p.system===id).length, mastered=DATA.filter(d=>d.master===id).length;
+    h=typePill(t)+`<h3>${esc(s.name)}</h3><p class="desc">${s.type==='external'?'External / third-party system.':s.type==='channel'?'Customer-facing channel system.':'Core internal platform.'}</p><div class="attrs">${attr('Code',esc(s.abbr))+attr('Type',esc(s.type))+attr('Hosts',procs+' process'+(procs===1?'':'es'))+attr('Masters',mastered+' data entit'+(mastered===1?'y':'ies'))}</div>`;
+  }else if(t==='data'){const d=D[id];
+    h=typePill(t)+`<h3>${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p><div class="attrs">${attr('Mastered in',esc(SYSTEMS[d.master].name))}</div>`;
+  }
+  insp.innerHTML=h+connsHTML(k);
+}
+function renderInspEmpty(){
+  const rules=PROCESSES.reduce((a,p)=>a+p.rules.length,0);
+  const capChips=CAPS.map(c=>`<span class="chip" ${chipStyle(K('cap',c.id))} data-k="${K('cap',c.id)}">${esc(c.name)}</span>`).join('');
+  const perChips=PERSONAS.map(p=>`<span class="chip" ${chipStyle(K('persona',p.id))} data-k="${K('persona',p.id)}">${esc(p.name)}</span>`).join('');
+  insp.innerHTML=`<div class="empty start"><b style="font-family:'Fraunces',serif;font-size:15px;color:var(--ink)">Start here</b><br>Pick a starting point below, or click any node in the map. Everything connected lights up and its full detail — description, rules, steps, SLA, trace and connections — appears here. Click a connection to drill onward; click the background to reset.
+    ${CAPS.length?`<div class="lens">Start high-level — by capability</div><div class="startchips">${capChips}</div>`:''}
+    <div class="lens">Or start with a persona</div><div class="startchips">${perChips}</div>
+    <div class="counts">
+      <div class="cnt"><b>${PERSONAS.length}</b><span>Personas</span></div>
+      <div class="cnt"><b>${JOURNEYS.length}</b><span>Journeys</span></div>
+      <div class="cnt"><b>${TOUCHPOINTS.length}</b><span>Touchpoints</span></div>
+      <div class="cnt"><b>${CAPS.length}</b><span>Capabilities</span></div>
+      <div class="cnt"><b>${PROCESSES.length}</b><span>Processes</span></div>
+      <div class="cnt"><b>${rules}</b><span>Business rules</span></div>
+    </div></div>`;
+}
+renderInspEmpty();
+
+/* ---------- appendix: rules register ---------- */
+(function(){
+  let rows='';
+  PROCESSES.forEach(p=>p.rules.forEach((r,i)=>{
+    const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+    rows+=`<tr><td class="mono">${p.id}-R${i+1}</td>
+      <td><span class="rt" style="font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:8px;border:1px solid ${st.bd};color:${st.c};background:${st.bg}">${r.type}</span></td>
+      <td>${esc(r.text)}</td>
+      <td>${esc(p.name)}</td>
+      <td class="mono">${esc(SYSTEMS[p.system].abbr)}</td>
+      <td class="mono">${esc(r.ref||p.trace||'—')}</td></tr>`;
+  }));
+  document.getElementById('rules-tbl').innerHTML=
+    `<thead><tr><th>Rule ID</th><th>Type</th><th>Rule (condition → action)</th><th>Process</th><th>System</th><th>Trace ref</th></tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: capability map ---------- */
+(function(){
+  if(!CAPS.length){document.getElementById('cap-cards').closest('.apx').style.display='none';
+    document.getElementById('cov-tbl').closest('.apx').style.display='none';return;}
+  document.getElementById('cap-cards').innerHTML=CAPS.map(c=>{
+    const procs=PROCESSES.filter(p=>p.capability===c.id);
+    return `<div class="intcard">
+      <div class="route"><span class="chip" ${chipStyle(K('cap',c.id))} data-k="${K('cap',c.id)}">${esc(c.name)}</span><span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span></div>
+      <div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px">${esc(c.domain)} · realized by</div>
+      <ul>${procs.map(p=>`<li><b>${esc(p.name)}</b> <span class="mono">${esc(SYSTEMS[p.system].abbr)}</span></li>`).join('')||'<li>—</li>'}</ul>
+    </div>`;
+  }).join('');
+})();
+
+/* ---------- appendix: capability × persona coverage ---------- */
+(function(){
+  if(!CAPS.length)return;
+  const head=PERSONAS.map(p=>`<th class="p" title="${esc(p.name)}">${esc(p.name.split(/[ /]/)[0])}</th>`).join('');
+  const rows=CAPS.map(c=>{
+    const covered=new Set(capPersonas(c.id));
+    const cells=PERSONAS.map(p=>`<td class="c" style="color:${covered.has(p.name)?'var(--cap)':'var(--line)'}">${covered.has(p.name)?'●':'·'}</td>`).join('');
+    return `<tr><td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.domain)} · ${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span></td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('cov-tbl').innerHTML=`<thead><tr><th>Capability</th>${head}</tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: CRUD matrix ---------- */
+(function(){
+  const head=PROCESSES.map(p=>`<th class="p" title="${esc(p.name)} — ${esc(SYSTEMS[p.system].name)}">${p.id}</th>`).join('');
+  const opsColor=o=>/[CUD]/.test(o)?'var(--per)':'var(--ret)';
+  const rows=DATA.map(d=>{
+    const cells=PROCESSES.map(p=>{
+      const ref=(p.data||[]).find(x=>x.e===d.id);
+      return `<td class="c" style="color:${ref?opsColor(ref.ops):'var(--line)'}">${ref?ref.ops:'·'}</td>`;
+    }).join('');
+    return `<tr><td><b>${esc(d.name)}</b><br><span class="mono">master: ${esc(SYSTEMS[d.master].abbr)}</span></td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('crud-tbl').innerHTML=
+    `<thead><tr><th>Data entity</th>${head}</tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: implied integrations ---------- */
+(function(){
+  const pairs={}; // "A→B" -> {from,to,kind,items:[]}
+  PROCESSES.forEach(p=>{
+    (p.data||[]).forEach(ref=>{
+      const master=D[ref.e].master;
+      if(master===p.system)return;
+      const write=/[CUD]/.test(ref.ops);
+      const from=write?p.system:master, to=write?master:p.system;
+      const key=from+'→'+to+(write?':w':':r');
+      (pairs[key]=pairs[key]||{from,to,kind:write?'writes':'provides',items:[]})
+        .items.push(`<b>${esc(D[ref.e].name)}</b> ${write?'written':'read'} by ${esc(p.name)} (${ref.ops})`);
+    });
+  });
+  document.getElementById('int-cards').innerHTML=Object.values(pairs).map(x=>
+    `<div class="intcard">
+      <div class="route"><span class="sb">${esc(SYSTEMS[x.from].abbr)}</span><span class="arr">${ICONS.arrow}</span><span class="sb">${esc(SYSTEMS[x.to].abbr)}</span><span class="kind">${x.kind}</span></div>
+      <ul>${x.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+})();
+</script>
+</body>
+</html>

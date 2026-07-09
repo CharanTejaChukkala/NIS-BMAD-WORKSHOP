@@ -1,0 +1,30 @@
+# STORY REG-ER-02 — React | Employer business details capture with real-time validation
+
+**Summary:** `React | REG-ER-02 | Employer business details capture with real-time validation`
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** High
+
+**Description:**
+```
+*Description:* The employer enters business details on the first wizard step with inline validation, so errors are caught before submission and the draft is saved to the on-prem ODS.
+*Layer / Team:* React (public portal).
+*Screen:* P-07 Business details.
+*Fields:* legal business name; Trade Name; entity type (sole trader | partnership | incorporated | cooperative); TIN; business-registration/incorporation number; compliance district; industry code; sector code; region/district.
+
+*Interface (this story):*
+- GET /reference/{entityTypes|regions|districts|sectors|industryCodes} to populate pick-lists.
+- PATCH /registrations/{id} to autosave the draft; the draft persists (via Mule) to ODS reg_employer(name, trade_name, district_code, region_code) and reg_employer_basic(industrial_code, sector_code, ...). PII stays in the ODS — never in Salesforce.
+- Validation is authoritative server-side; client checks are UX hints.
+
+*Depends on:* REG-ER-UX1 (design); REG-ER-01 (account); REG-ER-07 (Mule API); REG-ER-09 (ODS schema).
+
+*Acceptance Criteria:*
+- Given P-07, when the employer enters the fields, then TIN (9-digit), e-mail, date, and region/district validate on blur with an inline marker plus a form-level error summary (no popup for validation).
+- Given an entity type is selected, then it drives the later document checklist (REG-ER-04).
+- Given a group / multi-branch employer, then registration supports the confirmed number-vs-sub-code rule.
+- Given valid input, when the employer proceeds, then the draft autosaves to the ODS.
+- Given the device is offline, then the step remains usable and the change is queued (offline banner).
+
+*States:* Load, OK, FErr, SysErr, Off, Block. (Definitions in the Epic.)
+*Coverage (traceability):* FR-04, FR-05, FR-06 (Trade Name), FR-06a (group/branch); touchpoint T-ER2.
+*Blockers:* exact per-field validation rules/lengths to confirm with NIS.
+```

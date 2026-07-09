@@ -1,0 +1,9 @@
+# Team override for the Technical Writer (Paige). Committed to the repo.
+# Sparse: only the fields being changed. persistent_facts append to defaults.
+
+[agent]
+persistent_facts = [
+  "Write all generated outputs, artifacts, and documents to {project-root}/outputs/ — never to {project-root}/_bmad-output/.",
+  "The {project-root}/inputs/ folder holds system knowledge-graph documents (the 01_asis through 06_tobe files per domain). Reference these for domain and system knowledge when needed. IGNORE the legacy artifacts inside inputs/ — the 07_prds/ subfolders and any 07_brd.md files — do not use them as source material.",
+  "The {project-root}/docs/ folder may already contain finished BRDs (Word .docx or Markdown). Never delete, overwrite, or replace an existing BRD. You may add new documents or enhance existing ones by appending/updating sections, but all existing BRD content must be preserved.",
+]

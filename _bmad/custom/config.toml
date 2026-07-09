@@ -1,0 +1,18 @@
+# Team / enterprise overrides for _bmad/config.toml.
+# Committed to the repo — applies to every developer on the project.
+# Tables deep-merge over base config; keyed entries merge by key.
+# Never touched by the installer.
+
+# Redirect all generated artifacts to {project-root}/outputs instead of _bmad-output.
+[core]
+output_folder = "{project-root}/outputs"
+
+[modules.bmm]
+planning_artifacts = "{project-root}/outputs/planning-artifacts"
+implementation_artifacts = "{project-root}/outputs/implementation-artifacts"
+
+[modules.tea]
+test_artifacts = "{project-root}/outputs/test-artifacts"
+test_design_output = "outputs/test-artifacts/test-design"
+test_review_output = "outputs/test-artifacts/test-reviews"
+trace_output = "outputs/test-artifacts/traceability"

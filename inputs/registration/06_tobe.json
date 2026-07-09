@@ -1,0 +1,1352 @@
+{
+  "meta": {
+    "eyebrow": "NIS Guyana — registration (line-of-business slice)",
+    "title": "The registration to-be structure: how a person or business becomes registered with NIS — employer, employed-person, self-employed and voluntary-contributor journeys, plus the internal officer/inspector approval and number-issuance journey — built on the shared cross-cutting spine (auth, MDM, rules-as-code, RBAC, interoperability, notifications, case management) rather than re-modelling it.",
+    "lede": "A composed to-be graph for the registration capability. Content is APPLIED from the human-approved decision log (05_decision_log.md, GATE: APPROVED, SAMPLING RATE 10%, BATCH DECISION: APPROVED — carry): the 42 auto + 25 review certified as-is nodes and their 56 + 12 edges are carried; the 9 decided enhancements (REG-01..REG-09) and the 4 firm to-be rules from §2f (REG-EXP-029/039/040/060) are added; the 7 deferred gaps (G-1..G-7) and the ~32 un-enhanced §2f intent rows are NOT composed and are listed as unresolved. Every node's rule/content traces to a decision-log id and a source {file, locator} (dual provenance, mode=to-be) held in each node's `prov` block and reproduced in 06_tobe.md. Unlike cross-cutting (a foundational spine with thin journeys), registration is a genuine line-of-business slice: the portal account-creation screens are real touchpoints today (REG-SYS-1) and REG-02 extends them to the actual registration transaction. The STRUCTURE — how touchpoints sequence into journeys, how processes group under capabilities, the capability boundaries, and how registration REUSES the cross-cutting foundational services (BM-01A auth, BM-02 once-only, BM-05 rules-as-code, BM-07 MDM, BM-08 RBAC, BM-10 notifications, BM-12 offline-parity, BM-15 dispute) at the step level instead of duplicating them — is the Composer's PROPOSAL, disposed at the architect gate (06_structure_proposal.md).",
+    "takeaway": "Registration is modelled as <b>five real end-user journeys</b> — <b>Employer</b>, <b>Employed Person</b>, <b>Self-Employed</b> and <b>Voluntary Contributor</b> registration, plus the internal <b>Officer / Inspector approval &amp; issuance</b> journey — each with genuine touchpoints. The <b>account-creation/login</b> screens (REG-FRM-6..9, REG-SYS-1) are the certified as-is entry point; enhancement <b>REG-02</b> extends the portal from account-management-only to the full registration transaction. Registration does <b>not</b> re-model the shared spine: authentication reuses cross-cutting <b>BM-01A</b>, electronic TIN/Business-Registration verification reuses <b>BM-02</b> (REG-03 folds into it), VC-eligibility automation reuses <b>BM-05</b>, the RBAC access matrix reuses <b>BM-08</b> (REG-DE-12), per-stage notifications reuse <b>BM-10</b>, remote/hinterland access reuses <b>BM-12</b>, and contribution-record disputes reuse <b>BM-15</b> — all referenced by trace and by shared systems (authgw, interop, rulesengine, notify, mdm, casemgmt), never duplicated as registration capabilities. Two SME-certified operative rules are load-bearing: <b>REG-BR-1</b> (VC eligibility ≥100 contributions + 1-year deadline) and <b>REG-BR-4</b> (the NIS-number CHK_FOR_UPDATE check-digit). Four firm to-be rules are composed: compliance-before-number-generation (REG-EXP-029), one-NIS-number-for-life (REG-EXP-039), VC-option-only-for-existing-holders (REG-EXP-040), and the Trade-Name / self-employed-contact field additions (REG-EXP-060). The C100F1A/F200F1 self-employed boundary (edges E-28/E-29, gap G-7) is carried forward for the <b>contributions</b> slice and the Weaver, not resolved here.",
+    "foot": "NIS registration to-be · composed from 05_decision_log.md (GATE: APPROVED) 2026-07-08 · reuses cross-cutting/06_tobe.json foundational spine by reference · STRUCTURE is the Composer's proposal · NOT validated for projection until a human architect signs off 06_structure_proposal.md"
+  },
+  "personas": [
+    {
+      "id": "employer",
+      "name": "Employer",
+      "role": "External · Registrant",
+      "goal": "Register the business once and obtain an Employer Registration Number online, without hand-carrying paper certificates",
+      "icon": "briefcase",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry (§1 batch REG-ACT-1 Employer)",
+          "file": "02_certified.md",
+          "locator": "REG-ACT-1 Employer (R400F1)"
+        },
+        {
+          "decision": "new-from-intent REG-02 (§2d)",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02; 04_enhancements REG-02; REG-EXP-001/064"
+        }
+      ]
+    },
+    {
+      "id": "employee",
+      "name": "Employed Person",
+      "role": "External · Registrant",
+      "goal": "Register as an employed person and receive my one NIS number for life",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry (§1 batch REG-ACT-2 Employed Person)",
+          "file": "02_certified.md",
+          "locator": "REG-ACT-2 Employed Person (insured-person flow)"
+        },
+        {
+          "decision": "new-from-intent REG-02, REG-EXP-039 (§2d/§2f)",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02; 2f REG-EXP-039; REG-EXP-065"
+        }
+      ]
+    },
+    {
+      "id": "selfemployed",
+      "name": "Self-Employed Person",
+      "role": "External · Registrant",
+      "goal": "Register as self-employed after a Compliance-Division bona-fide assessment, including trades with no registered business",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry (§1 batch REG-ACT-3 Self-Employed Person)",
+          "file": "02_certified.md",
+          "locator": "REG-ACT-3 Self-Employed Person (self-employed flow)"
+        },
+        {
+          "decision": "new-from-intent REG-EXP-029 (§2f)",
+          "file": "05_decision_log.md",
+          "locator": "2f REG-EXP-029; 03_expectations REG-EXP-029"
+        }
+      ]
+    },
+    {
+      "id": "voluntary",
+      "name": "Voluntary Contributor",
+      "role": "External · Registrant (existing NIS holder)",
+      "goal": "Register to keep contributing voluntarily after ceasing employment, if I meet the eligibility rule",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry (§1 batch REG-ACT-4 Voluntary Contributor)",
+          "file": "02_certified.md",
+          "locator": "REG-ACT-4 Voluntary Contributor (VC flow)"
+        },
+        {
+          "decision": "carry (§2a REG-BR-1, SME-certified); new-from-intent REG-EXP-040 (§2f)",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-BR-1; 2f REG-EXP-040"
+        }
+      ]
+    },
+    {
+      "id": "regofficer",
+      "name": "Registration Officer / Inspector",
+      "role": "Internal · Approval hierarchy",
+      "goal": "Review, verify, assess compliance, approve and issue registration numbers digitally with full case visibility",
+      "icon": "clipboard",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry (§1 batch REG-ACT-5..8/10/11/12; REG-ACT-9 GM for VC)",
+          "file": "02_certified.md",
+          "locator": "REG-ACT-5 Inspector s.31, REG-ACT-6 Senior Inspector (Georgetown), REG-ACT-7 Chief Inspector/Office Mgr/Supervisor, REG-ACT-8 Records Officer, REG-ACT-9 GM, REG-ACT-10 Records Section, REG-ACT-11 Supervisor-Registration, REG-ACT-12 Dispatch Clerk"
+        },
+        {
+          "decision": "new-from-intent REG-04 (§2d)",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-04; REG-PROC-7; REG-EXP-002/061"
+        }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J-ER",
+      "persona": "employer",
+      "name": "Register my business & get an Employer Number online",
+      "outcome": "Employer registered with electronically-verified TIN and Business Registration, Employer Registration Number issued, with status visibility",
+      "trace": "REG-02/REG-03/REG-04",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-02; new-from-standard REG-03 (fold BM-02); carry REG-PROC-2/6",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02/REG-03; §1 REG-PROC-2/6; REG-EXP-001/064"
+        }
+      ]
+    },
+    {
+      "id": "J-EE",
+      "persona": "employee",
+      "name": "Register as an employed person & get my NIS number",
+      "outcome": "Employed person registered, one NIS number for life issued via the certified check-digit algorithm, with duplicate detection at capture",
+      "trace": "REG-02/REG-BR-4/REG-EXP-039",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-02, REG-EXP-039; carry REG-PROC-3, REG-BR-4",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02; 2f REG-EXP-039; §1 REG-PROC-3; 2a REG-BR-4; REG-EXP-065"
+        }
+      ]
+    },
+    {
+      "id": "J-SE",
+      "persona": "selfemployed",
+      "name": "Register as self-employed (compliance-first)",
+      "outcome": "Self-employed person assessed by Compliance Division before any number is generated, then registered — including trades with no registered business",
+      "trace": "REG-02/REG-EXP-029",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-EXP-029, REG-02; carry REG-PROC-4",
+          "file": "05_decision_log.md",
+          "locator": "2f REG-EXP-029; 2d REG-02; §1 REG-PROC-4; E-28/E-29 boundary (G-7)"
+        }
+      ]
+    },
+    {
+      "id": "J-VC",
+      "persona": "voluntary",
+      "name": "Register as a Voluntary Contributor",
+      "outcome": "Existing NIS-number holder registered as a voluntary contributor where the eligibility rule is met, routed to the General Manager for approval",
+      "trace": "REG-BR-1/REG-EXP-040",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-5, REG-BR-1 (SME-certified); new-from-intent REG-EXP-040",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-5; 2a REG-BR-1; 2f REG-EXP-040"
+        }
+      ]
+    },
+    {
+      "id": "J-OFF",
+      "persona": "regofficer",
+      "name": "Review, approve & issue registration",
+      "outcome": "Applications routed through the approval hierarchy with case/SLA visibility, documents verified, self-employed compliance assessed, numbers generated and certificates/cards issued",
+      "trace": "REG-PROC-7/8/REG-04",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-7/8; new-from-intent REG-04",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-7/8; 2d REG-04; REG-EXP-002/044/061"
+        }
+      ]
+    }
+  ],
+  "touchpoints": [
+    {
+      "id": "T-ER1",
+      "journey": "J-ER",
+      "seq": 1,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Create employer account & sign in",
+      "desc": "Employer creates a portal account (ER create-account screen, REG-FRM-8) and authenticates via the shared whole-of-government login (BM-01A). Bot/abuse mitigation (REG-01) is added to the ER form, closing the as-is asymmetry where the insured-person form (REG-FRM-6) has a CAPTCHA and the employer form does not.",
+      "ful": ["exp"],
+      "triggers": ["P_REG_ACCOUNT"],
+      "trace": "REG-FRM-8/REG-SYS-1/REG-01/BM-01A",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-FRM-8, REG-SYS-1; new-from-standard REG-01; reuse BM-01A",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-FRM-8/REG-SYS-1; 2d REG-01; 2d-x BM-01A"
+        }
+      ]
+    },
+    {
+      "id": "T-ER2",
+      "journey": "J-ER",
+      "seq": 2,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Submit employer registration online",
+      "desc": "Employer completes the R400F1 R1 registration online (REG-02), with a new Trade Name field (REG-EXP-060); TIN and Business Registration/Incorporation certificate are verified electronically via the interoperability layer (REG-03 → BM-02) instead of attaching paper; required documents (REG-BR-2) are uploaded and verification-flagged (REG-07).",
+      "ful": ["exp", "per"],
+      "triggers": ["P_ER_SUBMIT"],
+      "trace": "REG-02/REG-03/REG-BR-2/REG-EXP-060",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-02, REG-EXP-060; new-from-standard REG-03/REG-07; carry REG-PROC-6/REG-BR-2",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02/REG-03/REG-07; 2f REG-EXP-060; §1 REG-PROC-6; 2a REG-BR-2"
+        }
+      ]
+    },
+    {
+      "id": "T-ER3",
+      "journey": "J-ER",
+      "seq": 3,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Track application & SLA status",
+      "desc": "Employer sees where the submitted registration currently sits in the approval hierarchy and the turnaround status (REG-04), rather than the paper file being the only record of progress.",
+      "ful": ["exp", "ret"],
+      "triggers": ["P_REG_CASE"],
+      "trace": "REG-04",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-04",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-04; REG-EXP-044/002"
+        }
+      ]
+    },
+    {
+      "id": "T-ER4",
+      "journey": "J-ER",
+      "seq": 4,
+      "init": "system",
+      "channel": "Email + SMS",
+      "name": "Registration status & Employer-Number notification",
+      "desc": "System-initiated per-stage notification (received, verified, approved, number issued) and delivery of the GM-signed R400F2 certificate — as a digital certificate where adopted (REG-09). Reuses the cross-cutting notification channel (BM-10). Emitted by the approval process.",
+      "ful": ["exp"],
+      "triggers": [],
+      "trace": "BM-10/REG-09",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "reuse BM-10 (REG-EXP-047/048 fold-in); new-from-intent REG-09",
+          "file": "05_decision_log.md",
+          "locator": "2d-x BM-10 (REG-EXP-047/048); 2d REG-09"
+        }
+      ]
+    },
+    {
+      "id": "T-EE1",
+      "journey": "J-EE",
+      "seq": 1,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Create insured-person account & sign in",
+      "desc": "Employed person creates a portal account (IP create-account screen REG-FRM-6, incl. NIS Number format A1234567, DOB YYYY/MM/DD, CAPTCHA) and authenticates via the shared whole-of-government login (BM-01A).",
+      "ful": ["exp"],
+      "triggers": ["P_REG_ACCOUNT"],
+      "trace": "REG-FRM-6/REG-SYS-1/BM-01A",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-FRM-6/REG-FRM-7/REG-SYS-1; reuse BM-01A",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-FRM-6/7/REG-SYS-1; 2d-x BM-01A"
+        }
+      ]
+    },
+    {
+      "id": "T-EE2",
+      "journey": "J-EE",
+      "seq": 2,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Submit employed-person registration online",
+      "desc": "Employed person submits registration online (REG-02, REG-EXP-065). The system generates the NIS number via the certified CHK_FOR_UPDATE check-digit algorithm (REG-BR-4) and preserves one NIS number per person for life (REG-EXP-039); real-time field validation and name+DOB duplicate detection run at capture (REG-05), with extended/accented characters, longer name fields and a searchable alias field (REG-08).",
+      "ful": ["exp", "per"],
+      "triggers": ["P_EE_SUBMIT"],
+      "trace": "REG-02/REG-BR-4/REG-EXP-039/REG-05/REG-08",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-02/REG-05/REG-08/REG-EXP-039; carry REG-PROC-3/REG-BR-4 (SME-certified)",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02/REG-05/REG-08; 2f REG-EXP-039; §1 REG-PROC-3; 2a REG-BR-4"
+        }
+      ]
+    },
+    {
+      "id": "T-EE3",
+      "journey": "J-EE",
+      "seq": 3,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Access downstream self-service forms",
+      "desc": "Registered insured person self-serves the downstream forms they may need over time — replacement card R400F13 (REG-FRM-1) and change of name/address R400F23A (REG-FRM-2) — placed on the portal (REG-02, REG-EXP-058).",
+      "ful": ["exp", "per"],
+      "triggers": ["P_EE_SELFSERVE"],
+      "trace": "REG-FRM-1/REG-FRM-2/REG-EXP-058",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-FRM-1/REG-FRM-2; new-from-intent REG-02 (REG-EXP-058)",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-FRM-1/REG-FRM-2; 2d REG-02; REG-EXP-058"
+        }
+      ]
+    },
+    {
+      "id": "T-EE4",
+      "journey": "J-EE",
+      "seq": 4,
+      "init": "system",
+      "channel": "Email + SMS",
+      "name": "Status & NIS-number-issued notification",
+      "desc": "System-initiated per-stage notification and NIS-number-issued confirmation; the employer may also be notified when a new employee's number is issued (REG-EXP-048). Reuses cross-cutting BM-10. Emitted by the approval process.",
+      "ful": ["exp"],
+      "triggers": [],
+      "trace": "BM-10",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "reuse BM-10 (REG-EXP-047/048 fold-in)",
+          "file": "05_decision_log.md",
+          "locator": "2d-x BM-10; REG-EXP-047/048"
+        }
+      ]
+    },
+    {
+      "id": "T-SE1",
+      "journey": "J-SE",
+      "seq": 1,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Create account & sign in",
+      "desc": "Self-employed applicant creates a portal account and authenticates via the shared whole-of-government login (BM-01A). Remote/hinterland applicants are served through the assisted-digital / offline-parity channel (BM-12).",
+      "ful": ["exp"],
+      "triggers": ["P_REG_ACCOUNT"],
+      "trace": "REG-SYS-1/BM-01A/BM-12",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-SYS-1; reuse BM-01A, BM-12 (REG-EXP-027/056 fold-in)",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-SYS-1; 2d-x BM-01A/BM-12"
+        }
+      ]
+    },
+    {
+      "id": "T-SE2",
+      "journey": "J-SE",
+      "seq": 2,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Submit self-employed registration (compliance-first)",
+      "desc": "Self-employed applicant submits registration (REG-02), which is modelled so Compliance-Division bona-fide assessment happens BEFORE any NIS number is generated (REG-EXP-029) — accommodating trades with no registered business. New landline/cell/email fields are captured (REG-EXP-060); forms may be submitted digitally or printed (REG-EXP-059). The C100F1A/F200F1 contributions-boundary reference (E-28/E-29, G-7) is carried forward, not resolved here.",
+      "ful": ["exp", "per"],
+      "triggers": ["P_SE_SUBMIT"],
+      "trace": "REG-02/REG-EXP-029/REG-EXP-060",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-EXP-029/REG-EXP-060, REG-02; carry REG-PROC-4 (+E-28/E-29 → G-7)",
+          "file": "05_decision_log.md",
+          "locator": "2f REG-EXP-029/060; 2d REG-02; §1 REG-PROC-4; 2e G-7"
+        }
+      ]
+    },
+    {
+      "id": "T-SE3",
+      "journey": "J-SE",
+      "seq": 3,
+      "init": "system",
+      "channel": "Email + SMS",
+      "name": "Compliance & registration status notification",
+      "desc": "System-initiated notification of compliance-assessment outcome and per-stage registration status. Reuses cross-cutting BM-10. Emitted by the approval process.",
+      "ful": ["exp"],
+      "triggers": [],
+      "trace": "BM-10",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "reuse BM-10 (REG-EXP-047 fold-in)",
+          "file": "05_decision_log.md",
+          "locator": "2d-x BM-10; REG-EXP-047"
+        }
+      ]
+    },
+    {
+      "id": "T-VC1",
+      "journey": "J-VC",
+      "seq": 1,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Sign in as an existing NIS holder",
+      "desc": "Voluntary-contributor registration appears ONLY for existing NIS-number holders and never on the first-time/new-user flow (REG-EXP-040). Authentication reuses the shared whole-of-government login (BM-01A).",
+      "ful": ["exp"],
+      "triggers": ["P_REG_ACCOUNT"],
+      "trace": "REG-EXP-040/BM-01A",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-EXP-040; reuse BM-01A",
+          "file": "05_decision_log.md",
+          "locator": "2f REG-EXP-040; 2d-x BM-01A"
+        }
+      ]
+    },
+    {
+      "id": "T-VC2",
+      "journey": "J-VC",
+      "seq": 2,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Submit voluntary-contributor registration",
+      "desc": "Existing holder submits VC registration; eligibility (≥100 paid contributions + apply within 1 year, REG-BR-1, SME-certified) is checked — automating this check against contribution history reuses the cross-cutting rules-as-code engine (BM-05, REG-EXP-031). VC registration routes directly to the General Manager per the certified VC flow (REG-PROC-5).",
+      "ful": ["exp", "per"],
+      "triggers": ["P_VC_SUBMIT"],
+      "trace": "REG-BR-1/REG-PROC-5/BM-05",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-5, REG-BR-1 (SME-certified); reuse BM-05 (REG-EXP-031 fold-in)",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-5; 2a REG-BR-1; 2d-x BM-05"
+        }
+      ]
+    },
+    {
+      "id": "T-VC3",
+      "journey": "J-VC",
+      "seq": 3,
+      "init": "system",
+      "channel": "Email + SMS",
+      "name": "VC eligibility / GM-decision notification",
+      "desc": "System-initiated notification of the eligibility outcome and the General Manager's decision. Reuses cross-cutting BM-10. Emitted by the approval process.",
+      "ful": ["exp"],
+      "triggers": [],
+      "trace": "BM-10",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "reuse BM-10 (REG-EXP-047 fold-in)",
+          "file": "05_decision_log.md",
+          "locator": "2d-x BM-10; REG-EXP-047"
+        }
+      ]
+    },
+    {
+      "id": "T-OFF1",
+      "journey": "J-OFF",
+      "seq": 1,
+      "init": "user",
+      "channel": "Office application",
+      "name": "Work registration queue & route through the hierarchy",
+      "desc": "Officer works the registration case queue with end-to-end status/SLA visibility (REG-04) and routes each application through the certified approval hierarchy — Inspector (s.31) → Senior Inspector (Georgetown only) → Chief Inspector/Office Manager/Supervisor → Records Officer (REG-PROC-7).",
+      "ful": ["exp", "ret", "per"],
+      "triggers": ["P_REG_CASE"],
+      "trace": "REG-PROC-7/REG-04",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-7; new-from-intent REG-04",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-7; 2d REG-04; REG-EXP-002/061"
+        }
+      ]
+    },
+    {
+      "id": "T-OFF2",
+      "journey": "J-OFF",
+      "seq": 2,
+      "init": "user",
+      "channel": "Office application",
+      "name": "Verify submitted documents",
+      "desc": "Officer verifies the required documents per registration type (REG-BR-2). The manual 'Y-flag' original-sighting practice is replaced by a digital-upload-plus-verification-flag equivalent scored against an evidence standard (REG-07); TIN and Business Registration are verified electronically via the interoperability layer (REG-03 → BM-02).",
+      "ful": ["exp", "per"],
+      "triggers": ["P_REG_DOCVERIFY"],
+      "trace": "REG-BR-2/REG-07/REG-03",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-BR-2; new-from-standard REG-07/REG-03 (fold BM-02)",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-BR-2; 2d REG-07/REG-03; REG-EXP-054"
+        }
+      ]
+    },
+    {
+      "id": "T-OFF3",
+      "journey": "J-OFF",
+      "seq": 3,
+      "init": "user",
+      "channel": "Office application",
+      "name": "Assess self-employed compliance (bona-fide)",
+      "desc": "Compliance Division assesses the self-employed applicant's bona-fide status BEFORE any NIS number is generated (REG-EXP-029), on the certified self-employed flow (REG-PROC-4). The exact compliance criteria still need SME confirmation (REG-EXP-026, deferred).",
+      "ful": ["exp", "per"],
+      "triggers": ["P_SE_COMPLIANCE"],
+      "trace": "REG-EXP-029/REG-PROC-4",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-EXP-029; carry REG-PROC-4",
+          "file": "05_decision_log.md",
+          "locator": "2f REG-EXP-029; §1 REG-PROC-4; REG-EXP-026 (deferred)"
+        }
+      ]
+    },
+    {
+      "id": "T-OFF4",
+      "journey": "J-OFF",
+      "seq": 4,
+      "init": "user",
+      "channel": "Office application",
+      "name": "Approve, generate number & issue certificate/card",
+      "desc": "Records Officer/Supervisor approves; the system generates the NIS/Employer number via the certified CHK_FOR_UPDATE check-digit algorithm (REG-BR-4), preserving one number per person for life (REG-EXP-039); the GM-signed R400F2/R400F6 certificate/card is generated (REG-PROC-8) and issued as a physical and/or digital credential (REG-09). Emits the applicant notifications.",
+      "ful": ["exp", "per"],
+      "triggers": ["P_REG_APPROVE"],
+      "trace": "REG-BR-4/REG-PROC-8/REG-EXP-039/REG-09",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-8, REG-BR-4 (SME-certified); new-from-intent REG-EXP-039, REG-09",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-8; 2a REG-BR-4; 2f REG-EXP-039; 2d REG-09"
+        }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "C_ACCOUNT",
+      "name": "Self-service account creation & portal access",
+      "domain": "Registration (line of business)",
+      "reuse": "core",
+      "desc": "Create and authenticate portal accounts for insured persons and employers (REG-SYS-1; REG-FRM-6..9), with bot/abuse mitigation on both create-account forms (REG-01). Authentication itself reuses the cross-cutting whole-of-government auth layer (BM-01A) — no bespoke NIS login is modelled here.",
+      "trace": "REG-SYS-1/REG-01/BM-01A",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-SYS-1/REG-PROC-9/10/REG-FRM-6..9; new-from-standard REG-01; reuse BM-01A",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-SYS-1/REG-FRM-6..9; §1 REG-PROC-9/10; 2d REG-01; 2d-x BM-01A"
+        }
+      ]
+    },
+    {
+      "id": "C_EMPLOYER_REG",
+      "name": "Employer registration & Employer-Number issuance",
+      "domain": "Registration (line of business)",
+      "reuse": "core",
+      "desc": "Register an employer end-to-end online (REG-02) — the certified paper R400F1 flow (REG-PROC-2/6) extended to a full digital transaction — with electronic TIN/Business-Registration verification (REG-03 → BM-02) and a new Trade Name field (REG-EXP-060).",
+      "trace": "REG-02/REG-PROC-6/REG-03",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-02; new-from-standard REG-03; carry REG-PROC-2/6, REG-BR-2",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02/REG-03; §1 REG-PROC-2/6; 2a REG-BR-2; 2f REG-EXP-060"
+        }
+      ]
+    },
+    {
+      "id": "C_EMPLOYEE_REG",
+      "name": "Employed-person registration & NIS-number issuance",
+      "domain": "Registration (line of business)",
+      "reuse": "core",
+      "desc": "Register an employed person end-to-end online (REG-02; REG-EXP-065), issuing one NIS number for life (REG-EXP-039) via the certified check-digit algorithm (REG-BR-4), and exposing downstream self-service forms (REG-FRM-1/2).",
+      "trace": "REG-02/REG-BR-4/REG-EXP-039",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-02, REG-EXP-039; carry REG-PROC-3, REG-BR-4, REG-FRM-1/2",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02; 2f REG-EXP-039; §1 REG-PROC-3; 2a REG-BR-4/REG-FRM-1/2"
+        }
+      ]
+    },
+    {
+      "id": "C_SELFEMP_REG",
+      "name": "Self-employed registration (compliance-first)",
+      "domain": "Registration (line of business)",
+      "reuse": "core",
+      "desc": "Register a self-employed person on the certified flow (REG-PROC-4), modelled so Compliance-Division bona-fide assessment precedes number generation (REG-EXP-029), with new contact fields (REG-EXP-060) and digital-or-print submission (REG-EXP-059). Carries the C100F1A/F200F1 contributions boundary forward (E-28/E-29, G-7).",
+      "trace": "REG-PROC-4/REG-EXP-029",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-EXP-029, REG-02; carry REG-PROC-4 (+E-28/E-29 → G-7)",
+          "file": "05_decision_log.md",
+          "locator": "2f REG-EXP-029/060; 2d REG-02; §1 REG-PROC-4; 2e G-7"
+        }
+      ]
+    },
+    {
+      "id": "C_VC_REG",
+      "name": "Voluntary-contributor registration",
+      "domain": "Registration (line of business)",
+      "reuse": "core",
+      "desc": "Register an existing NIS-number holder as a voluntary contributor on the certified VC flow (REG-PROC-5) with the SME-certified eligibility rule (REG-BR-1) and the flow-placement constraint that the option appears only for existing holders (REG-EXP-040). Eligibility automation reuses the cross-cutting rules engine (BM-05).",
+      "trace": "REG-PROC-5/REG-BR-1/REG-EXP-040",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-5, REG-BR-1 (SME-certified); new-from-intent REG-EXP-040; reuse BM-05",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-5; 2a REG-BR-1; 2f REG-EXP-040; 2d-x BM-05"
+        }
+      ]
+    },
+    {
+      "id": "C_REG_APPROVAL",
+      "name": "Registration approval, case-tracking & issuance",
+      "domain": "Registration (line of business)",
+      "reuse": "core",
+      "desc": "Route applications through the certified approval hierarchy (REG-PROC-7) and issue certificates/cards (REG-PROC-8), instrumented with digital case-tracking and SLA/turnaround visibility (REG-04). Case tracking reuses the cross-cutting case-management platform (BM-09); per-stage notifications reuse BM-10.",
+      "trace": "REG-PROC-7/8/REG-04",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-7/8; new-from-intent REG-04; reuse BM-09/BM-10",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-7/8; 2d REG-04; 2d-x BM-10; REG-EXP-002/044/061"
+        }
+      ]
+    },
+    {
+      "id": "C_REG_DATA",
+      "name": "Registration data model, capture-time validation & reference data",
+      "domain": "Registration data & documents",
+      "reuse": "core",
+      "desc": "The registration data model (18 legacy IP_*/ER_* schemas REG-DE-13..30, image-verified) with capture-time validation (check-digit, PICTURE formats, name+DOB / business-name+owner duplicate matching — REG-05), governed reference data (ISO 3166 for countries + the 11 lookup tables — REG-06), and an extended-character / longer-name / alias data model (REG-08). Reuses the cross-cutting MDM canonical model (BM-07) and the RBAC access matrix (BM-08 / REG-DE-12).",
+      "trace": "REG-05/REG-06/REG-08/BM-07",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-DE-13..30, REG-BR-3/5; new-from-intent REG-05/REG-08; new-from-standard REG-06; reuse BM-07/BM-08",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-DE-13..30/REG-BR-3/5; 2a REG-DE-1..12; 2d REG-05/REG-06/REG-08; 2d-x BM-07/BM-08"
+        }
+      ]
+    },
+    {
+      "id": "C_REG_DOCS",
+      "name": "Registration document verification & credentials",
+      "domain": "Registration data & documents",
+      "reuse": "core",
+      "desc": "Verify required documents per registration type (REG-BR-2), replacing the manual 'Y-flag' sighting with a scored digital-upload-plus-verification-flag equivalent (REG-07 / GPG45), and issue the NIS Social Security Card (REG-FRM-5 / R400F6) as a physical and/or digital verifiable credential (REG-09). Electronic third-party verification reuses BM-02 (REG-03).",
+      "trace": "REG-BR-2/REG-07/REG-09",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-BR-2, REG-FRM-3/4/5 (existence-only); new-from-standard REG-07; new-from-intent REG-09; reuse BM-02",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-BR-2/REG-FRM-3/4/5; 2d REG-07/REG-09/REG-03; REG-EXP-045/054"
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "id": "P_REG_ACCOUNT",
+      "name": "Create portal account & authenticate",
+      "capability": "C_ACCOUNT",
+      "kind": "journey",
+      "trigger": "User action — create account / sign in",
+      "system": "portal",
+      "trace": "REG-SYS-1/REG-01/BM-01A",
+      "mode": "to-be",
+      "desc": "Certified account-creation/login flows (REG-PROC-9/10; screens REG-FRM-6..9 on REG-SYS-1) with bot/abuse mitigation added to both create-account forms (REG-01). Authentication reuses the shared whole-of-government auth layer (BM-01A). The provisional esched.nis.org.gy domain (G-5) and the placeholder portal form codes (G-6) are NOT asserted here.",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-9/10, REG-FRM-6..9, REG-SYS-1; new-from-standard REG-01; reuse BM-01A",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-9/10; 2a REG-FRM-6..9/REG-SYS-1; 2d REG-01; 2d-x BM-01A; 2e G-5/G-6"
+        },
+        {
+          "decision": "REG-COR-1 — journey-scope shared-process data edges (reg_person→person journeys J-EE/J-SE/J-VC; reg_employer→J-ER)",
+          "file": "05_decision_log.md",
+          "locator": "§3 REG-COR-1"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_person", "ops": "CR", "journeys": ["J-EE", "J-SE", "J-VC"] },
+        { "e": "reg_employer", "ops": "CR", "journeys": ["J-ER"] }
+      ],
+      "rules": [
+        {
+          "type": "validation",
+          "text": "IP 'Create new account' captures Username / E-mail / Password / Confirm / Full Name / DOB (YYYY/MM/DD) / Mother's Maiden Name / Place of Birth / Current Location (country dropdown) / NIS Number (format A1234567) / Self-Employed (Yes/No, default No) + CAPTCHA; ER 'Create new account' captures Employer Registration Number / E-mail / Password / Confirm / Business Name / Address / Contact Person / Telephone / Position.",
+          "ref": "REG-FRM-6/REG-FRM-8"
+        },
+        {
+          "type": "validation",
+          "text": "Apply bot/abuse mitigation (CAPTCHA, rate-limiting and/or risk-based challenge) to BOTH create-account forms — closing the certified as-is asymmetry where the employer form (REG-FRM-8) has no CAPTCHA while the insured-person form (REG-FRM-6) does.",
+          "ref": "REG-01"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Authenticate via shared government login",
+          "actor": "Applicant",
+          "system": "authgw",
+          "in": "Credentials",
+          "out": "SSO token",
+          "rules": [
+            {
+              "type": "policy",
+              "text": "Portal authentication uses the shared, Keycloak-based whole-of-government auth layer (cross-cutting BM-01A); registration builds no bespoke NIS login/SSO. REG-01 is a separate pre-authentication abuse control, not an identity system.",
+              "ref": "BM-01A/REG-01"
+            }
+          ]
+        },
+        {
+          "name": "Create IP / ER portal account",
+          "actor": "Applicant",
+          "system": "portal",
+          "in": "Account details",
+          "out": "Account created",
+          "rules": []
+        }
+      ]
+    },
+    {
+      "id": "P_ER_SUBMIT",
+      "name": "Submit & validate employer registration",
+      "capability": "C_EMPLOYER_REG",
+      "kind": "journey",
+      "trigger": "User action — submit employer registration",
+      "system": "core",
+      "trace": "REG-02/REG-03/REG-BR-2",
+      "mode": "to-be",
+      "desc": "Extend the certified paper R400F1 flow (REG-PROC-2/6) to a full online registration transaction (REG-02), capturing the new Trade Name field (REG-EXP-060), verifying TIN and Business Registration electronically (REG-03 → BM-02), and uploading/flagging the required documents (REG-BR-2 / REG-07). Opens a registration case.",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-02/REG-EXP-060; new-from-standard REG-03/REG-07; carry REG-PROC-6/REG-BR-2",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02/REG-03/REG-07; 2f REG-EXP-060; §1 REG-PROC-6; 2a REG-BR-2"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_employer", "ops": "CRU" },
+        { "e": "reg_document", "ops": "CR" },
+        { "e": "reg_case", "ops": "C" }
+      ],
+      "rules": [
+        {
+          "type": "policy",
+          "text": "The self-service portal is extended from account-creation-only to completing the employer registration transaction online, so an Employer Registration Number can be requested and issued digitally rather than 100% on paper (REG-EXP-001/064).",
+          "ref": "REG-02"
+        },
+        {
+          "type": "validation",
+          "text": "Add a 'Trade Name' field to the employer registration form (explicit change request, REG-EXP-060).",
+          "ref": "REG-EXP-060"
+        },
+        {
+          "type": "validation",
+          "text": "Required documents per registration type (TIN certificate, Business Registration/Incorporation certificate, ID, birth certificate) form the administrative gate (REG-BR-2).",
+          "ref": "REG-BR-2"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Verify TIN & Business Registration electronically",
+          "actor": "System",
+          "system": "interop",
+          "in": "TIN, Business Registration number",
+          "out": "Verified identifiers",
+          "rules": [
+            {
+              "type": "validation",
+              "text": "Verify the TIN and Business Registration/Incorporation certificate electronically via the cross-cutting once-only interoperability layer (BM-02) at R400F1 submission, instead of attaching paper certificates. REG-03 is the registration-specific instantiation of BM-02 (folded, not a separate capability).",
+              "ref": "REG-03/BM-02"
+            }
+          ]
+        },
+        {
+          "name": "Upload & verification-flag required documents",
+          "actor": "Applicant",
+          "system": "core",
+          "in": "Document scans",
+          "out": "Verification-flagged documents",
+          "rules": [
+            {
+              "type": "validation",
+              "text": "Digital-upload-plus-verification-flag replaces the manual 'Y-flag' original-sighting practice, scored against an evidence standard (REG-07 / GPG45).",
+              "ref": "REG-07"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P_EE_SUBMIT",
+      "name": "Submit employed-person registration & generate NIS number",
+      "capability": "C_EMPLOYEE_REG",
+      "kind": "journey",
+      "trigger": "User action — submit employed-person registration",
+      "system": "core",
+      "trace": "REG-02/REG-BR-4/REG-EXP-039/REG-05",
+      "mode": "to-be",
+      "desc": "Extend the certified insured-person flow (REG-PROC-3) to a full online registration (REG-02; REG-EXP-065). Generate the NIS number via the certified CHK_FOR_UPDATE check-digit algorithm (REG-BR-4), preserve one NIS number per person for life (REG-EXP-039), and run capture-time validation and duplicate detection (REG-05) with an extended-character / alias data model (REG-08).",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-02/REG-05/REG-08/REG-EXP-039; carry REG-PROC-3, REG-BR-4 (SME-certified)",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-02/REG-05/REG-08; 2f REG-EXP-039; §1 REG-PROC-3; 2a REG-BR-4"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_person", "ops": "CRU" },
+        { "e": "reg_identifier", "ops": "CRU" },
+        { "e": "reg_document", "ops": "CR" },
+        { "e": "reg_case", "ops": "C" }
+      ],
+      "rules": [
+        {
+          "type": "derivation",
+          "text": "The NIS number is generated using the certified CHK_FOR_UPDATE (Luhn-style) check-digit algorithm (REG-BR-4, SME-certified, exact match to cross-cutting BR-17).",
+          "ref": "REG-BR-4"
+        },
+        {
+          "type": "policy",
+          "text": "One NIS number per person for life: a change of registration type (employed → self-employed) UPDATES the existing record's status and never issues a new number; logic must detect an existing person and branch to 'status change' (REG-EXP-039).",
+          "ref": "REG-EXP-039"
+        },
+        {
+          "type": "validation",
+          "text": "Enforce field-level validation at capture — live check-digit, documented PICTURE formats (e.g. SSN CHAR X(9), DATE_OF_BIRTH DATE DD-MMM-YYYY), and automated name+DOB duplicate matching flagged before human review (REG-05). Distinct from national biometric de-dup (BM-03, deferred).",
+          "ref": "REG-05"
+        },
+        {
+          "type": "validation",
+          "text": "Support full Unicode/UTF-8 and longer name fields (remove the 20-char surname / 15-char first-name truncation) and a distinct searchable alias/'call name' field (REG-08).",
+          "ref": "REG-08"
+        }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_EE_SELFSERVE",
+      "name": "Serve downstream insured-person self-service forms",
+      "capability": "C_EMPLOYEE_REG",
+      "kind": "journey",
+      "trigger": "User action — request downstream form",
+      "system": "portal",
+      "trace": "REG-FRM-1/REG-FRM-2/REG-EXP-058",
+      "mode": "to-be",
+      "desc": "Place the downstream forms an insured person needs over time on the self-service portal — replacement card R400F13 (REG-FRM-1) and change of name/address R400F23A (REG-FRM-2) — as an extension of the existing portal (REG-02, REG-EXP-058).",
+      "prov": [
+        {
+          "decision": "carry REG-FRM-1/REG-FRM-2; new-from-intent REG-02 (REG-EXP-058)",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-FRM-1/REG-FRM-2; 2d REG-02; REG-EXP-058"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_person", "ops": "RU" },
+        { "e": "reg_credential", "ops": "R" }
+      ],
+      "rules": [
+        {
+          "type": "policy",
+          "text": "R400F13 (replacement card) and R400F23A (change of name/address) are offered as self-service forms on the insured person's portal, understood as extending REG-SYS-1 rather than building a new channel (REG-EXP-058).",
+          "ref": "REG-FRM-1/REG-FRM-2/REG-EXP-058"
+        }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_SE_SUBMIT",
+      "name": "Submit self-employed registration (compliance-first)",
+      "capability": "C_SELFEMP_REG",
+      "kind": "journey",
+      "trigger": "User action — submit self-employed registration",
+      "system": "core",
+      "trace": "REG-02/REG-EXP-029/REG-EXP-060",
+      "mode": "to-be",
+      "desc": "Extend the certified self-employed flow (REG-PROC-4) to online submission (REG-02; digital-or-print per REG-EXP-059), capturing new landline/cell/email fields (REG-EXP-060) and sequenced so Compliance-Division assessment precedes number generation (REG-EXP-029). The C100F1A/F200F1 contributions-boundary reference (E-28/E-29) is carried forward for the contributions slice / Weaver (G-7), not resolved here.",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-EXP-029/REG-EXP-060, REG-02; carry REG-PROC-4 (+E-28/E-29 → G-7); reuse BM-12",
+          "file": "05_decision_log.md",
+          "locator": "2f REG-EXP-029/060; 2d REG-02; §1 REG-PROC-4; 2e G-7; 2d-x BM-12"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_person", "ops": "CRU" },
+        { "e": "reg_document", "ops": "CR" },
+        { "e": "reg_case", "ops": "C" }
+      ],
+      "rules": [
+        {
+          "type": "routing",
+          "text": "Model the self-employed pathway so Compliance-Division bona-fide assessment happens BEFORE any NIS number is generated — accommodating trades without a registered business (plumber, electrician, roadside vendor) and a private individual acting as employer (e.g. a judge employing a housekeeper) as valid cases (REG-EXP-029). Exact compliance criteria need SME confirmation (REG-EXP-026, deferred).",
+          "ref": "REG-EXP-029"
+        },
+        {
+          "type": "validation",
+          "text": "Add landline, cell-phone and email-address fields to the self-employed registration form (explicit change request, REG-EXP-060).",
+          "ref": "REG-EXP-060"
+        },
+        {
+          "type": "policy",
+          "text": "Remote/hinterland and offshore self-employed applicants are served through the cross-cutting assisted-digital / offline-parity channel (BM-12; REG-EXP-027/056), not a registration-specific mechanism.",
+          "ref": "BM-12"
+        }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_SE_COMPLIANCE",
+      "name": "Assess self-employed compliance (bona-fide)",
+      "capability": "C_SELFEMP_REG",
+      "kind": "journey",
+      "trigger": "User action — compliance assessment",
+      "system": "officeapp",
+      "trace": "REG-EXP-029/REG-PROC-4",
+      "mode": "to-be",
+      "desc": "Compliance Division assesses the self-employed applicant's bona-fide status on the certified flow (REG-PROC-4) before number generation (REG-EXP-029). The assessment criteria, R4A interview data, and rejection criteria still require a dedicated SME session (REG-EXP-026, deferred).",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-EXP-029; carry REG-PROC-4",
+          "file": "05_decision_log.md",
+          "locator": "2f REG-EXP-029; §1 REG-PROC-4; REG-EXP-026 (deferred)"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_person", "ops": "RU" },
+        { "e": "reg_case", "ops": "RU" }
+      ],
+      "rules": [
+        {
+          "type": "eligibility",
+          "text": "A self-employed registration cannot generate a number until Compliance Division confirms bona-fide status (REG-EXP-029). The specific pass/reject criteria are deferred to SME (REG-EXP-026/028/030).",
+          "ref": "REG-EXP-029"
+        }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_VC_SUBMIT",
+      "name": "Submit voluntary-contributor registration & check eligibility",
+      "capability": "C_VC_REG",
+      "kind": "journey",
+      "trigger": "User action — submit VC registration",
+      "system": "core",
+      "trace": "REG-BR-1/REG-PROC-5/REG-EXP-040",
+      "mode": "to-be",
+      "desc": "Register an existing NIS-number holder as a voluntary contributor on the certified VC flow (REG-PROC-5), routed to the General Manager. The VC option appears only for existing holders (REG-EXP-040). The SME-certified eligibility rule (REG-BR-1) is checked; automating the check against contribution history reuses the cross-cutting rules engine (BM-05).",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-5, REG-BR-1 (SME-certified); new-from-intent REG-EXP-040; reuse BM-05",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-5; 2a REG-BR-1; 2f REG-EXP-040; 2d-x BM-05"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_person", "ops": "RU" },
+        { "e": "reg_identifier", "ops": "R" },
+        { "e": "reg_case", "ops": "C" }
+      ],
+      "rules": [
+        {
+          "type": "eligibility",
+          "text": "Voluntary-contributor eligibility: at least 100 paid contributions AND application within 1 year (SME-certified 2026-07-08; corroborates cross-cutting BR-27/BR-28).",
+          "ref": "REG-BR-1"
+        },
+        {
+          "type": "policy",
+          "text": "The VC registration option appears ONLY for existing NIS-number holders and must NOT appear on the first-time/new-user flow (REG-EXP-040).",
+          "ref": "REG-EXP-040"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Verify VC eligibility against contribution history",
+          "actor": "System",
+          "system": "rulesengine",
+          "in": "Contribution history",
+          "out": "Eligibility result",
+          "rules": [
+            {
+              "type": "eligibility",
+              "text": "Automating the VC-eligibility check (≥100 contributions + 1-year deadline) is the registration-specific instance of cross-cutting rules-as-code (BM-05, REG-EXP-031); today it is a manual paper self-declaration on the R400F1 VC form. Whether it is automated vs manual is confirmed under REG-EXP-031.",
+              "ref": "BM-05/REG-BR-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P_REG_CASE",
+      "name": "Track registration case & SLA status",
+      "capability": "C_REG_APPROVAL",
+      "kind": "journey",
+      "trigger": "User action — view / work case",
+      "system": "casemgmt",
+      "trace": "REG-04",
+      "mode": "to-be",
+      "desc": "Instrument the certified approval hierarchy (REG-PROC-7) with digital case-tracking and SLA/turnaround visibility (REG-04) so an applicant or officer can see where a submitted application sits, rather than the paper file being the only record. Reuses the cross-cutting case-management platform (BM-09). The persona-specific chain designs (REG-EXP-061/062/063) inform this layer but are not composed as firm rules.",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-04; carry REG-PROC-7; reuse BM-09",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-04; §1 REG-PROC-7; REG-EXP-002/044/061"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_case", "ops": "CRU" }
+      ],
+      "rules": [
+        {
+          "type": "policy",
+          "text": "Every registration application is tracked as a single case end-to-end with visible status through the certified approval hierarchy — Inspector (s.31) → Senior Inspector (Georgetown only) → Chief Inspector/Office Manager/Supervisor → Records Officer (REG-PROC-7). This instruments the chain; it does not replace the hierarchy (a policy/statutory question out of scope).",
+          "ref": "REG-04/REG-PROC-7"
+        },
+        {
+          "type": "policy",
+          "text": "SLA/turnaround requirements for registration case processing (max business days, escalation on breach) are surfaced where they exist; whether SLAs exist today and who sets them is deferred to SME (REG-EXP-044).",
+          "ref": "REG-04/REG-EXP-044"
+        }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_REG_APPROVE",
+      "name": "Approve registration, generate number & issue certificate/card",
+      "capability": "C_REG_APPROVAL",
+      "kind": "journey",
+      "trigger": "User action — officer approves",
+      "system": "core",
+      "trace": "REG-PROC-8/REG-BR-4/REG-EXP-039/REG-09",
+      "mode": "to-be",
+      "desc": "On approval through the hierarchy, generate the NIS/Employer number via the certified CHK_FOR_UPDATE algorithm (REG-BR-4), preserving one number per person for life (REG-EXP-039); generate the GM-signed R400F2/R400F6 certificate/card (REG-PROC-8) and issue it as a physical and/or digital verifiable credential (REG-09). Emits the applicant/employer notifications via the cross-cutting notification hub (BM-10).",
+      "prov": [
+        {
+          "decision": "carry REG-PROC-8, REG-BR-4 (SME-certified); new-from-intent REG-EXP-039, REG-09; reuse BM-10",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-PROC-8; 2a REG-BR-4; 2f REG-EXP-039; 2d REG-09; 2d-x BM-10"
+        },
+        {
+          "decision": "REG-COR-1 — journey-scope shared-process data edges (reg_person→person journeys+J-OFF; reg_employer→J-ER+J-OFF; officer J-OFF retained on both)",
+          "file": "05_decision_log.md",
+          "locator": "§3 REG-COR-1"
+        }
+      ],
+      "emits": ["T-ER4", "T-EE4", "T-SE3", "T-VC3"],
+      "data": [
+        { "e": "reg_person", "ops": "RU", "journeys": ["J-EE", "J-SE", "J-VC", "J-OFF"] },
+        { "e": "reg_employer", "ops": "RU", "journeys": ["J-ER", "J-OFF"] },
+        { "e": "reg_identifier", "ops": "CRU" },
+        { "e": "reg_credential", "ops": "CR" },
+        { "e": "reg_case", "ops": "RU" }
+      ],
+      "rules": [
+        {
+          "type": "derivation",
+          "text": "Generate the NIS/Employer number with the certified CHK_FOR_UPDATE check-digit algorithm (REG-BR-4, SME-certified).",
+          "ref": "REG-BR-4"
+        },
+        {
+          "type": "policy",
+          "text": "The R400F2 letter encloses R400F5/R400F5A and per-employee R400F4, and issues R400F6 cards; the certificate is GM-signed (REG-PROC-8). Existence of R400F5/F5A/F6 is carried; their field/layout content is unsourced (G-4).",
+          "ref": "REG-PROC-8"
+        },
+        {
+          "type": "policy",
+          "text": "Issue the NIS credential as a physical card and/or a digital NIS card / verifiable digital certificate (QR-PDF or W3C VC) via email/portal (REG-09). Whether digital replaces or supplements the physical card, and its legal weight, is a policy decision (REG-EXP-045); the physical card layout is unsourced (G-1).",
+          "ref": "REG-09"
+        }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_REG_DOCVERIFY",
+      "name": "Verify registration documents",
+      "capability": "C_REG_DOCS",
+      "kind": "journey",
+      "trigger": "User action — verify documents",
+      "system": "core",
+      "trace": "REG-BR-2/REG-07/REG-03",
+      "mode": "to-be",
+      "desc": "Verify the required documents per registration type (REG-BR-2), replacing the manual 'Y-flag' original-sighting practice with a scored digital-upload-plus-verification-flag equivalent (REG-07 / GPG45) — photo ID treated as identity-only, birth certificate as name-verification. Third-party registry verification (TIN, Business Registration) reuses the interoperability layer (REG-03 → BM-02).",
+      "prov": [
+        {
+          "decision": "carry REG-BR-2; new-from-standard REG-07/REG-03 (fold BM-02)",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-BR-2; 2d REG-07/REG-03; REG-EXP-054"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_document", "ops": "CRU" }
+      ],
+      "rules": [
+        {
+          "type": "validation",
+          "text": "Required documents per registration type (TIN certificate, Business Registration/Incorporation certificate, ID, birth certificate) are the certified administrative gate (REG-BR-2, triple-corroborated).",
+          "ref": "REG-BR-2"
+        },
+        {
+          "type": "validation",
+          "text": "Replace the manual 'Y-flag' original-sighting control with a digital-upload-plus-verification-flag equivalent scored against an evidence standard (REG-07 / GOV.UK GPG45); photo ID = identity-only, birth certificate = name-verification. Evidence tiers per document class need architect/SME scoping.",
+          "ref": "REG-07"
+        }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_REG_DATA_GOV",
+      "name": "Govern registration reference data & capture validation",
+      "capability": "C_REG_DATA",
+      "kind": "independent",
+      "trigger": "Scheduled / governance action",
+      "system": "mdm",
+      "trace": "REG-05/REG-06/REG-08/BM-07",
+      "mode": "to-be",
+      "desc": "Govern the registration reference/lookup tables (REG-DE-1..11) — adopt ISO 3166 for countries and a governed, versioned reference-data model (REG-06) — and define the capture-time validation rules (REG-05) and the extended-character / alias data model (REG-08) enforced by the submission processes. Reuses the cross-cutting MDM canonical model (BM-07). Row content of the 11 tables is unsourced (G-3); the RBAC grant cells are unsourced (G-2).",
+      "prov": [
+        {
+          "decision": "carry REG-DE-1..30, REG-BR-3/5; new-from-standard REG-06; new-from-intent REG-05/REG-08; reuse BM-07",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-DE-1..12; §1 REG-DE-13..30/REG-BR-3/5; 2d REG-05/REG-06/REG-08; 2d-x BM-07; 2e G-2/G-3"
+        }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "reg_refdata", "ops": "CRUD" },
+        { "e": "reg_person", "ops": "R" },
+        { "e": "reg_employer", "ops": "R" }
+      ],
+      "rules": [
+        {
+          "type": "policy",
+          "text": "Adopt recognised code-list standards where they exist (ISO 3166-1 for COUNTRIES-TXT first) and move the 11 flat-.TXT lookup tables (REG-DE-1..11) to a governed, versioned reference-data model. The 10 Guyana/NIS-specific tables need their own governance model. Row content is unsourced (G-3).",
+          "ref": "REG-06"
+        },
+        {
+          "type": "validation",
+          "text": "Define capture-time validation for the legacy IP_*/ER_* schemas (REG-DE-13..30): live check-digit (CHK_FOR_UPDATE), PICTURE-format enforcement, and name+DOB / business-name+owner duplicate matching at application time (REG-05).",
+          "ref": "REG-05"
+        },
+        {
+          "type": "policy",
+          "text": "Printed forms carry ISO reference numbers and a revision date (REG-BR-3); the asterisk-index convention documents single and composite indexes on the legacy schemas (REG-BR-5).",
+          "ref": "REG-BR-3/REG-BR-5"
+        }
+      ],
+      "steps": []
+    }
+  ],
+  "systems": {
+    "portal": {
+      "name": "NIS self-service portal (REG-SYS-1, Drupal-style account module)",
+      "abbr": "PORTAL",
+      "type": "channel"
+    },
+    "officeapp": {
+      "name": "NIS office application",
+      "abbr": "OFFICE",
+      "type": "channel"
+    },
+    "authgw": {
+      "name": "Shared whole-of-government auth (Keycloak) — reused from cross-cutting BM-01A",
+      "abbr": "AUTH",
+      "type": "external"
+    },
+    "interop": {
+      "name": "Interoperability / API gateway (GRA TIN, Commercial Registry) — reused from cross-cutting BM-02",
+      "abbr": "INTEROP",
+      "type": "external"
+    },
+    "nims": {
+      "name": "NIMS legacy (Progress/4GL, OpenVMS) — source of the 18 IP_*/ER_* schemas",
+      "abbr": "NIMS",
+      "type": "legacy"
+    },
+    "core": {
+      "name": "NIS target core domain services (registration)",
+      "abbr": "CORE",
+      "type": "core"
+    },
+    "mdm": {
+      "name": "Master data management platform — reused from cross-cutting BM-07",
+      "abbr": "MDM",
+      "type": "core"
+    },
+    "casemgmt": {
+      "name": "Case & dispute management — reused from cross-cutting BM-09/BM-15",
+      "abbr": "CASE",
+      "type": "core"
+    },
+    "notify": {
+      "name": "Notification hub (SMS/mobile + email) — reused from cross-cutting BM-10",
+      "abbr": "NOTIFY",
+      "type": "core"
+    },
+    "rulesengine": {
+      "name": "Rules-as-code engine — reused from cross-cutting BM-05",
+      "abbr": "RULES",
+      "type": "core"
+    }
+  },
+  "dataEntities": [
+    {
+      "id": "reg_person",
+      "name": "Insured-person registration record",
+      "master": "mdm",
+      "desc": "Canonical insured-person registration record folding the 12 legacy IP_* schemas (REG-DE-13..24: IP_MASTER 17, IP_BASIC 46, IP_BASIC2 11, IP_TIN 2, IP_EMPLOYER 6, IP_NOTES 4, IP_SELF_EMPLOYED 8, IP_SELF_EMPLOYED2 3, IP_TEMP_TO_PERM 2, IP_CHANGE_NAME 14, IP_DEPEND 6, IP_TRANSFER 4), image-verified field-for-field. Extended-character/longer-name/alias model (REG-08); capture-time validation (REG-05). Corresponds to cross-cutting canonical `insured` (BM-07) — the Weaver resolves the shared entity by official code. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-DE-13..24; new-from-intent REG-05/REG-08; reuse BM-07",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-DE-13..24 (image-verified); 2d REG-05/REG-08; 2d-x BM-07"
+        }
+      ]
+    },
+    {
+      "id": "reg_employer",
+      "name": "Employer registration record",
+      "master": "mdm",
+      "desc": "Canonical employer registration record folding the 6 legacy ER_* schemas (REG-DE-25..30: ER_MASTER 6 with REGNO*/NAME*/TRADE_NAME* composite indexes, ER_BASIC 38, ER_BASIC2 10, ER_OWNER 4, ER_TIN 2, ER_NOTES 4), image-verified. New Trade Name field (REG-EXP-060). Corresponds to cross-cutting canonical `employer` (BM-07) — Weaver resolves. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-DE-25..30; new-from-intent REG-EXP-060; reuse BM-07",
+          "file": "05_decision_log.md",
+          "locator": "§1 REG-DE-25..30 (image-verified); 2f REG-EXP-060; 2d-x BM-07"
+        }
+      ]
+    },
+    {
+      "id": "reg_identifier",
+      "name": "NIS / Employer / VC number register",
+      "master": "mdm",
+      "desc": "Canonical identifier register — the NIS number (generated via REG-BR-4 CHK_FOR_UPDATE), the 6-digit Employer Registration Number, and (deferred) the separate VC number. Enforces one NIS number per person for life (REG-EXP-039). VC number format is deferred (REG-EXP-032, SME). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-BR-4 (SME-certified); new-from-intent REG-EXP-039",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-BR-4; 2f REG-EXP-039; REG-EXP-032 (deferred)"
+        }
+      ]
+    },
+    {
+      "id": "reg_refdata",
+      "name": "Registration reference / lookup tables",
+      "master": "mdm",
+      "desc": "The 11 registration reference/lookup tables (REG-DE-1..11: COUNTRIES, MARITAL_STATUS, OCCUPATION_CLASSIFICATIONS, REGIONS_OF_GUYANA, SECTOR_CODES, WARDS_DISTRICTS, ILO_INDUSTRIAL_CLASSES, etc.), existence attested only. To be governed and versioned, ISO 3166 for countries (REG-06). Row content is unsourced (G-3, defer — needs source). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-DE-1..11 (existence-only); new-from-standard REG-06",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-DE-1..11; 2d REG-06; 2e G-3"
+        }
+      ]
+    },
+    {
+      "id": "reg_accessmatrix",
+      "name": "Registration role / security access matrix",
+      "master": "authgw",
+      "desc": "The registration Role/Security Access Matrix (REG-DE-12) — structure extracted, grant cells unreadable/unpopulated. Folds into cross-cutting RBAC (BM-08); the grant-cell content (who-can-do-what) is unsourced and must be read out or SME-reconstructed (G-2, defer — needs source). No access-control fact is asserted here. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-DE-12 (structure-only); reuse BM-08",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-DE-12; 2d-x BM-08; 2e G-2; REG-EXP-043"
+        }
+      ]
+    },
+    {
+      "id": "reg_document",
+      "name": "Registration document & verification flag",
+      "master": "core",
+      "desc": "Uploaded registration documents (TIN cert, Business Registration/Incorporation cert, ID, birth certificate — REG-BR-2) with a verification flag replacing the manual 'Y-flag' sighting (REG-07). Electronic third-party verification via interoperability (REG-03 → BM-02). Document-storage rules (formats, size, retention, versioning) deferred (REG-EXP-011, SME). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-BR-2; new-from-standard REG-07/REG-03",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-BR-2; 2d REG-07/REG-03; REG-EXP-011 (deferred)"
+        }
+      ]
+    },
+    {
+      "id": "reg_case",
+      "name": "Registration application / case record",
+      "master": "casemgmt",
+      "desc": "The registration application tracked as a single case through the approval hierarchy (REG-PROC-7) with status/SLA visibility (REG-04). Mastered in the cross-cutting case-management platform (BM-09). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "new-from-intent REG-04; carry REG-PROC-7; reuse BM-09",
+          "file": "05_decision_log.md",
+          "locator": "2d REG-04; §1 REG-PROC-7"
+        }
+      ]
+    },
+    {
+      "id": "reg_credential",
+      "name": "NIS Social Security Card / digital certificate",
+      "master": "core",
+      "desc": "The NIS Social Security Card (REG-FRM-5 / R400F6, existence-only) plus an optional digital NIS card / verifiable digital certificate (QR-PDF or W3C VC) via email/portal (REG-09). Physical card field/layout is unsourced (G-1, defer — needs source). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        {
+          "decision": "carry REG-FRM-5 (existence-only); new-from-intent REG-09",
+          "file": "05_decision_log.md",
+          "locator": "2a REG-FRM-5; 2d REG-09; REG-EXP-045; 2e G-1"
+        }
+      ]
+    }
+  ]
+}
