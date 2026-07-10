@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(awk '{print $5\"\\\\t\"$NF}')",
+      "mcp__claude_ai_Atlassian_Rovo__createJiraIssue",
+      "Bash(xargs grep -liE \"open question|open gap|TBD|to be determined|unresolved\")",
+      "mcp__claude_ai_Microsoft_365__sharepoint_folder_search",
+      "Bash(python3 -c ' *)",
+      "mcp__claude_ai_Microsoft_365__sharepoint_search",
+      "Bash(python3 _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-sprint-planning --key workflow)",
+      "mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql",
+      "mcp__claude_ai_Atlassian_Rovo__getJiraIssue"
+    ]
+  }
+}

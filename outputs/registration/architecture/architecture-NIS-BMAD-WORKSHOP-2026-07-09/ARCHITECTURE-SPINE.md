@@ -287,6 +287,16 @@ registration/
   at cutover. Itself gated on a Phase 0 headroom/distribution check of NIMS `TB_NEXT_NEWNO`.
 - **Phase 0 data profiling (blocks band decision + migration).** Read NIMS counter value; profile the
   allocated-number distribution and the duplicate/suspense/invalid legacy numbers (OD-8). Owns the B-vs-fallback call.
+  **Algorithm itself no longer a design gap:** the client's TDD Part 6 (PostgreSQL ODS Specification)
+  confirms the minting design end-to-end — `generate_nis_number()` (SERIALIZABLE + `FOR UPDATE` lock,
+  single active A/B series, exhaustion-triggered switch + SysAdmin alert), the Luhn check-digit function,
+  and the legacy-number resolution model (`legacy_number_map` typed PERMANENT/INVALID/SUSPENSE/
+  GLOBAL_TRANSFER/VOLUNTARY/ELECTRONIC_ERROR + `global_transfer()` merge). What remains open is purely
+  operational/data: (1) the live seed value — current `TB_NEXT_NEWNO` high-water mark, read at migration
+  time; (2) the exact legacy number-type prefix/merge edge-case write-up (multiple merges onto one
+  permanent number etc.) — still open on the client side per their own gap register (their GAP-REG-003,
+  owner NIS IT). REG-FND-11 (GATE-P0) should be scoped against this narrower remainder, not a from-scratch
+  algorithm design.
 - **OD-1 foreign-national / illegal-entrant handling** — PENDING FROM CLIENT; partial Phase 1 blocker for that sub-scenario.
 - **PII rendering — RESOLVED (data sovereignty, AD-20):** because PII may not leave Guyana, it may not transit or render through Salesforce's foreign cloud; the officer PII view is served from an **on-prem component** (embedded panel; ODS → on-prem → in-country browser), not Salesforce External Objects. Confirmed: officer browsers are in-country (NIS offices).
 - **Go-live legal blockers** — Privacy Policy (NFR-03) and GM digital-signature standard/CA/platform (NFR-04); design around, not resolved here.

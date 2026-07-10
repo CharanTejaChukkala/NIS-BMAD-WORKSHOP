@@ -141,6 +141,7 @@ population it insures.
 - **NIMS** — the legacy back-office system being replaced.
 - **Portal** — the new self-service web front door (Salesforce-based) replacing the account-only portal.
 - **CHK_FOR_UPDATE** — the legacy 4GL procedure defining NIS-number generation; must be replicated exactly.
+  Confirmed algorithm and seeding approach: TDD Part 6 (PostgreSQL ODS Specification), `generate_nis_number()`.
 - **SLA** — a maximum turnaround-time commitment for a Registration Case stage, with escalation on breach.
 
 ## 4. Features
@@ -244,8 +245,15 @@ sign-off. Realizes UJ-2.
 - On sign-off, a valid, check-digit-correct NIS Number is generated and persisted.
 
 #### FR-11: NIS-number generation fidelity *(P1 · Must)*
-NIS-number generation replicates the legacy `CHK_FOR_UPDATE` algorithm exactly (Luhn-style check digit,
-A=odd/B=even prefix, sequential base).
+NIS-number generation replicates the legacy `CHK_FOR_UPDATE` algorithm exactly: 8-character identifier
+(1-char series prefix + 7-digit sequential base), Luhn check digit computed over the 7-digit base and
+stored separately from the displayed number, single **active series** (A or B) at a time — when the
+active series' base is exhausted (>9,999,999) it switches to the other series and resets to 1. **Not**
+parity-per-number (corrected from an earlier A=odd/B=even assumption once the client's confirmed
+algorithm spec — TDD Part 6, PostgreSQL ODS Specification, `generate_nis_number()` — became available;
+GAP-REG-001 Luhn logic is marked confirmed there). The only remaining open item is the live seed value
+(current `TB_NEXT_NEWNO` / high-water mark), read from NIMS at Phase 0 migration time — an operational
+step, not a design gap.
 **Consequences (testable):**
 - Generated numbers match the legacy algorithm's output for the same input sequence (validated against a
   reference set).

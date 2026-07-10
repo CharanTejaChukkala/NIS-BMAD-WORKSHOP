@@ -1,0 +1,23 @@
+# STORY REG-OFF-12 — DevOps | On-premises network & runtime topology for the PII panel path
+
+**Summary:** `DevOps | REG-OFF-12 | On-premises network & runtime topology (ENet MuleSoft/ODS, officer-panel connectivity)`
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
+
+**Description:**
+```
+*Description:* Stand up and secure the on-premises network path the embedded PII panel depends on: officer browser → on-prem MuleSoft (ENet) → PostgreSQL ODS/Mayan, entirely bypassing Salesforce's cloud tier for PII (AD-20). Distinct from REG-OPS-02 (Epic 10, general environments/CI-CD) — this story is specifically the officer-panel's on-prem connectivity path and its unique firewall/CORS shape. Distinct from REG-CFG-06 (BMAD Sprint 1 — PostgreSQL instance provisioning/HA/hardening) — this story owns the NETWORK PATH to that instance, not the instance itself.
+*Layer / Team:* DevOps / Infrastructure (on-prem, ENet + NIS Data Centre).
+*Depends on:* REG-CFG-06 (BMAD Sprint 1 — PostgreSQL ODS instance must be provisioned before this story's reachability ACs can be verified) for the DB-provisioning half of the Pre-Build Gates below; no dependency for the network/firewall provisioning itself. REG-OFF-11 cannot go live without this story, and REG-FND-11/GATE-P0 profiling also needs ODS reachability from the same runtime.
+*Acceptance Criteria:*
+- Given an NIS officer's browser (on the NIS internal network or via approved VPN), then it can reach the on-prem MuleSoft runtime directly for PII-panel calls, with CORS restricted to the officer-console/PII-panel origin only — never a public origin.
+- Given the MuleSoft-to-ODS hop, then it resolves over the ENet Kubernetes cluster to the on-prem PostgreSQL instance without traversing any public/cloud network segment.
+- Given the client's confirmed Pre-Build Gates (G-05/G-06), then this story is not complete until: MuleSoft Anypoint Platform (Platinum) is deployed and RUNNING on the ENet Kubernetes cluster, AND PostgreSQL ODS (REG-CFG-06, BMAD Sprint 1) is reachable from that runtime with the `nis_core`/`nis_infra`-equivalent schemas (REG-FND-04) created.
+- Given TLS, then all hops (browser→Mule, Mule→ODS, Mule→Mayan) use TLS 1.3 (minimum 1.2 fallback only where required), with certificate pinning enabled in Production for the Salesforce↔MuleSoft Named Credential specifically.
+*Technical Context:*
+- **Topology (confirmed shape, client's TDD-04 Network Topology diagram description):** Salesforce Cloud (citizen/officer non-PII console) ←NAT-IP-allowlisted→ on-prem MuleSoft (ENet Kubernetes cluster: MuleSoft workers, Keycloak, ODS) ←→ NIS Data Centre (production ODS, DMS/Mayan, NIMS). The officer's browser for the PII panel talks to the ENet MuleSoft tier DIRECTLY (client-side fetch, AD-20) — this is a distinct network path from the citizen portal's Salesforce→MuleSoft path and needs its own firewall rule/CORS origin, not a reuse of the citizen path's rules.
+- **⚠ CRITICAL infra gap, client-side (INFRA-001, still OPEN as of last check):** the ENet-to-NIS-DC DPLC/VPN circuit is not yet commissioned. Until it is, all MuleSoft↔ODS connections target only an interim/test ODS instance with synthetic data — the officer PII panel CANNOT go live against real data until this circuit is live. Track this as this story's top blocker, not a downstream assumption.
+- **Firewall allow-lists (confirmed pattern to replicate for our topology):** Salesforce→MuleSoft inbound restricted to Salesforce's published NAT IP ranges for the org's region; NIS internal staff login (and by extension PII-panel access) restricted to NIS ENet IP ranges — external access requires an approved VPN connection, not open internet.
+- **Runtime readiness gates (adapt as our own Pre-Build Gate checklist for this story):** MuleSoft Anypoint Platform Platinum runtime RUNNING on ENet Kubernetes; PostgreSQL ODS provisioned + reachable + schemas created (REG-CFG-06, BMAD Sprint 1, owns the instance itself — HA, pooling mode, DB roles, hardening; this story only verifies network reachability to it); Keycloak realm online with the SAML/OIDC clients configured (REG-FND-01) and reachable from the same network segment.
+*Coverage (traceability):* AD-20 (on-prem PII path); AD-6 (deployment trust zones); NFR-02 (network security); NFR-11 (data sovereignty).
+*Blockers:* INFRA-001 (client-side, DPLC/VPN circuit not commissioned — CRITICAL, owner NIS Computer Operations/EK Digital Infra Architect); shares provisioning sequencing with REG-FND-11/GATE-P0 and REG-CFG-06 (BMAD Sprint 1 — all three need the same ODS reachability).
+```

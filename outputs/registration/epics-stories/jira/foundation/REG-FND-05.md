@@ -19,6 +19,7 @@
 - **11 lists:** `COUNTRIES` (ISO 3166), `DOCUMENTS_USED_FOR_VERIFICATION`, `INCOMING_DOCUMENTS_TO_NIS`, `INTERNAL_NIS_DEPARTMENTS`, `MARITAL_STATUS`, `NIS_LOCAL_OFFICES`, `OCCUPATION_CLASSIFICATIONS`, `REGIONS_OF_GUYANA`, `SECTOR_CODES`, `WARDS_DISTRICTS_IN_GUYANA`, `ILO_INDUSTRIAL_CLASSES`.
 - **Non-legacy additions governed here too:** entity types (sole trader | partnership | incorporated | cooperative) and acceptable ID types (ID card | valid passport | driver's licence | new Government ID) — same `reg_refdata` mechanism, new `list_code`s.
 - **Consumer:** `GET /metadata/forms/{type}` (Experience API) draws validation/dropdown data from these lists at render time.
+- **⚠ NIS_LOCAL_OFFICES count is NOT settled — client-side gap (INFRA-004, HLD v1.5):** the client's own architecture gap register says "NIS office count (13 vs. 14 vs. 15) — NIS to confirm definitive count," and their Benefits FRD separately states "14+ NIS local offices." Our epics/architecture assume 13 throughout (territory model, REG-FND-10). **Do not seed `NIS_LOCAL_OFFICES` from an assumed count** — confirm the definitive list with NIS before this list and the REG-FND-10 territory/queue model are built out; treat 13 as provisional.
 *Coverage (traceability):* FR-32 (governed reference data).
-*Blockers:* content of some lists to import from client docs.
+*Blockers:* content of some lists to import from client docs; INFRA-004 (definitive office count/list, owner NIS).
 ```

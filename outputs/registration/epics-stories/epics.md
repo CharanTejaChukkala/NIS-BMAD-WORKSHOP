@@ -246,6 +246,10 @@ Executable verification of the NFR invariants feature ACs assert — data-reside
 The operational substrate discovered too late if unowned: explicit logout & session policy on every surface (Keycloak session termination — critical on shared office machines), environments & CI/CD with the on-prem↔cloud connectivity prerequisites (firewall/CORS for the PII panel), monitoring/alerting for the async machinery (stuck saga, failed CSV, orphaned reconciliation), an on-prem audit-log viewer (the read side of NFR-06), user/role administration for the 13 offices, and ODS/Mayan backup + tested restore + DR — in-country (sovereignty applies to backups).
 **FRs covered:** — (operationalizes NFR-02/06/08/11; enables all integration stories)
 
+### Epic 11: BMAD Sprint 1 *(tracked separately at requester's preference)*
+The Salesforce case-model configuration layer every persona epic depends on — `Registration_Case__c`/`Verification_Item__c`/`Duplicate_Flag__c` fields, Record Types & validation rules; the two-profile + stacked-permission-set RBAC model; the Role Hierarchy for reporting/escalation visibility; Custom Metadata Types for SLA/status-transition/rejection-reason config; Global picklist value sets; the PostgreSQL on-premises infrastructure story (provisioning/HA/connection-pooling/hardening) that the ODS instance itself needs and that nothing else owns; and a UX design story for the NIS officer "backend" admin console that surfaces all of the above (config-value editing + RBAC assignment) as an actual screen instead of raw Salesforce Setup. Depends on REG-FND-01/02/10 (Foundation) but is tracked as its own epic rather than folded into Foundation, so it can be pulled into sprint planning as a standalone unit.
+**FRs covered:** FR-38a (core role-gating, Salesforce tier) · **NFR:** 02, 06, 11 · **AR:** SF-MODEL (config layer)
+
 ---
 
 ## Stories — authoritative manifest (see `jira/` folder)
@@ -266,7 +270,7 @@ The operational substrate discovered too late if unowned: explicit logout & sess
 > Coverage (re-verified): FR-01…38 + FR-06a/24a/28a/38a · NFR-01…11 · screens P-01…22, O-01…10, D-01…05 ·
 > blockers BLK-01…05, GATE-P0, GATE-GOLIVE, SOFT-01…03 — all traceable to a story.
 
-### Epic 1 — Foundation *(jira/foundation/ — 11 stories)*
+### Epic 1 — Foundation *(jira/foundation/ — 12 stories)*
 | Story | Summary |
 |---|---|
 | REG-FND-01 | Security \| Keycloak realm, clients, roles & SSO |
@@ -280,6 +284,7 @@ The operational substrate discovered too late if unowned: explicit logout & sess
 | REG-FND-09 | Mule \| Registration integration API scaffolding (no orchestration tier) |
 | REG-FND-10 | Salesforce \| Registration_Case__c scaffolding (non-PII) + territory/queues |
 | REG-FND-11 | Data \| Phase-0 NIMS profiling & minting-model decision (GATE-P0) |
+| REG-FND-UX1 | UX \| Account-creation (P-02) & bot-challenge screen — design & states |
 
 ### Epic 2 — Employer Registration (J-ER) *(jira/employer/ — 12 stories)*
 | Story | Summary |
@@ -310,7 +315,7 @@ The operational substrate discovered too late if unowned: explicit logout & sess
 | REG-EE-07 | Salesforce \| Registration_Case__c (employee) + approval + late-reg routing + duplicate flag |
 | REG-EE-08 | ODS \| reg_person capture, duplicate-check & status-change branch |
 
-### Epic 4 — Officer Review, Approval & Issuance (J-OFF) *(jira/officer/ — 10 stories)*
+### Epic 4 — Officer Review, Approval & Issuance (J-OFF) *(jira/officer/ — 13 stories)*
 | Story | Summary |
 |---|---|
 | REG-OFF-UX1 | UX \| Officer console & on-prem PII panel — screen, interaction & state design |
@@ -324,6 +329,8 @@ The operational substrate discovered too late if unowned: explicit logout & sess
 | REG-OFF-08 | Salesforce \| Reject / request-more-info (automated vs human) |
 | REG-OFF-09 | Salesforce \| Reassign / escalate (Senior/Chief Inspector, Georgetown-only) |
 | REG-OFF-10 | Salesforce \| Physical Social Security Card (R400F6) production & dispatch tracking |
+| REG-OFF-11 | Mule \| On-premises PII-panel data adapter (sys-ods/sys-mayan facing) |
+| REG-OFF-12 | DevOps \| On-premises network & runtime topology (ENet MuleSoft/ODS, officer-panel connectivity) |
 
 ### Epic 5 — Documents, Case Tracking & Notifications *(jira/documents-tracking-notifications/ — 10 stories)*
 | Story | Summary |
@@ -388,6 +395,17 @@ The operational substrate discovered too late if unowned: explicit logout & sess
 | REG-OPS-05 | Security \| User & role administration — onboard/offboard officers, roles & office |
 | REG-OPS-06 | Data \| ODS & Mayan backup, tested restore & DR — in-country |
 
+### Epic 11 — BMAD Sprint 1 *(jira/bmad-sprint-1/ — 7 stories; tracked separately)*
+| Story | Summary |
+|---|---|
+| REG-CFG-01 | Salesforce \| Registration object model — fields, record types & validation rules |
+| REG-CFG-02 | Salesforce \| Profiles & permission sets — org-wide role access model |
+| REG-CFG-03 | Salesforce \| Role hierarchy — reporting & escalation visibility |
+| REG-CFG-04 | Salesforce \| Custom Metadata Types — registration workflow configuration tables |
+| REG-CFG-05 | Salesforce \| Global picklist value sets — shared enumerations across the case model |
+| REG-CFG-06 | Data \| PostgreSQL on-premises infrastructure — provisioning, HA & hardening |
+| REG-CFG-UX1 | UX \| NIS officer backend admin console — screen, interaction & state design |
+
 > **Kickoff-readiness amendments (2026-07-09):** Epic 10 added after the readiness sweep (logout/session,
 > environments/CI-CD + PII-panel connectivity, monitoring, audit viewer, user admin, backup/DR); Sign-out
 > affordance + draft-expiry folded into REG-DOC-06/UX2; browser-support matrix added to REG-DOC-UX2.
@@ -404,4 +422,30 @@ The operational substrate discovered too late if unowned: explicit logout & sess
 > REG-DOC-06; entityTypes/ID-types lists into REG-FND-05; employer duplicate-match ownership pinned to
 > REG-ER-09.
 
-**Totals:** 10 epics · 82 stories · 92 files in `jira/`.
+**Totals:** 11 epics · 92 stories · 103 files in `jira/`.
+
+> **Config-layer amendment (2026-07-10, step 1):** added REG-OFF-11..17 to Epic 4 (Salesforce object model/
+> validation rules, profiles & permission sets, role hierarchy, Custom Metadata Types, Global picklist
+> value sets, and 2 MuleSoft/DevOps on-premises stories) — cross-checked against the client's confirmed TDD
+> Part 2/7. All RBAC content is [PROVISIONAL] pending NIS's Role & Access Matrix (gap G-2/GAP-REG-002).
+>
+> **Re-scope + Postgres-infra amendment (2026-07-10, step 2):** the object model, profiles/permission sets,
+> role hierarchy, CMT and Global-picklist stories (previously REG-OFF-11..15) moved to Epic 1 as
+> **REG-FND-12..16**, plus a new **REG-FND-17** (PostgreSQL on-premises instance-provisioning/HA/pooling/
+> hardening — nothing previously owned this, distinct from REG-FND-04's logical schema and REG-OFF-12's
+> network path). The Mule PII-panel adapter and on-prem network topology stayed in Epic 4 and were
+> renumbered **REG-OFF-11/12** (were REG-OFF-16/17) to close the gap.
+>
+> **Dedicated epic amendment (2026-07-10, step 3):** at the requester's preference, the 6 stories from step 2
+> moved OUT of Epic 1 into a new, separately-tracked **Epic 11 — BMAD Sprint 1** (`jira/bmad-sprint-1/`,
+> **REG-CFG-01..06**) so they can be pulled into sprint planning as their own unit, distinct from Foundation's
+> identity/data-core substrate even though the dependency (REG-FND-01/02/10) still points into Foundation.
+> Net effect across steps 1-3: epic count 10→11 (+1 new epic file); story count unchanged at 91 (the 6
+> stories only moved and were renumbered, not duplicated).
+>
+> **Epic rename + UX addition (2026-07-10, step 4):** the epic was renamed from "Platform Configuration:
+> Case-Model Security & Data Infrastructure" to **BMAD Sprint 1** (folder `jira/platform-config/` →
+> `jira/bmad-sprint-1/`) at the requester's preference. **REG-CFG-UX1** (new) was then added — a UX design
+> story for a NIS officer "backend" admin console (config-value + RBAC administration screens, `ADM-*`,
+> net-new relative to the 38-screen `EXPERIENCE.md` inventory). Design-only: no companion build story exists
+> yet for it. Net effect: epic count unchanged at 11; story count 91→92; file count 102→103.

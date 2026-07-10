@@ -16,6 +16,11 @@
 - **Quality signals to report:** allocated-number distribution; and, per legacy `IP_MASTER` (REG-DE-13) flags `SUSPENSE CHAR X(1)` and `NPF CHAR X(1)`, the duplicate/suspense/invalid counts.
 - **Decision output:** feeds AD-9 (target: NIMS stops minting at cutover, ODS sole minter unconditionally) vs. the Deferred fallback (disjoint number bands + two minters) — the choice is gated on this profiling.
 - **Downstream dependency:** the resulting reference number-set is what REG-FND-06's minting service must reproduce byte-for-byte; this story (GATE-P0) blocks REG-FND-06's fidelity acceptance criterion and the NIMS Coexistence epic.
+- **Scope narrowed:** the minting algorithm itself (8-char format, Luhn check digit, single active-series
+  A→B exhaustion switch, legacy-number-type resolution model) is confirmed design — client TDD Part 6
+  (PostgreSQL ODS Specification), `generate_nis_number()` / `legacy_number_map` / `global_transfer()`. This
+  story is scoped to reading the **live** counter/distribution values and the type-prefix/merge edge-case
+  write-up (client's own GAP-REG-003, owner NIS IT), not re-deriving the algorithm.
 *Coverage (traceability):* GATE-P0; migration integrity (NFR-10); legacy number-quality (OD-8).
-*Blockers:* requires NIMS access (client).
+*Blockers:* requires NIMS access (client); NIS IT write-up of legacy number-type prefix/merge edge cases (GAP-REG-003).
 ```

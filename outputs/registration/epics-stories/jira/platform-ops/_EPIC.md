@@ -36,3 +36,15 @@
 - SOFT-02: session-timeout values, RPO/RTO, alert thresholds — config/policy values TBC with NIS.
 - BLK-04 adjacent: user/role admin uses Phase-1 core roles now; full grant matrix later.
 ```
+
+## Attachments (upload to the Jira epic before/at push)
+
+> Reference documents the child stories cite but do not embed. Staged in `jira/_attachments/`. Attach these to the Jira epic so devs/testers need nothing outside Jira.
+
+- [SPEC.md](../_attachments/SPEC.md) — specification kernel
+- [glossary.md](../_attachments/glossary.md) — canonical terms
+- [prd.md](../_attachments/prd.md) — product requirements (FRs/NFRs)
+- [ARCHITECTURE-SPINE.md](../_attachments/ARCHITECTURE-SPINE.md) — architecture invariants (AD-*)
+- [Interface_Data_Design.md](../_attachments/Interface_Data_Design.md) — API/interface & data design
+- [Solution_Design.md](../_attachments/Solution_Design.md) — architecture narrative / rationale
+- [EXPERIENCE.md](../_attachments/EXPERIENCE.md) — UX screen inventory & state matrix

@@ -1,0 +1,231 @@
+# generated: 2026-07-10
+# last_updated: 2026-07-10
+# project: NIS-BMAD-WORKSHOP
+# project_key: GNP1
+# tracking_system: file-system
+# story_location: outputs/registration/epics-stories/jira
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog -> in-progress: Automatically when first story is created (via create-story)
+#   - in-progress -> done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; sprint-status surfaces open ones
+#
+# NOTE ON THIS FILE'S LOCATION:
+# ==============================
+# _bmad/bmm/config.yaml points story_location/implementation_artifacts at
+# {project-root}/_bmad-output/implementation-artifacts, which does not exist in this repo.
+# This project's actual convention keeps all Registration planning artifacts under
+# outputs/registration/, with story spec files sharded to outputs/registration/epics-stories/jira/<epic>/.
+# This file follows that real convention instead of the stale config path.
+#
+# NOTE ON STATUS: every story below already has a fully-authored, Jira-ready spec file in
+# jira/<epic>/, so every story is at least 'ready-for-dev' (spec exists, no code/dev work started
+# yet -- this repo currently contains no application source code). Every epic is 'in-progress'
+# because its first (and in most cases all) story files already exist. GATE-P0 (REG-FND-11) and
+# the go-live blockers (BLK-01/02, NFR-03/04) are tracked as action items below, not story statuses.
+
+generated: 2026-07-10
+last_updated: 2026-07-10
+project: NIS-BMAD-WORKSHOP
+project_key: GNP1
+tracking_system: file-system
+story_location: outputs/registration/epics-stories/jira
+
+development_status:
+  epic-1: in-progress
+  1-reg-fnd-01-keycloak-realm-sso: ready-for-dev
+  1-reg-fnd-02-deny-by-default-rbac: ready-for-dev
+  1-reg-fnd-03-bot-abuse-mitigation: ready-for-dev
+  1-reg-fnd-04-canonical-data-model: ready-for-dev
+  1-reg-fnd-05-governed-reference-data: ready-for-dev
+  1-reg-fnd-06-number-minting-service: ready-for-dev
+  1-reg-fnd-07-allocation-issuance-saga: ready-for-dev
+  1-reg-fnd-08-one-number-per-person: ready-for-dev
+  1-reg-fnd-09-integration-api-scaffolding: ready-for-dev
+  1-reg-fnd-10-registration-case-scaffolding: ready-for-dev
+  1-reg-fnd-11-phase0-nims-profiling-gate-p0: ready-for-dev
+  1-reg-fnd-ux1-account-creation-design: ready-for-dev
+  epic-1-retrospective: optional
+
+  epic-2: in-progress
+  2-reg-er-ux1-employer-wizard-design: ready-for-dev
+  2-reg-er-ux2-bulk-csv-upload-design: ready-for-dev
+  2-reg-er-01-account-creation-signin: ready-for-dev
+  2-reg-er-02-business-details-capture: ready-for-dev
+  2-reg-er-03-contact-address-capture: ready-for-dev
+  2-reg-er-04-document-checklist-upload: ready-for-dev
+  2-reg-er-05-bulk-csv-employee-upload: ready-for-dev
+  2-reg-er-06-review-consent-submit: ready-for-dev
+  2-reg-er-07-integration-api: ready-for-dev
+  2-reg-er-08-registration-case-approval: ready-for-dev
+  2-reg-er-09-reg-employer-schema: ready-for-dev
+  2-reg-er-10-state-allowance-carveout: ready-for-dev
+  epic-2-retrospective: optional
+
+  epic-3: in-progress
+  3-reg-ee-ux1-employee-wizard-design: ready-for-dev
+  3-reg-ee-01-account-creation-signin: ready-for-dev
+  3-reg-ee-02-personal-details-capture: ready-for-dev
+  3-reg-ee-03-identity-document-capture: ready-for-dev
+  3-reg-ee-04-employer-link-validation: ready-for-dev
+  3-reg-ee-05-review-submit-confirmation: ready-for-dev
+  3-reg-ee-06-integration-api-allocate: ready-for-dev
+  3-reg-ee-07-registration-case-approval: ready-for-dev
+  3-reg-ee-08-reg-person-capture: ready-for-dev
+  epic-3-retrospective: optional
+
+  epic-4: in-progress
+  4-reg-off-ux1-officer-console-design: ready-for-dev
+  4-reg-off-01-queue-routing-chrome: ready-for-dev
+  4-reg-off-02-pii-panel-view-edit: ready-for-dev
+  4-reg-off-03-pii-panel-doc-viewer: ready-for-dev
+  4-reg-off-04-manual-document-verification: ready-for-dev
+  4-reg-off-05-duplicate-verdict-review: ready-for-dev
+  4-reg-off-06-signoff-ods-mint: ready-for-dev
+  4-reg-off-07-issuance-confirmation: ready-for-dev
+  4-reg-off-08-reject-request-more-info: ready-for-dev
+  4-reg-off-09-reassign-escalate: ready-for-dev
+  4-reg-off-10-card-production-dispatch: ready-for-dev
+  4-reg-off-11-onprem-pii-panel-adapter: ready-for-dev
+  4-reg-off-12-onprem-network-runtime-topology: ready-for-dev
+  epic-4-retrospective: optional
+
+  epic-5: in-progress
+  5-reg-doc-ux1-tracking-notifications-design: ready-for-dev
+  5-reg-doc-ux2-portal-shell-design: ready-for-dev
+  5-reg-doc-01-document-upload-component: ready-for-dev
+  5-reg-doc-02-case-status-timeline: ready-for-dev
+  5-reg-doc-03-notifications-view: ready-for-dev
+  5-reg-doc-04-mayan-notify-integration: ready-for-dev
+  5-reg-doc-05-verification-items-triggers: ready-for-dev
+  5-reg-doc-06-portal-shell-landing: ready-for-dev
+  5-reg-doc-07-portal-help-legal-pages: ready-for-dev
+  5-reg-doc-08-assisted-digital-channel: ready-for-dev
+  5-reg-doc-09-certificate-generation: ready-for-dev
+  epic-5-retrospective: optional
+
+  epic-6: in-progress
+  6-reg-nims-01-csv-import-export: ready-for-dev
+  6-reg-nims-02-ledger-reconciliation: ready-for-dev
+  6-reg-nims-03-migration-number-quality: ready-for-dev
+  6-reg-nims-04-reversible-cutover: ready-for-dev
+  epic-6-retrospective: optional
+
+  epic-7: in-progress
+  7-reg-vi-01-digital-document-verification: ready-for-dev
+  7-reg-vi-02-cross-registry-verification: ready-for-dev
+  7-reg-vi-03-full-approval-workflow: ready-for-dev
+  7-reg-vi-04-sla-escalation: ready-for-dev
+  7-reg-vi-05-full-rbac-grant-matrix: ready-for-dev
+  7-reg-vi-06-full-notification-design: ready-for-dev
+  epic-7-retrospective: optional
+
+  epic-8: in-progress
+  8-reg-sevc-ux1-se-vc-screens-design: ready-for-dev
+  8-reg-sevc-01-se-registration-capture: ready-for-dev
+  8-reg-sevc-02-bona-fide-assessment: ready-for-dev
+  8-reg-sevc-03-vc-eligibility-gm-approval: ready-for-dev
+  8-reg-sevc-04-digital-credential: ready-for-dev
+  8-reg-sevc-05-lifetime-self-service: ready-for-dev
+  8-reg-sevc-06-foreign-national-path: ready-for-dev
+  epic-8-retrospective: optional
+
+  epic-9: in-progress
+  9-reg-qa-01-data-residency-negative-test: ready-for-dev
+  9-reg-qa-02-accessibility-conformance: ready-for-dev
+  9-reg-qa-03-performance-low-bandwidth: ready-for-dev
+  9-reg-qa-04-issuance-saga-idempotency-test: ready-for-dev
+  9-reg-qa-05-golive-readiness-gate: ready-for-dev
+  epic-9-retrospective: optional
+
+  epic-10: in-progress
+  10-reg-ops-01-logout-session-policy: ready-for-dev
+  10-reg-ops-02-environments-cicd: ready-for-dev
+  10-reg-ops-03-monitoring-alerting: ready-for-dev
+  10-reg-ops-04-audit-log-viewer: ready-for-dev
+  10-reg-ops-05-user-role-admin: ready-for-dev
+  10-reg-ops-06-backup-restore-dr: ready-for-dev
+  epic-10-retrospective: optional
+
+  epic-11: in-progress
+  11-reg-cfg-01-object-model-validation-rules: ready-for-dev
+  11-reg-cfg-02-profiles-permission-sets: ready-for-dev
+  11-reg-cfg-03-role-hierarchy: ready-for-dev
+  11-reg-cfg-04-custom-metadata-types: ready-for-dev
+  11-reg-cfg-05-global-picklist-value-sets: ready-for-dev
+  11-reg-cfg-06-postgresql-onprem-infrastructure: ready-for-dev
+  11-reg-cfg-ux1-officer-admin-console-design: ready-for-dev
+  epic-11-retrospective: optional
+
+action_items:
+  - id: GATE-P0
+    description: >-
+      Phase-0 NIMS profiling & minting-model decision (REG-FND-11). Blocks the coexistence
+      minting-model choice, migration sizing (NFR-10), Epic 6 finalization, and REG-FND-06's
+      fidelity acceptance criterion. Requires NIMS access (client). Narrowed scope per client
+      TDD Part 6: read the live TB_NEXT_NEWNO seed value + get NIS IT's legacy number-type
+      prefix/merge edge-case write-up (their GAP-REG-003) -- the minting algorithm itself is
+      now a confirmed design, not an open gap.
+    status: open
+  - id: BLK-01
+    description: "NFR-03 go-live blocker -- legally reviewed Privacy Policy & Terms not in force. Owner: NIS legal."
+    status: open
+  - id: BLK-02
+    description: "NFR-04 go-live blocker -- GM digital-signature legal standing undecided. Owner: GM office / legal."
+    status: open
+  - id: BLK-03
+    description: "OD-1 -- foreign-national / illegal-entrant handling pending from client. Owner: NIS mgmt/legal."
+    status: open
+  - id: BLK-04
+    description: "G-2 -- RBAC grant cells (role x action x type) not delivered by NIS. Blocks full FR-38 (FR-38a core deny-by-default proceeds)."
+    status: open
+  - id: BLK-05
+    description: "OD-9 -- digital-credential format & legal weight undecided. Blocks FR-35."
+    status: open
+  - id: GATE-GOLIVE
+    description: "Go-live readiness gate (REG-QA-05) -- owns BLK-01/BLK-02/NFR-03/NFR-04. Feature stories may be built and demoed; no production launch until cleared."
+    status: open
+  - id: INFRA-001
+    description: >-
+      Client-side, CRITICAL: ENet-to-NIS-DC DPLC/VPN circuit not commissioned. Blocks REG-OFF-11/12
+      (on-prem PII-panel adapter + network topology) and REG-CFG-06 (PostgreSQL on-prem instance,
+      BMAD Sprint 1) going live against real ODS data -- interim/test ODS only until
+      cleared. Owner: NIS Computer Operations / EK Digital Infra Architect.
+    status: open
+  - id: INFRA-004
+    description: >-
+      Client-side: NIS office count unconfirmed (13 vs 14 vs 15, HLD v1.5 gap register). Affects
+      REG-FND-05 (NIS_LOCAL_OFFICES), REG-FND-10 (territory/queue model), REG-CFG-05 (RegOfficeCode
+      Global Value Set, BMAD Sprint 1). Owner: NIS.
+    status: open
+
