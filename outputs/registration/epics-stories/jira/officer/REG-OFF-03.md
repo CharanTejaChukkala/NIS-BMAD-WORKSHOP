@@ -14,6 +14,10 @@
 - Given a document, then it renders from Mayan via the on-prem path (never Salesforce).
 - Given a duplicate verdict, then the candidate's PII is shown side-by-side to support disambiguation.
 *States:* Load, OK, SysErr, Dup.
+*Technical Context:*
+- Endpoints: `GET /documents/{docRef}` (Experience API → `sys-mayan GET /documents/{id}` / `/metadata`, streamed); `GET /cases/{caseId}/duplicates` (Experience API, panel-only, PII candidate comparison).
+- Duplicate verdict itself is computed non-PII by `sys-ods POST /duplicate-check` (name+DOB / business-name+owner match) and surfaced on Salesforce `Duplicate_Flag__c` (`Verdict__c`, `CandidateRef__c` — an opaque ref, `Resolved__c`, `ResolvedBy__c`); `CandidateRef__c` is the only thing Salesforce ever sees — no candidate PII.
+- AD-20 applies to both views: documents and the duplicate candidate's PII are fetched and rendered **client-side from the officer's in-country browser** via MuleSoft, never through a Salesforce server-side callout or External Object. `CandidateRef__c` from Salesforce is passed to the panel, which resolves it to PII client-side against the ODS — Salesforce never resolves the reference itself.
 *Coverage (traceability):* FR-13 (duplicate review); documents; PII residency; touchpoint T-OFF2.
 *Blockers:* none.
 ```

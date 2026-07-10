@@ -21,6 +21,15 @@
 - Given duplicate-check, then only a non-PII verdict is returned to Salesforce (no PII crosses to the cloud).
 - No orchestration/process logic is placed in Mule.
 
+*Technical Context:*
+- Experience ops exposed (§2.1, exact catalogue entries for this capability): `POST /registrations`, `GET /registrations/{id}`, `PATCH /registrations/{id}`, `POST /registrations/{id}/submit`, `POST /registrations/{id}/documents`, `DELETE /registrations/{id}/documents/{docRef}`, `GET /documents/{docRef}`, `POST /registrations/{id}/employees:bulk`, `GET /registrations/{id}/employees:bulk/{jobId}`, `GET /reference/{list}`.
+- System API calls this story makes (§2.2):
+  - `sys-ods`: `POST /employers` / `PATCH /employers/{id}` / `GET /employers/{id}` (employer master CRUD, AD-3); `POST /duplicate-check` `{businessName, ownerName}` -> `{verdict, candidateRef?}` (non-PII verdict only, REG-EXP-062); `POST /allocate {case_id}` — idempotent on `case_id` (UNIQUE in `reg_allocation_ledger`, AD-4/AD-14) for the Employer Number; `GET/POST /reference/*` for governed lookups.
+  - `sys-mayan`: `POST /documents`, `GET /documents/{id}`, `PATCH /documents/{id}` (verification flag).
+- Error envelope `{ error: { code, message, field?, traceId } }` IS the spine's "single canonical error envelope defined at the MuleSoft tier" (Consistency Conventions, "Dates & errors") — every op above must return it on failure.
+- Per AD-19, this Mule layer is strictly Experience + System API — the issuance saga's orchestration (sign-off -> `/allocate` -> `:ack`) is driven by Salesforce calling `sys-ods` directly (§2.3), not by this story's Mule layer.
+- No `sys-auth`: token validation is against Keycloak-issued tokens only (AD-18), enforced deny-by-default at this tier independently of upstream checks (AD-13).
+
 *Coverage (traceability):* FR-04/05/07/08/14; API-led boundary; PII residency (no PII to Salesforce).
 *Blockers:* none.
 ```

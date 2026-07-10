@@ -12,6 +12,9 @@
 *Acceptance Criteria:*
 - Given notifications, then stage notices and "more info needed" appear in a list with empty/loading states, mirroring toasts shown during the flow.
 *States:* Load, Empty, OK.
+*Technical Context:*
+- Backed by Experience API `GET /me/notifications` (Interface_Data_Design.md §2.1, no PII).
+- Notification content originates upstream from `sys-notify POST /notify` (§2.2, BM-10) fired on Salesforce stage transitions (REG-DOC-05) and on document-generation dispatch (REG-DOC-09); this story only renders the resulting list — it does not call sys-notify directly.
 *Coverage (traceability):* FR-36 (stage notifications).
 *Blockers:* none.
 ```

@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ============================================================================
+     REQUIREMENTS STRUCTURE MAP — REUSABLE TEMPLATE v1
+     ----------------------------------------------------------------------------
+     PURPOSE
+       A structural representation of business requirements in which every
+       element is a connected node:
+
+         L1 PERSONAS      who the requirement serves
+         L2 JOURNEYS      persona-anchored paths, each containing its ordered
+                          DIGITAL TOUCHPOINTS (user- or system-initiated)
+         L3 PROCESSES     business logic — journey-linked (triggered by a
+                          touchpoint) or independent (scheduled / event-driven);
+                          each process carries its detailed BUSINESS RULES,
+                          trigger, SLA and traceability reference
+         L4 SYSTEMS       where processes run
+         L5 DATA SOURCES  the entities processes read/write, and where each
+                          is mastered
+
+       RELATIONSHIP WEB (all rendered as connectors):
+         persona ─owns→ journey ─contains→ touchpoint ─triggers→ process
+         process ─runs on→ system     process ─reads/writes→ data entity
+         data entity ─mastered in→ system
+         independent process ─emits→ system-initiated touchpoint (back into
+         a journey — how batch jobs surface to users as notifications)
+
+     INTERACTION
+       Click any node: its whole connected thread lights up, everything else
+       dims, connectors are drawn, and the right-side inspector shows the
+       node's description, attributes, SLA, trace ID, detailed rules and
+       clickable connections. Click the background to reset.
+
+     AUTO-DERIVED APPENDICES (computed from the data, zero extra authoring):
+       - Business rules register (every rule, typed, with process/system/ref)
+       - Data × Process CRUD matrix
+       - System integration list (implied interfaces where a process on one
+         system touches data mastered in another)
+
+     HOW TO REUSE
+       Edit only the constants in the "EDIT BELOW" block:
+         META, PERSONAS, JOURNEYS, TOUCHPOINTS, PROCESSES, SYSTEMS, DATA
+       Layout, tracing, connectors and all appendices regenerate from data.
+
+     EXAMPLE CONTENT
+       Generic illustrative flow: "NimbusBank — Personal lending, lead to sale"
+       (5 personas, 5 journeys, 16 touchpoints, 14 processes, 9 systems,
+       10 data entities, 30+ rules). Replace with your own requirements.
+============================================================================ -->
+<title>Requirements Structure Map — Template v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#F5F8FA; --surface:#FFFFFF; --ink:#15293B; --ink-2:#4A5E70; --muted:#8195A4; --line:#E4EAEF;
+    --user:#235C97;  --user-bg:#E8F0F9;  --user-bd:#BBD3EE;   /* user-initiated / journeys */
+    --sys:#127C5A;   --sys-2:#0E634A;    --sys-bg:#E6F4EC; --sys-bd:#BFE3D4; /* system-initiated */
+    --proc:#6250A5;  --proc-bg:#EEEBF8;  --proc-bd:#CFC7EC;   /* processes */
+    --cap:#0F766E;   --cap-bg:#DEF3F0;   --cap-bg2:rgba(222,243,240,.32); --cap-bd:#B5E0D9; /* capabilities */
+    --ret:#0E7490;   --ret-bg:#E3F3F7;   --ret-bd:#B8DFE9;    /* data / retrieval */
+    --per:#9A5A12;   --per-bg:#FBE9D9;   --per-bd:#ECC79B;    /* persistence / writes */
+    --hand:#A15C0F;  --hand-bg:#FBF3E3;                        /* emits / independent strip */
+    --radius:14px; --radius-sm:10px;
+    --shadow:0 1px 2px rgba(21,41,59,.05),0 6px 18px rgba(21,41,59,.06);
+  }
+  body{font-family:'Inter',-apple-system,'Segoe UI',sans-serif;color:var(--ink);line-height:1.45;
+    background:radial-gradient(900px 360px at 90% -10%,#E2F2EC,transparent 60%),var(--bg)}
+  .page{max-width:1780px;margin:0 auto;padding:34px 22px 54px}
+  svg{display:block}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sys);margin-bottom:11px}
+  h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(25px,3.4vw,38px);letter-spacing:-.01em;line-height:1.1;max-width:30ch}
+  .lede{margin-top:13px;font-size:15.5px;color:var(--ink-2);max-width:96ch}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:22px 0 8px;padding:11px 15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow)}
+  .leg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2)}
+  .sw{width:12px;height:12px;border-radius:4px;flex-shrink:0;border:1px solid}
+  .sw.u{background:var(--user-bg);border-color:var(--user-bd)} .sw.s{background:var(--sys-bg);border-color:var(--sys-bd)}
+  .sw.p{background:var(--proc-bg);border-color:var(--proc-bd)} .sw.d{background:var(--ret-bg);border-color:var(--ret-bd)}
+  .sw.y{background:var(--ink);border-color:var(--ink)}
+  .ldash{width:24px;border-top:2px dashed var(--hand);flex-shrink:0}
+  .clickhint{font-size:12px;color:var(--muted);margin:0 0 16px 2px;display:flex;align-items:center;gap:7px}
+  .clickhint svg{width:14px;height:14px;color:var(--user)} .clickhint b{color:var(--user)}
+
+  .layout{display:flex;gap:16px;align-items:flex-start}
+  .mapwrap{flex:1;min-width:0;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 22px}
+  svg.flow{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+
+  .layer{margin-bottom:22px;position:relative}
+  .layer:last-child{margin-bottom:0}
+  .layer-h{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+  .layer-h .ltag{font-size:9px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--ink);border-radius:6px;padding:2px 7px}
+  .layer-h .lnm{font-family:'Fraunces',serif;font-size:14px;font-weight:600}
+  .layer-h .lsub{font-size:10px;color:var(--muted)}
+  .nodes{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch}
+
+  .node{position:relative;z-index:2;cursor:pointer;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;
+    box-shadow:0 3px 8px rgba(0,0,0,.04);transition:box-shadow .15s,opacity .2s,transform .1s;padding:8px 10px}
+  .node:hover{box-shadow:0 7px 16px rgba(0,0,0,.11)}
+  .node.dim{opacity:.16;filter:grayscale(.7)}
+  .node.lit{box-shadow:0 0 0 2px currentColor,0 8px 18px rgba(0,0,0,.13)}
+  .node.sel{transform:translateY(-1px)}
+
+  .node.persona{border-color:#C9D4DE;color:var(--ink);display:flex;gap:8px;align-items:center;min-width:180px}
+  .node.persona .pi{width:26px;height:26px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-2);flex-shrink:0}
+  .node.persona .pi svg{width:14px;height:14px}
+  .node.persona.ext .pi{background:var(--sys-bg);border-color:var(--sys-bd);color:var(--sys)}
+  .node.persona .pn{font-family:'Fraunces',serif;font-size:12.5px;font-weight:600;line-height:1.1}
+  .node.persona .pr{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:2px}
+
+  .jgroup{border:1.5px dashed var(--user-bd);border-radius:12px;padding:9px;background:rgba(232,240,249,.28);flex:1 1 300px;min-width:280px}
+  .node.journey{border-color:var(--user-bd);color:var(--user);margin-bottom:8px}
+  .node.journey .jn{font-size:11px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.journey .jo{font-size:8.5px;color:var(--ink-2);margin-top:2px;line-height:1.25}
+  .jtps{display:flex;flex-wrap:wrap;gap:7px}
+
+  .node.tp{color:var(--user);flex:1 1 118px;min-width:116px;max-width:180px;padding:7px 8px}
+  .node.tp.u{border-color:var(--user-bd)} .node.tp.s{border-color:var(--sys-bd);color:var(--sys)}
+  .tp .toprow{display:flex;align-items:center;gap:4px;margin-bottom:4px;flex-wrap:wrap}
+  .tp .seq{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;font-size:8px;font-weight:800;color:#fff;flex-shrink:0}
+  .tp.u .seq{background:var(--user)} .tp.s .seq{background:var(--sys)}
+  .tp .init{display:inline-flex;align-items:center;gap:2px;font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;padding:1px 5px;border-radius:8px;border:1px solid}
+  .tp .init svg{width:7px;height:7px}
+  .tp.u .init{background:var(--user-bg);color:var(--user);border-color:var(--user-bd)}
+  .tp.s .init{background:var(--sys-bg);color:var(--sys);border-color:var(--sys-bd)}
+  .tp .tn{font-size:9.5px;font-weight:600;color:var(--ink);line-height:1.22}
+  .tp .meta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .mini{font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;padding:1px 5px;border-radius:8px;border:1px solid}
+  .mini.ch{background:var(--bg);color:var(--ink-2);border-color:var(--line)}
+  .mini.exp{background:var(--proc-bg);color:var(--proc);border-color:var(--proc-bd)}
+  .mini.ret{background:var(--ret-bg);color:var(--ret);border-color:var(--ret-bd)}
+  .mini.per{background:var(--per-bg);color:var(--per);border-color:var(--per-bd)}
+  .mini.sla{background:var(--hand-bg);color:var(--hand);border-color:#ECD9AE}
+
+  .pstrips{display:flex;flex-direction:column;gap:10px}
+  .pstrip{border-radius:12px;padding:9px;border:1.5px dashed var(--proc-bd);background:rgba(238,235,248,.3)}
+  .pstrip.ind{border-color:#ECD9AE;background:rgba(251,243,227,.4)}
+  .pstrip .sh{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+  .pstrip .sh{color:var(--proc)} .pstrip.ind .sh{color:var(--hand)}
+  .pstrip .sh svg{width:11px;height:11px}
+  .node.proc{color:var(--proc);border-color:var(--proc-bd);flex:1 1 150px;min-width:148px;max-width:225px;padding:7px 9px}
+  .pstrip.ind .node.proc{color:var(--hand);border-color:#ECD9AE}
+  .proc .pn{font-size:9.5px;font-weight:700;color:var(--ink);line-height:1.22}
+  .proc .ptr{font-size:7.5px;color:var(--ink-2);margin-top:3px;display:flex;align-items:center;gap:3px;line-height:1.25}
+  .proc .ptr svg{width:8px;height:8px;flex-shrink:0;color:var(--muted)}
+  .proc .meta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .mini.rules{background:var(--proc-bg);color:var(--proc);border-color:var(--proc-bd)}
+  .mini.sysb{background:var(--ink);color:#fff;border-color:var(--ink);letter-spacing:.05em}
+
+  .node.system{color:var(--ink);background:var(--ink);border-color:var(--ink);padding:7px 12px;display:flex;flex-direction:column;gap:2px;min-width:120px}
+  .node.system .sa{font-size:9px;font-weight:800;letter-spacing:.07em;color:#fff}
+  .node.system .sn{font-size:8px;color:#B9C6D2;line-height:1.2}
+  .node.system .sk{font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8FDBBE;margin-top:1px}
+  .node.system.external .sk{color:#F3C98B}
+  .node.system.dim{opacity:.14}
+  .node.system.lit{box-shadow:0 0 0 2px var(--sys),0 8px 18px rgba(0,0,0,.2)}
+
+  .node.data{color:var(--ret);border-color:var(--ret-bd);background:var(--ret-bg);padding:7px 10px;min-width:130px}
+  .node.data .dn{font-size:9.5px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.data .dm{font-size:7px;font-weight:700;letter-spacing:.05em;color:var(--ret);margin-top:3px;text-transform:uppercase}
+
+  .trace{font-size:6.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+
+  /* capabilities (L3) */
+  .capdoms{display:flex;flex-wrap:wrap;gap:10px}
+  .capdom{border:1.5px dashed var(--cap-bd);border-radius:12px;padding:9px;background:var(--cap-bg2);flex:1 1 220px;min-width:210px}
+  .capdom .dh{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--cap);margin-bottom:7px}
+  .node.cap{color:var(--cap);border-color:var(--cap-bd);background:#fff;margin-bottom:7px;min-width:190px}
+  .node.cap:last-child{margin-bottom:0}
+  .node.cap .cn{font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.cap .cmeta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .reuse{font-size:6.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:8px;border:1px solid}
+  .reuse.core{background:var(--sys-bg);color:var(--sys);border-color:var(--sys-bd)}
+  .reuse.client{background:var(--per-bg);color:var(--per);border-color:var(--per-bd)}
+  .reuse.country{background:var(--user-bg);color:var(--user);border-color:var(--user-bd)}
+  .mini.capb{background:var(--cap-bg);color:var(--cap);border-color:var(--cap-bd)}
+  .node.cap.lit{box-shadow:0 0 0 2px var(--cap),0 8px 18px rgba(0,0,0,.13)}
+
+  /* steps (inside process inspector) */
+  .step{border:1px solid var(--line);border-left-width:3px;border-left-color:var(--cap);border-radius:8px;padding:7px 9px;margin-bottom:6px;background:#fff}
+  .step .sh2{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+  .step .snum{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;font-size:8px;font-weight:800;color:#fff;background:var(--cap);flex-shrink:0}
+  .step .sname{font-size:10px;font-weight:700;color:var(--ink);line-height:1.2}
+  .step .sattr{font-size:8px;color:var(--ink-2);margin-top:2px;line-height:1.4}
+  .step .sattr b{color:var(--ink)}
+  .step .srules{margin-top:5px;display:flex;flex-direction:column;gap:4px}
+  .step .srule{font-size:9px;color:var(--ink-2);line-height:1.4;padding-left:8px;border-left:2px solid var(--line)}
+  .step .srule .rt{font-size:6px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:0 5px;border-radius:7px;border:1px solid;margin-right:4px}
+
+  /* guided start */
+  .start .lens{margin:12px 0 6px;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--cap)}
+  .start .startchips{display:flex;flex-wrap:wrap;gap:5px}
+
+  /* inspector */
+  .insp{width:352px;flex-shrink:0;position:sticky;top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 17px;max-height:calc(100vh - 28px);overflow-y:auto}
+  .insp .empty{color:var(--ink-2);font-size:12.5px;line-height:1.6}
+  .insp .empty .counts{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .insp .empty .cnt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .insp .empty .cnt b{font-family:'Fraunces',serif;font-size:17px;display:block;color:var(--ink)}
+  .insp .empty .cnt span{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .insp .typ{display:inline-flex;align-items:center;gap:5px;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:9px;border:1px solid;margin-bottom:9px}
+  .insp h3{font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.2;margin-bottom:6px}
+  .insp .desc{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-bottom:11px}
+  .insp .attrs{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+  .insp .attr{display:flex;gap:8px;font-size:10.5px;line-height:1.4}
+  .insp .attr .k{width:88px;flex-shrink:0;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:2px}
+  .insp .attr .v{color:var(--ink);flex:1}
+  .insp .sect{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);margin:12px 0 7px;padding-top:11px;border-top:1px dashed var(--line)}
+  .rule{border:1px solid var(--line);border-left-width:3px;border-radius:8px;padding:7px 9px;margin-bottom:6px;background:#fff}
+  .rule .rh{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+  .rule .rid{font-size:7px;font-weight:700;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .rule .rt{font-size:6.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:8px;border:1px solid}
+  .rule .rx{font-size:10px;color:var(--ink);line-height:1.45}
+  .rule .rref{font-size:7px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;margin-top:3px}
+  .conns .grp{margin-bottom:8px}
+  .conns .gl{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+  .conns .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{cursor:pointer;font-size:8.5px;font-weight:600;padding:3px 8px;border-radius:9px;border:1px solid;background:#fff;transition:box-shadow .12s}
+  .chip:hover{box-shadow:0 3px 8px rgba(0,0,0,.12)}
+  .chip .ops{font-size:7px;font-weight:800;opacity:.75;margin-left:3px;font-family:ui-monospace,Menlo,monospace}
+
+  /* appendices */
+  .apx{margin-top:28px}
+  .apx h2{font-family:'Fraunces',serif;font-weight:600;font-size:19px;margin-bottom:4px}
+  .apx .sub{font-size:12.5px;color:var(--ink-2);margin-bottom:13px;max-width:100ch}
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:10.5px}
+  th{background:var(--bg);text-align:left;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid #EEF1F4;vertical-align:top;color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+  td .mono{font-family:ui-monospace,Menlo,monospace;font-size:9px;color:var(--muted);white-space:nowrap}
+  .crud td.c{text-align:center;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:10px;white-space:nowrap}
+  .crud th.p{text-align:center;cursor:default}
+  .intcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .intcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;box-shadow:var(--shadow)}
+  .intcard .route{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+  .intcard .sb{font-size:8px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:9px;background:var(--ink);color:#fff}
+  .intcard .arr{color:var(--hand);flex-shrink:0}.intcard .arr svg{width:15px;height:15px}
+  .intcard .kind{font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--hand)}
+  .intcard ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+  .intcard li{font-size:9.5px;color:var(--ink-2);line-height:1.4}
+  .intcard li b{color:var(--ink);font-weight:600}
+
+  .takeaway{margin-top:26px;display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sys);border-radius:var(--radius);padding:17px 21px;box-shadow:var(--shadow)}
+  .takeaway .ti{flex-shrink:0;color:var(--sys);margin-top:1px}.takeaway .ti svg{width:22px;height:22px}
+  .takeaway p{font-size:14px;color:var(--ink-2);line-height:1.6}.takeaway b{color:var(--ink)}
+  .foot{margin-top:18px;text-align:center;font-size:11px;color:var(--muted)}
+
+  @media (max-width:1150px){
+    .layout{flex-direction:column}
+    .insp{position:static;width:100%;max-height:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow" id="m-eyebrow"></div>
+  <h1 id="m-title"></h1>
+  <p class="lede" id="m-lede"></p>
+
+  <div class="legend">
+    <strong style="font-size:12px;color:var(--ink)">Legend:</strong>
+    <span class="leg"><span class="sw u"></span>User-initiated touchpoint / journey</span>
+    <span class="leg"><span class="sw s"></span>System-initiated touchpoint</span>
+    <span class="leg"><span class="sw p"></span>Process (rules & steps inside)</span>
+    <span class="leg"><span class="sw" style="background:var(--cap-bg);border-color:var(--cap-bd)"></span>Capability (cross-cutting)</span>
+    <span class="leg"><span class="sw y"></span>System</span>
+    <span class="leg"><span class="sw d"></span>Data entity</span>
+    <span class="leg"><span class="ldash"></span>process <b style="color:var(--hand)">emits</b> notification into a journey</span>
+  </div>
+  <p class="clickhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v6m0-1.5a1.6 1.6 0 0 1 3.2 0v1.5m0-1a1.6 1.6 0 0 1 3.2 0v3.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-4.3-2.5L5 16"/></svg><b>Click any node</b> to light up its entire connected thread and open its details — description, rules, SLA, trace ID and connections — in the panel on the right. Click the background to reset.</p>
+
+  <div class="layout">
+    <div class="mapwrap" id="mapwrap">
+      <svg class="flow" id="flow"></svg>
+      <div class="layer" id="L1"><div class="layer-h"><span class="ltag">L1</span><span class="lnm">Personas</span><span class="lsub">who the requirements serve</span></div><div class="nodes" id="n-personas"></div></div>
+      <div class="layer" id="L2"><div class="layer-h"><span class="ltag">L2</span><span class="lnm">Journeys & digital touchpoints</span><span class="lsub">persona-anchored, ordered left to right inside each journey</span></div><div class="nodes" id="n-journeys"></div></div>
+      <div class="layer" id="L3"><div class="layer-h"><span class="ltag">L3</span><span class="lnm">Capabilities</span><span class="lsub">cross-cutting business abilities — invoked by touchpoints, realized by processes, grouped by domain</span></div><div class="capdoms" id="n-caps"></div></div>
+      <div class="layer" id="L4"><div class="layer-h"><span class="ltag">L4</span><span class="lnm">Processes & rules</span><span class="lsub">journey-linked and independent business logic; open a process to see its ordered steps</span></div><div class="pstrips" id="n-procs"></div></div>
+      <div class="layer" id="L5"><div class="layer-h"><span class="ltag">L5</span><span class="lnm">Systems</span><span class="lsub">where processes run</span></div><div class="nodes" id="n-systems"></div></div>
+      <div class="layer" id="L6"><div class="layer-h"><span class="ltag">L6</span><span class="lnm">Data sources & entities</span><span class="lsub">what is read/written, and where it is mastered</span></div><div class="nodes" id="n-data"></div></div>
+    </div>
+    <aside class="insp" id="insp"></aside>
+  </div>
+
+  <div class="apx">
+    <h2>Business rules register</h2>
+    <p class="sub">Every rule declared on a process, typed and traced — the requirements analyst's single list, auto-derived from the map above.</p>
+    <div class="tblwrap"><table id="rules-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Capability map</h2>
+    <p class="sub">The cross-cutting, reusable spine — grouped by domain, tagged by reuse (core product vs client/country-specific), with the processes that realize each. This is the exportable catalogue: the part that stays stable when the same product is redeployed for a new client or country.</p>
+    <div class="intcards" id="cap-cards"></div>
+  </div>
+
+  <div class="apx">
+    <h2>Capability × persona coverage</h2>
+    <p class="sub">Which personas exercise each capability, derived from journeys and touchpoints — the reach of every ability across the people it serves.</p>
+    <div class="tblwrap"><table class="crud" id="cov-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Data × process CRUD matrix</h2>
+    <p class="sub">Which process Creates, Reads, Updates or Deletes each data entity — the data architect's contract, auto-derived. Hover a column header for the full process name.</p>
+    <div class="tblwrap"><table class="crud" id="crud-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Implied system integrations</h2>
+    <p class="sub">Auto-derived interfaces: wherever a process on one system reads or writes data mastered in another, an integration exists. This is the solution architect's starting interface catalogue.</p>
+    <div class="intcards" id="int-cards"></div>
+  </div>
+
+  <div class="takeaway">
+    <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg></span>
+    <p id="m-takeaway"></p>
+  </div>
+
+  <div class="foot" id="m-foot"></div>
+</div>
+
+<script>
+/* ===========================================================================
+   ============================  EDIT BELOW  =================================
+   Everything that describes YOUR requirements lives in this block.
+   =========================================================================== */
+
+/* __MODEL_START__  (generated by build.py — do not edit by hand) */
+const META = {
+  "eyebrow": "NIS Guyana — debt-management (line-of-business slice)",
+  "title": "The debt-management to-be structure: how a contribution debt owed by an employer or self-employed person is established, calculated, entered and approved in NIMS, monitored and escalated through the notice sequence, settled by installment agreement or interest waiver, pursued through court action, and receipted — with the certified as-is rules carried forward and the 15 approved enhancements composed as new capability.",
+  "lede": "A composed to-be graph for the debt-management capability. Content is APPLIED from the human-approved decision log (05_decision_log.md, GATE: APPROVED 2026-07-09, all 130 rows disposed; 64-item auto-carry batch approved at a 25% sample; 66 item-by-item rows filled): the 64 tier:auto nodes are carried; the 29 tier:review nodes are carried, 17 of them preserving a NEEDS SME CERTIFICATION property (REG-1..4, BR-1/2/3/5/7/8/10/11/15/16/29/31/35). Deliberately NOT built as resolved values: BR-9 (the interest-rate parameter, defer — needs SME / GAP-4, HIGH-STAKES) is held as an explicit open/unresolved parameter with no numeric value; the calc rules that depend on it (BR-2 accrual, BR-5 real-debt, BR-8 interest formula) carry their STRUCTURE but flag the Rate input UNRESOLVED. DE-14 is built with the human-corrected canonical code EQ_1031 (the D3 EQ_2031/EQ_31 variants recorded as a correction, not merged). DE-15 (Contradiction C-2, IP_1036 vs EQ_1036) is held as an open item — no resolved code built. C-3: BR-6 (interest frozen indefinitely) carries as the certified as-is; the same-slide 3-month-freeze-then-recalc intent is surfaced as a noted tension/alternative, NOT built as a to-be rule. C-4 is a cosmetic step-lettering normalization only (BR-14 escalation A/B/C/D/E), no rule-content change. SCOPE-1/GAP-15 (the OneDrive arrears & demand notice.docx) is a logged gap only — no content, not represented in the graph. EN-1..EN-15 are added as mode=enhancement with dual provenance; EN-16 (debtor self-service portal) is DROPPED. Every node's rule/content traces to a decision-log id and a source {file, locator} (dual provenance, mode=to-be). The STRUCTURE — journeys, touchpoint ordering, capability boundaries — is the Composer's PROPOSAL, disposed at the architect gate (06_structure_proposal.md).",
+  "takeaway": "Debt-management is modelled as <b>eight journeys<\/b>: <b>Establish &amp; calculate the debt<\/b> (Compliance→DMU handoff, presumptive report, real-debt calculation), two case-entry journeys — <b>Enter &amp; approve an employer case<\/b> and <b>Enter &amp; approve a self-employed case<\/b> in NIMS — <b>Monitor, categorize &amp; escalate recovery<\/b> (the notice sequence), <b>Negotiate &amp; record an installment agreement<\/b>, <b>Decide an interest waiver<\/b>, <b>Pursue court action &amp; enforce judgment<\/b>, and <b>Receipt payment &amp; clear the case<\/b>. These group under <b>eight capabilities<\/b>: debt establishment &amp; real-debt calculation (C_EST), case entry &amp; approval (C_ENTRY), monitoring &amp; recovery escalation (C_RECOVER), installment-agreement management (C_AGREE), interest-waiver &amp; statutory discretion (C_WAIVER), court action &amp; enforcement (C_COURT), payment receipting &amp; case clearing (C_PAY), and debt data / screens / parameters &amp; interest-rate governance (C_GOV). Load-bearing open items surfaced, not resolved: <b>BR-9 / GAP-4<\/b> the interest rate (no value; BR-2/BR-5/BR-8 carry structure only), <b>C-2 / DE-15<\/b> the IP_1036 vs EQ_1036 screen code, and the <b>C-3<\/b> interest-freeze tension. The 15 enhancements are woven in: auto-clear on settlement (EN-1), duplicate-record check at entry (EN-2), served-date field (EN-3), multichannel behavioural reminders (EN-4), structured court-date fields + Judiciary CCMS/e-Litigation interface (EN-5), auto delinquent-employer listing (EN-6), configurable grace/escalation timing (EN-7), structured audit-trailed waiver workflow (EN-8), operational arrears dashboard (EN-9), automated compliance-certificate status check (EN-10), dated/versioned interest-rate publication with NO value proposed (EN-11), partial/incremental record updates (EN-12), broken-period non-payment support (EN-13), nil-code entry (EN-14), two-category prior-arrears reporting (EN-15).",
+  "foot": "NIS debt-management to-be · composed from 05_decision_log.md (GATE: APPROVED 2026-07-09, 130 rows disposed) · as-is carried from 02_certified.md / 01_asis.md · enhancements from 04_enhancements.md (15 approved, EN-16 dropped) · BR-9 interest rate held UNRESOLVED (defer — needs SME) · C-2 (DE-15) and C-3 (BR-6) surfaced not merged · SCOPE-1/GAP-15 logged as a gap, not built · STRUCTURE is the Composer's proposal · NOT validated for projection until a human architect signs off 06_structure_proposal.md"
+};
+const PERSONAS = [
+  {
+    "id": "employer",
+    "name": "Employer (debtor)",
+    "role": "External · Contribution debtor",
+    "goal": "Understand what I owe, settle a non-payment/underpayment case or agree an installment plan, and avoid court action",
+    "icon": "briefcase",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry ACT-16 (§1 batch)",
+        "file": "02_certified.md",
+        "locator": "ACT-16 (D3 throughout)"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "ACT-16 (D1 slide '3. To monitor…'; D3 throughout)"
+      }
+    ]
+  },
+  {
+    "id": "selfemployed",
+    "name": "Self-Employed Person (debtor)",
+    "role": "External · Contribution debtor",
+    "goal": "Have my assessed-income arrears computed and recorded correctly, settle or agree a plan, and receive proper receipts",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry ACT-17 (§1 batch)",
+        "file": "02_certified.md",
+        "locator": "ACT-17 (D4 throughout)"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "ACT-17 (D1 slide '3. To monitor…'; D4 throughout)"
+      }
+    ]
+  },
+  {
+    "id": "dmu",
+    "name": "Debt Management Unit (Recovery Manager / Debt Analyst / Senior Debt Analyst)",
+    "role": "Internal · Debt recovery operations",
+    "goal": "Calculate the real debt, enter and approve cases in NIMS, drive the notice/escalation sequence, and recover the debt",
+    "icon": "clipboard",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry ACT-1/ACT-2/ACT-3/ACT-5 (§1 batch)",
+        "file": "02_certified.md",
+        "locator": "ACT-1 (D1 title); ACT-2 (D1/D5); ACT-3 (D5 1.a); ACT-5 (D1 'Responsibility…')"
+      },
+      {
+        "decision": "new-from-standard EN-9 arrears dashboard, EN-6 auto delinquent listing",
+        "file": "04_enhancements.md",
+        "locator": "EN-9 (OECD/ATO Centrl); EN-6 (OECD Tax Debt Maturity Model)"
+      }
+    ]
+  },
+  {
+    "id": "compliance",
+    "name": "Compliance Department / Inspector",
+    "role": "Internal · Debt establishment & investigation",
+    "goal": "Establish debt owed, investigate via inspector reports/impounded records, hand off to DMU, and gate compliance-certificate issuance on debt status",
+    "icon": "clipboard",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry ACT-4/ACT-6 (§1 batch)",
+        "file": "02_certified.md",
+        "locator": "ACT-4/ACT-6 (D1 'Responsibility…' / '1. Establishing Debt Owed…')"
+      },
+      {
+        "decision": "new-from-intent EN-10 automated compliance-certificate status check",
+        "file": "04_enhancements.md",
+        "locator": "EN-10 (GovStack/X-Road; E-17; S-2)"
+      }
+    ]
+  },
+  {
+    "id": "authority",
+    "name": "Approval authority (Finance Controller / Chairman NI Board / Subcommittee / Agreement Committee / General Manager)",
+    "role": "Internal · Governance & approval hierarchy",
+    "goal": "Supply the applicable interest rate, decide interest waivers within authority thresholds, and determine/approve installment agreements",
+    "icon": "person",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry ACT-7/ACT-8/ACT-9/ACT-10/ACT-11 (§1 batch)",
+        "file": "02_certified.md",
+        "locator": "ACT-7..ACT-11 (D1 '#2 Cont…' / 'F. Enter into an Agreement…')"
+      },
+      {
+        "decision": "new-from-standard EN-8 structured audit-trailed waiver workflow",
+        "file": "04_enhancements.md",
+        "locator": "EN-8 (ISSA SQ G29; E-18 inferred/draft)"
+      }
+    ]
+  },
+  {
+    "id": "court",
+    "name": "Court process participants (Legal Advisor / Clerk of Court / Magistrate / Bailiff / Police / Defaulter-Defendant)",
+    "role": "External + Internal · Litigation & enforcement",
+    "goal": "File and serve the Plaint, hear the case, issue judgment, and enforce it through a Writ of Execution where the debtor does not pay",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry ACT-12/13/14/15/19/20 (§1 batch)",
+        "file": "02_certified.md",
+        "locator": "ACT-12..ACT-15/ACT-19/ACT-20 (D5)"
+      },
+      {
+        "decision": "new-from-intent EN-5 Judiciary CCMS / e-Litigation interface",
+        "file": "04_enhancements.md",
+        "locator": "EN-5 (Guyana Judiciary CCMS + e-Litigation; E-14)"
+      }
+    ]
+  },
+  {
+    "id": "cashier",
+    "name": "Cashier",
+    "role": "Internal · Payment receipting",
+    "goal": "Receipt direct vs without-prejudice payments correctly, avoid double-recording a covered period, and have cases clear automatically on full settlement",
+    "icon": "clipboard",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry ACT-18 (§2a review, carry — weakly-attested/intent-adjacent; not treated as fully attested)",
+        "file": "05_decision_log.md",
+        "locator": "2a ACT-18 (carry, delegated review)"
+      },
+      {
+        "decision": "new-from-intent EN-1 auto-clear on settlement, EN-2 duplicate check",
+        "file": "04_enhancements.md",
+        "locator": "EN-1 (ISSA SQ G31; E-9); EN-2 (ISSA SQ G13; E-4/E-10)"
+      }
+    ]
+  }
+];
+const JOURNEYS = [
+  {
+    "id": "J-EST",
+    "persona": "compliance",
+    "name": "Establish & calculate the debt",
+    "outcome": "Debt owed by an employer/self-employed person is established from the Compliance→DMU handoff, a Presumptive Debt Report and Inspector investigation, and the real debt (contributions + interest) is calculated against the certified rules — with the interest RATE held UNRESOLVED (BR-9)",
+    "trace": "PROC-1/2/3; BR-1..9; REG-1/2/3",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-1/2/3, BR-1..8, REG-1/2/3 (§1 + §2a); BR-9 defer — needs SME (no value)",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-1/2/3; 2a BR-1/2/3/5/7/8/REG-1/2/3; 2a BR-9 defer; 2b GAP-4"
+      }
+    ]
+  },
+  {
+    "id": "J-ENTRY-EMP",
+    "persona": "employer",
+    "name": "Enter & approve an employer non/under-payment case",
+    "outcome": "An employer non-payment/underpayment case is verified, entered into the NIMS Debt Management module (case no. NPGLE…), the arrears auto-calculated, and the case approved with a Demand Notice printed",
+    "trace": "PROC-8/PROC-11; BR-24(emp)/25/26/27; DE-1/14/19/20/21; EN-2/12/13/14",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-8/PROC-11, BR-25/26/27, DE-1/19/20/21 (§1); BR-24 change (Active-status employer-only); DE-14 change → EQ_1031 (C-1)",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-8/11/DE-1/19/20/21/BR-25/26/27; 2a BR-24 change; 2a/C-1 DE-14 change"
+      }
+    ]
+  },
+  {
+    "id": "J-ENTRY-SE",
+    "persona": "selfemployed",
+    "name": "Enter & approve a self-employed non/under-payment case",
+    "outcome": "A self-employed non-payment/underpayment case is verified (no employer-status check), entered into NIMS (case no. NPGLS…), arrears auto-calculated, and approved with a Demand Notice printed — the screen-36 code (DE-15) remaining an OPEN item (C-2)",
+    "trace": "PROC-9/PROC-11; BR-24(SE)/25/26/27; DE-2/14/15/21/22; EN-2/12/13/14",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-9/PROC-11, BR-25/26/27, DE-2/21/22 (§1); BR-24 change (no Active clause for SE); DE-15 defer — needs SME (C-2, open)",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-9/11/DE-2/21/22/BR-25/26/27; 2a BR-24 change; 2a/C-2 DE-15 defer"
+      }
+    ]
+  },
+  {
+    "id": "J-RECOVER",
+    "persona": "dmu",
+    "name": "Monitor, categorize & escalate recovery",
+    "outcome": "Debt is monitored and categorized, and recovery escalates through Demand Notice → Reminder → Final Demand → defaulter visit → compliance campaign, with served-date-driven, multichannel reminders and an auto-generated delinquent-employer listing",
+    "trace": "PROC-4/PROC-5; BR-12/13/14; DE-4/5/6; EN-3/4/6/9/15",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-4/5, BR-12/13/14, DE-4/5/6 (§1); C-4 cosmetic step-lettering normalization; new-from-intent EN-3/4/6/15; new-from-standard EN-9",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-4/5/BR-12/13/14/DE-4/5/6; C-4 cosmetic; 2d EN-3/4/6/9/15"
+      }
+    ]
+  },
+  {
+    "id": "J-AGREE",
+    "persona": "authority",
+    "name": "Negotiate & record an installment agreement",
+    "outcome": "The Agreement Committee determines inactivity, offers full-payment or installment options, and the installment agreement is recorded in NIMS (agreement no. AGLE…) against the Promissory Note",
+    "trace": "PROC-6/PROC-10/PROC-11; BR-17/18/19/27/28/29; DE-3/7/18",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-6/10/11, BR-17/18/19/27/28, DE-3/7/18 (§1 + §2a); BR-29 carry (SME-cert)",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-6/10/11/BR-17/18/19/27/28/DE-3/7/18; 2a BR-29"
+      }
+    ]
+  },
+  {
+    "id": "J-WAIVER",
+    "persona": "authority",
+    "name": "Decide an interest waiver",
+    "outcome": "An interest-waiver request (non-deliberate error, s.44(4)) is addressed to the Chairman; a subcommittee decides where the amount is ≤ $250,000 — recorded through a structured, audit-trailed workflow",
+    "trace": "BR-10/11; REG-4; EN-8",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-10/11, REG-4 (§2a, SME-cert); new-from-standard EN-8 structured audit-trailed waiver workflow",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-10/11/REG-4; 2d EN-8"
+      }
+    ]
+  },
+  {
+    "id": "J-COURT",
+    "persona": "court",
+    "name": "Pursue court action & enforce judgment",
+    "outcome": "Where the debt is unsettled, NIS files a Plaint via the GM, serves Plaint/Summons, proceeds to trial before a Magistrate, and (on non-payment after judgment) enforces via a Writ of Execution — with court dates captured as structured fields and a Judiciary-system interface evaluated",
+    "trace": "PROC-7; BR-20/21/30..35; DE-9/10/11; EN-5",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-7, BR-20/21/30/31/32/33/34/35, DE-9/10/11 (§1 + §2a); new-from-intent EN-5 court-date fields + Judiciary CCMS/e-Litigation interface",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-7/DE-9/10/11; 2a BR-20/30/31/32/33/34/35; §1 BR-21; 2d EN-5"
+      }
+    ]
+  },
+  {
+    "id": "J-PAY",
+    "persona": "cashier",
+    "name": "Receipt payment & clear the case",
+    "outcome": "Payments are receipted (direct receipt vs Without-Prejudice Receipt), assigned to the correct record, checked for duplicate coverage of a period at entry, and the case clears automatically once fully-covering payments post",
+    "trace": "BR-22/23; DE-12; EN-1/2",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-22/23, DE-12 (§1); new-from-intent EN-1 auto-clear on settlement, EN-2 duplicate check at entry",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-22/23/DE-12; 2d EN-1/EN-2"
+      }
+    ]
+  }
+];
+const TOUCHPOINTS = [
+  {
+    "id": "T-EST1",
+    "journey": "J-EST",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Receive the Compliance→DMU debt handoff",
+    "desc": "Compliance hands off an established debt to the DMU. The contribution-due rule (BR-1: due by the 15th of the following month, per Reg. 19 / REG-2), interest-accrual rule (BR-2: accrues from the 16th 'at the current rate', next working day if a holiday — the RATE is the unresolved BR-9) and the current-year window / DMU-vs-Compliance jurisdiction (BR-3: Dec→Nov) all apply. All three are NEEDS SME CERTIFICATION.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_ESTABLISH"
+    ],
+    "trace": "PROC-1/BR-1/2/3",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-1, BR-1/2/3 (SME-cert); BR-2 rate = BR-9 UNRESOLVED",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-1; 2a BR-1/2/3; 2a BR-9 defer"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "PROC-1/BR-1/2/3 (D1 'Responsibility…' + REG-2)"
+      }
+    ]
+  },
+  {
+    "id": "T-EST2",
+    "journey": "J-EST",
+    "seq": 2,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Generate Presumptive Debt Report & run Inspector investigation",
+    "desc": "DMU prepares a Presumptive Debt Report (DE-13) sent to Compliance for Inspector review/investigation before a debt case is established (BR-4). Impounded wage records and investigative reports feed the subsequent real-debt calculation.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_ESTABLISH"
+    ],
+    "trace": "PROC-2/BR-4/DE-13",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-2, BR-4, DE-13 (§1 batch)",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-2/BR-4/DE-13"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "PROC-2/BR-4/DE-13 (D1 '1. Establishing Debt Owed…')"
+      }
+    ]
+  },
+  {
+    "id": "T-EST3",
+    "journey": "J-EST",
+    "seq": 3,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Calculate the real debt (contributions + interest)",
+    "desc": "DMU calculates the real debt = contributions + interest (BR-5, monthly calc); once determined, interest is frozen (BR-6 — CERTIFIED AS-IS: frozen indefinitely; a same-slide 3-month-freeze-then-recalc INTENT is surfaced as a TENSION, C-3, NOT built as a to-be rule). Office total = sum of individual real debts (BR-7). Interest = Contribution × Rate × Months late (BR-8) — the RATE is the commercial-bank-overdraft / prescribed rate per s.41(1) (REG-3), supplied by the Finance Controller, whose VALUE is UNRESOLVED (BR-9 / GAP-4, defer — needs SME). BR-5/BR-8 carry only their calc STRUCTURE; no rate is asserted.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_ESTABLISH"
+    ],
+    "trace": "PROC-3/BR-5/6/7/8/9/REG-1/3",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-3, BR-5/7/8 (SME-cert, structure-only), BR-6 as-is (C-3 tension), REG-1/3; BR-9 RATE UNRESOLVED (defer — needs SME)",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-5/7/8/REG-1/3; 2a BR-6 carry + C-3; 2a BR-9 defer; 2b GAP-4"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "PROC-3/BR-5/6/7/8/9 (D1 '2. Calculate the Real Debt…' / '#2 Cont…')"
+      }
+    ]
+  },
+  {
+    "id": "T-ENTE1",
+    "journey": "J-ENTRY-EMP",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Verify employer registration, address & Active status before entry",
+    "desc": "Before entering an employer case, DMU verifies the registration number and address against the Inspector's Memo/schedules, CONFIRMS THE EMPLOYER STATUS IS ACTIVE (employer-only clause per the BR-24 §2a scope correction), and confirms no payment already exists for the period (BR-24). An automated duplicate-record check (EN-2) flags a pre-existing record for the same employer/period before a second is created.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_ENTRY_EMP"
+    ],
+    "trace": "BR-24(emp)/DE-8/EN-2",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "change BR-24 (Active-status employer-only, per §2a); carry DE-8 (§1); new-from-intent EN-2 duplicate check",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-24 change; §1 DE-8; 2d EN-2"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-24 (D3 'BEFORE ENTERING…' steps 1–6); DE-8 (D3 step 3)"
+      }
+    ]
+  },
+  {
+    "id": "T-ENTE2",
+    "journey": "J-ENTRY-EMP",
+    "seq": 2,
+    "init": "user",
+    "channel": "NIMS Debt Management module",
+    "name": "Enter the employer case in NIMS",
+    "desc": "DMU switches NIMS from F(ind) to E(nter), uses case-type 'NP', sets received date = Inspector's Memo stamp and process date = received date (BR-25); the arrears screen (CN_4327A, DE-19) auto-calculates contribution due / months late / interest due (BR-26 — uses the UNRESOLVED BR-9 rate). Screens used: Registration/Business Address EQ_1031 (DE-14 — human-corrected canonical code per C-1; the D3 'EQ_2031'/'EQ_31' variants are recorded as a mis-keying correction, not merged), Documents CN_4327B (DE-20), Debt Maintenance CN_7327 (DE-21). A case number NPGLE… (DE-1) is generated. Enhancements: nil NIMS codes regardless of payment status (EN-14), partial/incremental per-month updates (EN-12), broken-period (non-continuous) case support (EN-13).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_ENTRY_EMP"
+    ],
+    "trace": "BR-25/26/DE-1/14/19/20/21/EN-12/13/14",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-25/26, DE-1/19/20/21 (§1); DE-14 change → EQ_1031 (C-1, variants recorded); new-from-intent EN-12/13/14",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-25/26/DE-1/19/20/21; 2a/C-1 DE-14 change; 2d EN-12/13/14; 2c BR-26 rate=BR-9"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-25 (D3 steps 1–9); DE-14 EQ_1031 (D1 ×3; D3 step 4 'EQ_2031'/'EQ_31' [sic]; D4 step 4)"
+      }
+    ]
+  },
+  {
+    "id": "T-ENTE3",
+    "journey": "J-ENTRY-EMP",
+    "seq": 3,
+    "init": "user",
+    "channel": "NIMS Debt Management module",
+    "name": "Approve the employer case & print the Demand Notice",
+    "desc": "DMU compares the arrears-screen figures against source schedules, enters 'A' (Approve) then 'US' to save, and prints the Demand Notice (DE-4) from screen 19 (BR-27).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_ENTRY_EMP"
+    ],
+    "trace": "BR-27/DE-4",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-27, DE-4 (§1 batch)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-27/DE-4"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-27 (D3 'APPROVING DEBT CASES' step 4)"
+      }
+    ]
+  },
+  {
+    "id": "T-ENTS1",
+    "journey": "J-ENTRY-SE",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Verify self-employed registration & address before entry",
+    "desc": "Before entering a self-employed case, DMU verifies the registration number and address against the Inspector's Memo/schedules and confirms no existing payment for the period (BR-24) — NOTE: the employer-status 'Active' check does NOT apply to self-employed cases (BR-24 §2a scope correction). Screens EQ_1046/EQ_1051 (DE-22) verify no existing payment. Automated duplicate-record check (EN-2).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_ENTRY_SE"
+    ],
+    "trace": "BR-24(SE)/DE-8/22/EN-2",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "change BR-24 (no Active clause for SE, per §2a); carry DE-8/DE-22 (§1); new-from-intent EN-2",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-24 change; §1 DE-8/DE-22; 2d EN-2"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-24 (D4 'BEFORE ENTERING…' steps 1–6, no Active check); DE-22 (D4 step 6)"
+      }
+    ]
+  },
+  {
+    "id": "T-ENTS2",
+    "journey": "J-ENTRY-SE",
+    "seq": 2,
+    "init": "user",
+    "channel": "NIMS Debt Management module",
+    "name": "Enter the self-employed case in NIMS",
+    "desc": "DMU enters the SE case (F→E, 'NP', received/process dates per BR-25); the arrears screen auto-calculates (BR-26, UNRESOLVED BR-9 rate). Screens: Registration/Business Address EQ_1031 (DE-14, canonical per C-1), Debt Maintenance CN_7327 (DE-21). The screen-36 SE Assessed-Income/Business-Address code (DE-15) is an OPEN ITEM — Contradiction C-2 (D1 'IP_1036' vs D4 'EQ_1036'); no resolved code is built, it is held pending SME/NIMS confirmation. A case number NPGLS… (DE-2) is generated. Enhancements EN-14/EN-12/EN-13 as for employers.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_ENTRY_SE"
+    ],
+    "trace": "BR-25/26/DE-2/14/15/21/EN-12/13/14",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-25/26, DE-2/21 (§1); DE-14 → EQ_1031 (C-1); DE-15 OPEN (C-2, defer — needs SME, not built); new-from-intent EN-12/13/14",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-25/26/DE-2/21; 2a/C-1 DE-14; 2a/C-2 DE-15 defer; 2d EN-12/13/14"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-25 (D4 steps 1–9); DE-15 (D1 sec C 'IP_1036'; D4 step 5 'EQ_1036')"
+      }
+    ]
+  },
+  {
+    "id": "T-ENTS3",
+    "journey": "J-ENTRY-SE",
+    "seq": 3,
+    "init": "user",
+    "channel": "NIMS Debt Management module",
+    "name": "Approve the self-employed case & print the Demand Notice",
+    "desc": "DMU compares arrears figures against schedules, enters 'A' then 'US', and prints the Demand Notice (DE-4) from screen 19 (BR-27).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_ENTRY_SE"
+    ],
+    "trace": "BR-27/DE-4",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-27, DE-4 (§1 batch)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-27/DE-4"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-27 (D4 'APPROVING DEBT CASES' step 4)"
+      }
+    ]
+  },
+  {
+    "id": "T-REC1",
+    "journey": "J-RECOVER",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Monitor & categorize the debt portfolio",
+    "desc": "DMU monitors and categorizes debt along the certified dimensions (BR-12: contribution/interest, employer vs SE, single vs multiple, large vs small, current vs prior year, underpayment vs non-payment, government vs private, over-60 SE, defunct, untraceable) using the definitions of underpayment vs non-payment (BR-13). Enhancements: auto-generate the delinquent/indebted-employer listing from case data respecting blocked inactivity periods (EN-6); operational arrears dashboard for Compliance (EN-9); report prior-arrears payments in two explicit categories (EN-15).",
+    "ful": [
+      "exp",
+      "ret"
+    ],
+    "triggers": [
+      "P_RECOVER"
+    ],
+    "trace": "BR-12/13/EN-6/9/15",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-12/13 (§1); new-from-intent EN-6/EN-15; new-from-standard EN-9",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-12/13; 2d EN-6/EN-9/EN-15"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-12/13 (D1 '3. To monitor…')"
+      }
+    ]
+  },
+  {
+    "id": "T-REC2",
+    "journey": "J-RECOVER",
+    "seq": 2,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Issue the escalation notice sequence",
+    "desc": "Recovery escalates in order: (A) Demand Notice (DE-4) → (B) Reminder Notice (DE-5) → (C) Final Demand Notice (DE-6, states legal action may follow) → (D) Debt Analyst visits the defaulter → (E) Compliance campaigns (BR-14). [C-4: the source step-lettering (A,B,C,—,E with a reused 'C') is NORMALIZED to A/B/C/D/E cosmetically — no rule-content change.] Enhancements: capture a 'notice served date' and drive reminder timing off it (EN-3); layer behaviourally-framed multichannel SMS/email reminders (EN-4); support broken-period non-payment in Demand Notice generation (EN-13).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_RECOVER"
+    ],
+    "trace": "BR-14/DE-4/5/6/EN-3/4/13",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-14, DE-4/5/6 (§1); C-4 cosmetic step-lettering normalization; new-from-intent EN-3/EN-4/EN-13",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-14/DE-4/5/6; 2c C-4 cosmetic; 2d EN-3/EN-4/EN-13"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-14 (D1 '4 Debt recovery mechanisms')"
+      }
+    ]
+  },
+  {
+    "id": "T-REC3",
+    "journey": "J-RECOVER",
+    "seq": 3,
+    "init": "system",
+    "channel": "SMS + email",
+    "name": "Send served-date-driven reminder notifications",
+    "desc": "System-initiated multichannel reminders (EN-4) sequenced off the recorded notice-served date (EN-3), with grace-period and second-escalation-notice timing as admin-configurable parameters (EN-7). Emitted by the recovery process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "EN-3/4/7",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent EN-3/EN-4; new-from-standard EN-7 configurable timing",
+        "file": "04_enhancements.md",
+        "locator": "EN-3 (GOV.UK Debt Comms Toolkit; E-11); EN-4 (LGA/BIT; E-12/13); EN-7 (ISSA ICT; E-20 draft); 05_decision_log.md 2d EN-3/4/7"
+      }
+    ]
+  },
+  {
+    "id": "T-AGR1",
+    "journey": "J-AGREE",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Agreement Committee negotiates repayment",
+    "desc": "The Agreement Committee determines whether a debt period is 'inactive' (BR-17), then offers the debtor two options — full payment or installments (BR-18); non-settlement leads to legal action (BR-19).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_AGREE"
+    ],
+    "trace": "BR-17/18/19",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-17/18/19 (§1 batch)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-17/18/19"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-17/18/19 (D1 'F. Enter into an Agreement…')"
+      }
+    ]
+  },
+  {
+    "id": "T-AGR2",
+    "journey": "J-AGREE",
+    "seq": 2,
+    "init": "user",
+    "channel": "NIMS Debt Management module",
+    "name": "Record the installment agreement in NIMS",
+    "desc": "DMU enters the agreement via the Non/Under Payments Agreements screen CN_4700 (DE-18): debt period, agreement amount (from the Promissory Note, DE-7), installment first/last dates, installment amount, adjustment already paid, and status Active/Closed (BR-28). The NP linkage records initial owed − initial payment = total owed (BR-29, NEEDS SME CERTIFICATION). An agreement number AGLE… (DE-3) is generated.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_AGREE"
+    ],
+    "trace": "BR-28/29/DE-3/7/18",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-28, DE-3/7/18 (§1); BR-29 carry (SME-cert)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-28/DE-3/7/18; 2a BR-29"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-28 (D2 steps 9–15); BR-29 (D2 step 19); DE-3 (D2 step 17)"
+      }
+    ]
+  },
+  {
+    "id": "T-AGR3",
+    "journey": "J-AGREE",
+    "seq": 3,
+    "init": "user",
+    "channel": "NIMS Debt Management module",
+    "name": "Approve the agreement case",
+    "desc": "The agreement case is verified against schedules and approved ('A' then 'US') with the Demand Notice printed (BR-27).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_AGREE"
+    ],
+    "trace": "BR-27/DE-4",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-27, DE-4 (§1 batch)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-27/DE-4"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-27 (D2 'APPROVING AGREEMENT CASES')"
+      }
+    ]
+  },
+  {
+    "id": "T-WAI1",
+    "journey": "J-WAIVER",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Request & decide an interest waiver",
+    "desc": "The Board may waive chargeable interest or set/redetermine the rate where the delay was caused by non-deliberate error, per s.44(4) / REG-4 (BR-10). The request is addressed to the Chairman of the NI Board; where the amount is ≤ $250,000 a subcommittee decides (BR-11). Both NEEDS SME CERTIFICATION (legal + the $250k threshold). Enhancement: implement as a structured, system-tracked recommend→approve workflow with a full audit trail on the case record (EN-8; exact Board-vs-GM-in-absence chain needs SME confirmation).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_WAIVER"
+    ],
+    "trace": "BR-10/11/REG-4/EN-8",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-10/11, REG-4 (SME-cert); new-from-standard EN-8 audit-trailed workflow",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-10/11/REG-4; 2d EN-8"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-10/11 (D1 '#2 Cont…'; s.44(4))"
+      }
+    ]
+  },
+  {
+    "id": "T-CRT1",
+    "journey": "J-COURT",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office / field",
+    "name": "Pre-filing investigation & in-person service of Final Demand/Reminder",
+    "desc": "Court action is triggered by seized-record non-payment, a missing Promissory Note, or breach of an existing agreement (BR-20); court action also blocks the debtor offsetting current payments against prior debt (BR-21). Pre-filing investigation establishes legal standing; a Senior Debt Analyst supervises the Final Demand/Reminder, a Debt Analyst serves both in person and requests registration proof + receipts/schedules for reconciliation (BR-30).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_COURT"
+    ],
+    "trace": "BR-20/21/30",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-20/21 (§1/§2a), BR-30 (§2a review)",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-20/BR-30; §1 BR-21"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-20/21 (D1 'C. Court Cases Filed'); BR-30 (D5 step 1.a-b)"
+      }
+    ]
+  },
+  {
+    "id": "T-CRT2",
+    "journey": "J-COURT",
+    "seq": 2,
+    "init": "user",
+    "channel": "Magistrate's Court",
+    "name": "File the Plaint via the General Manager",
+    "desc": "NIS, as Plaintiff, drafts and files a Plaint (DE-9) without oath, following Legal Advisor precedent, submitted through the General Manager, and pays the filing fee; the Plaint states category, total owed, period and contributions/interest due (BR-31, NEEDS SME CERTIFICATION — statutory filing + fee). The Clerk of Court records the case and assigns a Magistrate.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_COURT"
+    ],
+    "trace": "BR-31/DE-9",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-31 (SME-cert), DE-9 (§1)",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-31; §1 DE-9"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-31 (D5 step 2); DE-9 (D5 step 2)"
+      }
+    ]
+  },
+  {
+    "id": "T-CRT3",
+    "journey": "J-COURT",
+    "seq": 3,
+    "init": "user",
+    "channel": "Court / field",
+    "name": "Serve the Plaint & Summons",
+    "desc": "The Plaint and Summons (DE-10) are served per legal requirements; a Debt Analyst accompanies the Court Bailiff to identify the Defendant; improper/non-service may invalidate proceedings (BR-32). Enhancement: capture court hearing dates and inspector court-visit reporting as structured case fields and evaluate an electronic interface to Guyana's own Judiciary CCMS / Supreme Court e-Litigation portal (EN-5).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_COURT"
+    ],
+    "trace": "BR-32/DE-10/EN-5",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-32 (§2a review), DE-10 (§1); new-from-intent EN-5 court-date fields + Judiciary interface",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-32; §1 DE-10; 2d EN-5"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-32 (D5 step 3); DE-10 (D5 step 3)"
+      }
+    ]
+  },
+  {
+    "id": "T-CRT4",
+    "journey": "J-COURT",
+    "seq": 4,
+    "init": "user",
+    "channel": "Magistrate's Court",
+    "name": "Hearing, trial, judgment & appeal",
+    "desc": "If the Defendant settles before the hearing and does not attend, NIS notifies the Court and withdraws; if the Defendant neither settles nor attends after proper service, the matter proceeds in absence (BR-33). Otherwise the case proceeds to trial before the Magistrate, who issues judgment; either party may appeal to the Full Court of the High Court (BR-34).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_COURT"
+    ],
+    "trace": "BR-33/34",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-33/34 (§2a review)",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-33/BR-34"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-33 (D5 step 4); BR-34 (D5 steps 5–6)"
+      }
+    ]
+  },
+  {
+    "id": "T-CRT5",
+    "journey": "J-COURT",
+    "seq": 5,
+    "init": "user",
+    "channel": "Court / field",
+    "name": "Enforce judgment via a Writ of Execution",
+    "desc": "If the Defendant does not voluntarily pay after judgment, NIS files for a Writ of Execution (DE-11) to seize property up to the debt value (excluding tools/implements of trade), coordinated peacefully among Plaintiff, Court Bailiff and Police; if the Defendant pays after levy proceedings begin, they must also cover the associated costs (BR-35, NEEDS SME CERTIFICATION — property seizure).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_COURT"
+    ],
+    "trace": "BR-35/DE-11",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-35 (SME-cert), DE-11 (§1)",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-35; §1 DE-11"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-35 (D5 step 7); DE-11 (D5 step 7)"
+      }
+    ]
+  },
+  {
+    "id": "T-PAY1",
+    "journey": "J-PAY",
+    "seq": 1,
+    "init": "user",
+    "channel": "Cashier / receipting",
+    "name": "Receipt a payment (direct vs without-prejudice)",
+    "desc": "The Cashier receipts payments: a printed NIMS direct-payment receipt for direct payments; a Without-Prejudice Receipt (DE-12) for payments against Non/Under-payment cases (BR-22). Enhancement: a real-time duplicate check pops up when a payment is entered for a period already covered by a direct payment or another non-payment case, asking whether to proceed (EN-2).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_PAY"
+    ],
+    "trace": "BR-22/DE-12/EN-2",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-22, DE-12 (§1); new-from-intent EN-2 duplicate check",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-22/DE-12; 2d EN-2"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-22 (D1 'Receipts used'); DE-12 (D1 'Receipts used')"
+      }
+    ]
+  },
+  {
+    "id": "T-PAY2",
+    "journey": "J-PAY",
+    "seq": 2,
+    "init": "system",
+    "channel": "NIMS / case management",
+    "name": "Assign payment & auto-clear the case on full settlement",
+    "desc": "Payments for a case already entered are immediately assigned to the record; payments for a case not yet entered are recorded as 'other payment' against the owed period until the case is entered, the debt paid off and closed (BR-23). Enhancement: the system automatically clears/closes a non-payment/underpayment case once fully-covering payments post, instead of it staying open indefinitely (EN-1).",
+    "ful": [
+      "exp",
+      "ret"
+    ],
+    "triggers": [
+      "P_PAY"
+    ],
+    "trace": "BR-23/EN-1",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-23 (§1); new-from-intent EN-1 auto-clear on settlement",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-23; 2d EN-1"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "BR-23 (D1 'Receipts used')"
+      }
+    ]
+  }
+];
+const CAPABILITIES = [
+  {
+    "id": "C_EST",
+    "name": "Debt establishment & real-debt calculation",
+    "domain": "Debt lifecycle (line of business)",
+    "reuse": "core",
+    "desc": "Establish debt from the Compliance→DMU handoff (PROC-1), the Presumptive Debt Report + Inspector investigation (PROC-2), and calculate the real debt = contributions + interest (PROC-3). Carries certified deadline/accrual/window rules (BR-1/2/3), the real-debt/freeze/aggregate rules (BR-5/6/7) and the interest formula (BR-8), anchored on Cap. 36:01 (REG-1), Reg. 19 (REG-2) and s.41(1) (REG-3). BR-6 carries as the certified as-is (frozen indefinitely); the 3-month-freeze intent is a NOTED TENSION (C-3), NOT built. The interest RATE (BR-9 / GAP-4) is HELD UNRESOLVED — no value; BR-2/5/8 carry structure only.",
+    "trace": "PROC-1/2/3; BR-1..9; REG-1/2/3",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-1/2/3, BR-1/2/3/4/5/6/7/8, REG-1/2/3 (§1 + §2a); BR-9 defer — needs SME (no value); C-3 tension surfaced",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-1/2/3/BR-4; 2a BR-1/2/3/5/6/7/8/REG-1/2/3; 2a BR-9 defer; 2c C-3; 2b GAP-4"
+      }
+    ]
+  },
+  {
+    "id": "C_ENTRY",
+    "name": "Case entry & approval in NIMS",
+    "domain": "Debt lifecycle (line of business)",
+    "reuse": "core",
+    "desc": "Enter and approve employer (PROC-8) and self-employed (PROC-9) non-payment/underpayment cases, and approve them (PROC-11). Carries pre-entry verification (BR-24, with the Active-status check scoped employer-only per §2a), case-entry mechanics (BR-25), arrears auto-calc (BR-26) and approval + Demand-Notice print (BR-27). Screen codes carried: EQ_1031 (DE-14, human-corrected canonical per C-1). The SE screen-36 code (DE-15) is an OPEN item (C-2, IP_1036 vs EQ_1036) — not built. Enhancements: nil-code entry (EN-14), partial updates (EN-12), broken-period support (EN-13), duplicate check (EN-2).",
+    "trace": "PROC-8/9/11; BR-24/25/26/27; DE-1/2/14/15/18..22",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-8/9/11, BR-25/26/27, DE-1/2/19/20/21/22 (§1); BR-24 change (Active emp-only); DE-14 change → EQ_1031 (C-1); DE-15 defer (C-2); new-from-intent EN-2/12/13/14",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-8/9/11/BR-25/26/27/DE-1/2/19/20/21/22; 2a BR-24; C-1 DE-14; C-2 DE-15; 2d EN-2/12/13/14"
+      }
+    ]
+  },
+  {
+    "id": "C_RECOVER",
+    "name": "Debt monitoring, categorization & recovery escalation",
+    "domain": "Debt lifecycle (line of business)",
+    "reuse": "core",
+    "desc": "Monitor and categorize the debt portfolio (PROC-4, BR-12/13) and drive the recovery escalation sequence Demand→Reminder→Final Demand→visit→campaign (PROC-5, BR-14; step-lettering normalized cosmetically per C-4). Enhancements: served-date capture (EN-3), multichannel behavioural reminders (EN-4), auto delinquent-employer listing (EN-6), configurable grace/escalation timing (EN-7), operational arrears dashboard (EN-9), two-category prior-arrears reporting (EN-15).",
+    "trace": "PROC-4/5; BR-12/13/14; DE-4/5/6",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-4/5, BR-12/13/14, DE-4/5/6 (§1); C-4 cosmetic; new-from-intent EN-3/4/6/15; new-from-standard EN-7/9",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-4/5/BR-12/13/14/DE-4/5/6; 2c C-4; 2d EN-3/4/6/7/9/15"
+      }
+    ]
+  },
+  {
+    "id": "C_AGREE",
+    "name": "Installment agreement management",
+    "domain": "Debt lifecycle (line of business)",
+    "reuse": "core",
+    "desc": "Negotiate (Agreement Committee, PROC-6) and record installment agreements in NIMS (PROC-10, approved via PROC-11). Carries inactivity determination (BR-17), the two repayment options (BR-18), non-settlement→legal action (BR-19), agreement fields (BR-28) and the NP linkage formula total owed = initial owed − initial payment (BR-29, NEEDS SME CERTIFICATION). Data: AGLE agreement no. (DE-3), Promissory Note (DE-7), CN_4700 (DE-18).",
+    "trace": "PROC-6/10/11; BR-17/18/19/27/28/29; DE-3/7/18",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-6/10/11, BR-17/18/19/27/28, DE-3/7/18 (§1); BR-29 carry (SME-cert)",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-6/10/11/BR-17/18/19/27/28/DE-3/7/18; 2a BR-29"
+      }
+    ]
+  },
+  {
+    "id": "C_WAIVER",
+    "name": "Interest waiver & statutory discretion",
+    "domain": "Debt governance",
+    "reuse": "core",
+    "desc": "Decide interest waivers under s.44(4) / REG-4: the Board may waive/redetermine for non-deliberate error (BR-10); requests go to the Chairman, with a subcommittee deciding where the amount is ≤ $250,000 (BR-11). Both NEEDS SME CERTIFICATION (legal + threshold). Enhancement: a structured, audit-trailed recommend→approve workflow (EN-8) — the exact Board-vs-GM-in-absence chain needs SME confirmation.",
+    "trace": "BR-10/11; REG-4; EN-8",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-10/11, REG-4 (SME-cert); new-from-standard EN-8",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-10/11/REG-4; 2d EN-8"
+      }
+    ]
+  },
+  {
+    "id": "C_COURT",
+    "name": "Court action & enforcement",
+    "domain": "Debt lifecycle (line of business)",
+    "reuse": "core",
+    "desc": "Pursue court action (PROC-7) where debt is unsettled: triggers (BR-20), offset block (BR-21), pre-filing investigation & in-person service (BR-30), Plaint filing via GM + fee (BR-31, SME-cert), service of Plaint/Summons (BR-32), hearing/trial/judgment/appeal (BR-33/34), and Writ of Execution enforcement (BR-35, SME-cert). Data: Plaint (DE-9), Summons (DE-10), Writ (DE-11). Enhancement: structured court-date/visit fields + Judiciary CCMS/e-Litigation interface (EN-5).",
+    "trace": "PROC-7; BR-20/21/30..35; DE-9/10/11; EN-5",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry PROC-7, BR-21/30/32/33/34 (§1/§2a), BR-31/35 (SME-cert), BR-20 (§2a), DE-9/10/11 (§1); new-from-intent EN-5",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-7/DE-9/10/11/BR-21; 2a BR-20/30/31/32/33/34/35; 2d EN-5"
+      }
+    ]
+  },
+  {
+    "id": "C_PAY",
+    "name": "Payment receipting & case clearing",
+    "domain": "Debt lifecycle (line of business)",
+    "reuse": "core",
+    "desc": "Receipt payments (direct receipt vs Without-Prejudice Receipt, BR-22, DE-12) and assign them, recording 'other payment' where the case is not yet entered (BR-23). Enhancements: duplicate check at entry (EN-2) and automatic case clear/close once fully-covering payments post (EN-1).",
+    "trace": "BR-22/23; DE-12; EN-1/2",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-22/23, DE-12 (§1); new-from-intent EN-1/EN-2",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-22/23/DE-12; 2d EN-1/EN-2"
+      }
+    ]
+  },
+  {
+    "id": "C_GOV",
+    "name": "Debt data, screens, parameters & interest-rate governance",
+    "domain": "Debt governance",
+    "reuse": "core",
+    "desc": "Govern the debt data model (NIMS screens DE-14..DE-22, case/agreement/notice/court-instrument records), the contribution rates/ceiling parameters (BR-15/16, NEEDS SME CERTIFICATION) and the interest-rate reference. HOLDS AS UNRESOLVED, pending SME: the interest-RATE VALUE (BR-9 / GAP-4, HIGH-STAKES) — the register stores whichever value the Finance Controller/SME certifies and asserts none today; and the SE screen-36 code (DE-15 / C-2). Enhancements: dated/versioned interest-rate publication with NO value proposed (EN-11); admin-configurable grace/escalation timing (EN-7); automated compliance-certificate status check across DMU/court status (EN-10).",
+    "trace": "DE-14..22; BR-9/15/16; EN-7/10/11",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-14..22 (§1 + §2a), BR-15/16 (SME-cert); BR-9/DE-15 held UNRESOLVED; new-from-standard EN-7/EN-11; new-from-intent EN-10",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-16/17/18/19/20/21/22; C-1 DE-14; C-2 DE-15; 2a BR-15/16; 2a BR-9 defer; 2d EN-7/10/11"
+      }
+    ]
+  }
+];
+const PROCESSES = [
+  {
+    "id": "P_ESTABLISH",
+    "name": "Establish & calculate the debt",
+    "capability": "C_EST",
+    "kind": "journey",
+    "trigger": "Compliance→DMU handoff of an established debt",
+    "system": "core",
+    "trace": "PROC-1/2/3; BR-1..9",
+    "mode": "to-be",
+    "desc": "Establish debt (Compliance→DMU handoff PROC-1, Presumptive Debt Report + Inspector investigation PROC-2) and calculate the real debt = contributions + interest (PROC-3). Applies the certified deadline/accrual/window/computation rules; the interest RATE (BR-9) is UNRESOLVED and no value is asserted. The 3-month-freeze intent is surfaced as a tension against BR-6, not built.",
+    "prov": [
+      {
+        "decision": "carry PROC-1/2/3, BR-1..8, REG-1/2/3 (§1 + §2a); BR-9 defer — needs SME; C-3 tension; C-4 n/a",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-1/2/3/BR-4; 2a BR-1/2/3/5/6/7/8/REG-1/2/3; 2a BR-9 defer; 2c C-3"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "dm_case",
+        "ops": "CRU"
+      },
+      {
+        "e": "dm_inspectormemo",
+        "ops": "R"
+      },
+      {
+        "e": "dm_debtor",
+        "ops": "R"
+      },
+      {
+        "e": "dm_parameter",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] Contributions are due on or before the 15th of the month following the contribution month; unpaid after that date is late (Collection of Contributions Reg. 19).",
+        "ref": "BR-1 (02_certified.md 2a; carry) / REG-2",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] Interest accrues monthly on outstanding amounts from the 16th; if the 16th falls on a holiday/weekend, accrual begins the next working day. STRUCTURE ONLY — the applicable RATE is the UNRESOLVED BR-9 parameter (defer — needs SME); no rate value is asserted.",
+        "ref": "BR-2 (02_certified.md 2a; carry, structure-only)",
+        "cert": "NEEDS SME CERTIFICATION",
+        "open": "BR-9 / GAP-4 — interest RATE value UNRESOLVED"
+      },
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] 'Current year' collection period = December of the previous year through November of the current year, administered by Compliance; DMU manages debts predating that window (and impounded current-year schedules).",
+        "ref": "BR-3 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "The Presumptive Debt Report is prepared by DMU and sent to Compliance for Inspector review/investigation before a debt case is established.",
+        "ref": "BR-4 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] Monthly interest is calculated on the outstanding period from Inspector reports and impounded wage records; real debt = total contributions + interest owed. STRUCTURE ONLY — depends on the UNRESOLVED BR-9 rate.",
+        "ref": "BR-5 (02_certified.md 2a; carry, structure-only)",
+        "cert": "NEEDS SME CERTIFICATION",
+        "open": "BR-9 / GAP-4 — interest RATE value UNRESOLVED"
+      },
+      {
+        "type": "policy",
+        "text": "CERTIFIED AS-IS: once DMU determines the real debt amount, interest is frozen at that point and the defaulter pays only the established sum regardless of how long repayment takes. TENSION (C-3, NOT BUILT): a same-slide INTENT statement proposes freezing interest for three months from the Demand-Notice served date, then recalculating and repeating after each payment. This intent is surfaced as an alternative for a human to-be decision (new-from-intent, would supersede BR-6); it is NOT asserted as a to-be rule here.",
+        "ref": "BR-6 (02_certified.md 2a; carry as-is) / C-3 (2c)",
+        "open": "C-3 — interest-freeze duration: as-is 'indefinite' (built) vs intent '3-month then recalc' (not built)"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] Total real debt for an office = sum of all individual real debts at that office.",
+        "ref": "BR-7 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] Interest formula: Interest = Contribution × Interest Rate × Number of months late. STRUCTURE ONLY — the 'Interest Rate' input is the UNRESOLVED BR-9 parameter; no numeric rate is built. Anchored on Cap. 36:01 (REG-1) and s.41(1) (REG-3).",
+        "ref": "BR-8 (02_certified.md 2a; carry, structure-only)",
+        "cert": "NEEDS SME CERTIFICATION",
+        "open": "BR-9 / GAP-4 — interest RATE value UNRESOLVED"
+      },
+      {
+        "type": "policy",
+        "text": "OPEN — NOT BUILT AS A VALUE: statutory interest RATE (BR-9 / GAP-4). The rate = the rate charged by commercial banks on overdrafts (or such other rate/date as prescribed) per Cap. 36:01 s.41(1); the Finance Controller supplies the figure 'as needed'. The MoM adds only that it is a Bank-of-Guyana-derived rate at calculation time (not the year of default) — still NO numeric %. HIGH-STAKES; disposition defer — needs SME. No value is asserted anywhere; it re-enters at a scoped Excavator/SME re-run.",
+        "ref": "BR-9 / GAP-4 (05_decision_log.md 2a/2b; defer — needs SME)",
+        "open": "BR-9 / GAP-4 — interest RATE value UNRESOLVED, HIGH-STAKES, pending SME"
+      },
+      {
+        "type": "regulation",
+        "text": "[NEEDS SME CERTIFICATION] Cap. 36:01 (National Insurance and Social Security Act) — statutory basis for interest on late-paid contributions. Quotation attested in D1; statute text NOT yet verified against the Act PDF.",
+        "ref": "REG-1 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "regulation",
+        "text": "[NEEDS SME CERTIFICATION] Collection of Contributions Regulations, Reg. 19 — payment-due-date rule anchoring BR-1. Quote unverified against primary source.",
+        "ref": "REG-2 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "regulation",
+        "text": "[NEEDS SME CERTIFICATION] Cap. 36:01 s.41(1) — interest-rate basis anchoring BR-8/BR-9. Certify jointly with the BR-9 interest-rate defer. Quote unverified against the Act.",
+        "ref": "REG-3 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Compliance hands off the established debt to DMU",
+        "actor": "Compliance / Inspector",
+        "system": "core",
+        "in": "Investigation + impounded records",
+        "out": "Debt handoff",
+        "rules": []
+      },
+      {
+        "name": "Calculate real debt (contributions + interest)",
+        "actor": "DMU",
+        "system": "core",
+        "in": "Contributions + months late + rate",
+        "out": "Real debt amount",
+        "rules": [
+          {
+            "type": "calculation",
+            "text": "Applies BR-5/BR-8 structure; the RATE input reads from dm_parameter, which HOLDS BR-9 as UNRESOLVED — the calculation cannot be treated as fully resolved until an SME certifies the rate.",
+            "ref": "BR-5/BR-8/BR-9",
+            "open": "BR-9 rate UNRESOLVED"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P_ENTRY_EMP",
+    "name": "Enter & approve an employer non/under-payment case",
+    "capability": "C_ENTRY",
+    "kind": "journey",
+    "trigger": "DMU enters an established employer debt into NIMS",
+    "system": "core",
+    "trace": "PROC-8/11; BR-24/25/26/27",
+    "mode": "to-be",
+    "desc": "Verify (BR-24, Active-status employer-only per §2a), enter (BR-25), auto-calc arrears (BR-26) and approve + print Demand Notice (BR-27) an employer non-payment/underpayment case in NIMS. Uses screen EQ_1031 (DE-14, canonical per C-1). Generates NPGLE case no. (DE-1).",
+    "prov": [
+      {
+        "decision": "carry BR-25/26/27, DE-1/19/20/21 (§1); BR-24 change (Active emp-only); DE-14 change → EQ_1031 (C-1)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-25/26/27/DE-1/19/20/21; 2a BR-24; C-1 DE-14; 2d EN-2/12/13/14"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "dm_case",
+        "ops": "CRU"
+      },
+      {
+        "e": "dm_screen",
+        "ops": "RU"
+      },
+      {
+        "e": "dm_debtor",
+        "ops": "R"
+      },
+      {
+        "e": "dm_notice",
+        "ops": "C"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Pre-entry verification (EMPLOYER): verify registration number and address against the Inspector's Memo/schedules, CONFIRM EMPLOYER STATUS IS ACTIVE (employer-only, per the §2a scope correction — this clause does NOT apply to self-employed), and confirm no payment already exists for the period.",
+        "ref": "BR-24 (02_certified.md 2a; change → employer-only Active clause)"
+      },
+      {
+        "type": "policy",
+        "text": "Case entry: switch NIMS F(ind)→E(nter); case-type 'NP' for non-payment; received date = Inspector's Memo debt-management stamp; process date = received date.",
+        "ref": "BR-25 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "calculation",
+        "text": "Arrears screen (CN_4327A, DE-19) auto-calculates contribution due / months late / interest due once year/month/insurable-earnings are entered. The interest component depends on the UNRESOLVED BR-9 rate.",
+        "ref": "BR-26 (02_certified.md §1 auto; carry)",
+        "open": "BR-9 / GAP-4 — interest RATE value UNRESOLVED"
+      },
+      {
+        "type": "policy",
+        "text": "Approval: compare arrears figures against source schedules, enter 'A' (Approve) then 'US' to save, then print the Demand Notice from screen 19.",
+        "ref": "BR-27 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-14, new-from-intent): allow 'nil' NIMS codes to be entered regardless of payment status, removing the current precondition that payment must exist before a code can be entered.",
+        "ref": "EN-14 (04_enhancements.md; GOV.UK Service Standard pt 4; E-1)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-12/EN-13, new-from-intent): allow partial/incremental record updates per paid month, and support non-continuous (broken-period) non-payment cases in Demand Notice generation.",
+        "ref": "EN-12/EN-13 (04_enhancements.md; ISSA CCC Part C / OECD; E-5/E-6)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-2, new-from-intent): real-time duplicate-record check flags a pre-existing record for the same employer/period before a second is created.",
+        "ref": "EN-2 (04_enhancements.md; ISSA SQ G13; E-4/E-10)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_ENTRY_SE",
+    "name": "Enter & approve a self-employed non/under-payment case",
+    "capability": "C_ENTRY",
+    "kind": "journey",
+    "trigger": "DMU enters an established self-employed debt into NIMS",
+    "system": "core",
+    "trace": "PROC-9/11; BR-24/25/26/27",
+    "mode": "to-be",
+    "desc": "Verify (BR-24, NO Active-status check for SE per §2a), enter (BR-25), auto-calc arrears (BR-26) and approve + print Demand Notice (BR-27) a self-employed case. Uses EQ_1031 (DE-14). The screen-36 code (DE-15) is an OPEN item (C-2). Generates NPGLS case no. (DE-2).",
+    "prov": [
+      {
+        "decision": "carry BR-25/26/27, DE-2/21/22 (§1); BR-24 change (no Active for SE); DE-14 → EQ_1031 (C-1); DE-15 defer (C-2, open)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-25/26/27/DE-2/21/22; 2a BR-24; C-1 DE-14; C-2 DE-15; 2d EN-2/12/13/14"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "dm_case",
+        "ops": "CRU"
+      },
+      {
+        "e": "dm_screen",
+        "ops": "RU"
+      },
+      {
+        "e": "dm_debtor",
+        "ops": "R"
+      },
+      {
+        "e": "dm_notice",
+        "ops": "C"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Pre-entry verification (SELF-EMPLOYED): verify registration number and address against the Inspector's Memo/schedules and confirm no existing payment for the period (screens EQ_1046/EQ_1051, DE-22). The employer-status 'Active' check does NOT apply to self-employed cases (per the §2a scope correction).",
+        "ref": "BR-24 (02_certified.md 2a; change → SE has no Active clause)"
+      },
+      {
+        "type": "policy",
+        "text": "Case entry: switch NIMS F→E; 'NP' case-type; received date = memo stamp; process date = received date.",
+        "ref": "BR-25 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "calculation",
+        "text": "Arrears screen auto-calculates contribution due / months late / interest due. Interest component depends on the UNRESOLVED BR-9 rate.",
+        "ref": "BR-26 (02_certified.md §1 auto; carry)",
+        "open": "BR-9 / GAP-4 — interest RATE value UNRESOLVED"
+      },
+      {
+        "type": "policy",
+        "text": "Approval: compare against schedules, enter 'A' then 'US', print the Demand Notice from screen 19.",
+        "ref": "BR-27 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "OPEN — NOT RESOLVED: SE screen-36 code (DE-15 / Contradiction C-2). D1 uses 'IP_1036', D4 uses 'EQ_1036' for the same screen — a genuine prefix disagreement, not a frequency-resolvable typo. Disposition defer — needs SME; NIMS/SME confirmation required. NO resolved code is built; held as an open item pending confirmation.",
+        "ref": "DE-15 / C-2 (05_decision_log.md 2a/2c; defer — needs SME)",
+        "open": "C-2 — SE screen-36 code IP_1036 vs EQ_1036 UNRESOLVED"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENTS (EN-14/EN-12/EN-13/EN-2, new-from-intent): nil-code entry, partial/incremental updates, broken-period support, and duplicate-record check — as for employer entry.",
+        "ref": "EN-14/EN-12/EN-13/EN-2 (04_enhancements.md; E-1/E-5/E-6/E-4)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_RECOVER",
+    "name": "Monitor, categorize & escalate recovery",
+    "capability": "C_RECOVER",
+    "kind": "journey",
+    "trigger": "Approved debt case enters the recovery portfolio",
+    "system": "core",
+    "trace": "PROC-4/5; BR-12/13/14",
+    "mode": "to-be",
+    "desc": "Monitor and categorize debt (PROC-4, BR-12/13) and escalate recovery through the notice sequence (PROC-5, BR-14): Demand Notice → Reminder → Final Demand → defaulter visit → compliance campaign. Enhancements add served-date-driven, configurable, multichannel reminders and automated delinquent-employer reporting/dashboards.",
+    "prov": [
+      {
+        "decision": "carry PROC-4/5, BR-12/13/14, DE-4/5/6 (§1); C-4 cosmetic step-lettering normalization; EN-3/4/6/7/9/15",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-4/5/BR-12/13/14/DE-4/5/6; 2c C-4; 2d EN-3/4/6/7/9/15"
+      }
+    ],
+    "emits": [
+      "T-REC3"
+    ],
+    "data": [
+      {
+        "e": "dm_case",
+        "ops": "R"
+      },
+      {
+        "e": "dm_notice",
+        "ops": "CRU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Debt is monitored/categorized along: contribution & interest; employer vs self-employed; single vs multiple cases; large vs small; current vs prior years; underpayment vs non-payment; government vs private; over-60 self-employed; defunct employers; untraceable defaulters.",
+        "ref": "BR-12 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "Definitions: 'Underpayment' = contributions paid at an incorrect (lower) amount; 'Non-payment' = no contributions paid for weeks/months actually worked.",
+        "ref": "BR-13 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "Recovery escalation order: (A) Demand Notice → (B) Reminder Notice → (C) Final Demand Notice (states legal action may follow) → (D) Debt Analyst visits the defaulter → (E) Compliance campaigns. [C-4: source lettering A,B,C,—,E with a reused 'C' NORMALIZED to A/B/C/D/E cosmetically — no rule-content change.]",
+        "ref": "BR-14 (02_certified.md §1 auto; carry) / C-4 (2c, cosmetic)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-3, new-from-intent): capture a 'notice served date' at physical service and drive Reminder/Final-Demand timing off it. ENHANCEMENT (EN-4, new-from-intent): layer behaviourally-framed multichannel SMS/email reminders on the notice sequence. ENHANCEMENT (EN-7, new-from-standard): make grace-period and second-escalation-notice timing admin-configurable (must respect SME-certified BR-1/BR-2 values, not override them).",
+        "ref": "EN-3/EN-4/EN-7 (04_enhancements.md; E-11/E-12-13/E-20)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-6, new-from-intent): auto-generate the delinquent/indebted-employer listing from case data, excluding blocked inactivity periods. ENHANCEMENT (EN-9, new-from-standard): operational arrears dashboard for Compliance. ENHANCEMENT (EN-15, new-from-intent): report prior-arrears payments in two explicit categories (established non/under-payment vs direct payments).",
+        "ref": "EN-6/EN-9/EN-15 (04_enhancements.md; E-15-16/E-19/E-2)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_AGREE",
+    "name": "Negotiate & record an installment agreement",
+    "capability": "C_AGREE",
+    "kind": "journey",
+    "trigger": "Debtor engages to settle by installments",
+    "system": "core",
+    "trace": "PROC-6/10/11; BR-17/18/19/28/29",
+    "mode": "to-be",
+    "desc": "Agreement Committee determines inactivity (BR-17), offers full-payment or installments (BR-18); non-settlement leads to legal action (BR-19). The agreement is recorded in NIMS (CN_4700, DE-18) with fields per BR-28, the NP linkage formula per BR-29 (SME-cert), an AGLE agreement no. (DE-3) generated against the Promissory Note (DE-7), and approved (BR-27).",
+    "prov": [
+      {
+        "decision": "carry PROC-6/10/11, BR-17/18/19/27/28, DE-3/7/18 (§1); BR-29 carry (SME-cert)",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-6/10/11/BR-17/18/19/27/28/DE-3/7/18; 2a BR-29"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "dm_agreement",
+        "ops": "CRU"
+      },
+      {
+        "e": "dm_case",
+        "ops": "RU"
+      },
+      {
+        "e": "dm_notice",
+        "ops": "C"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "The Agreement Committee determines whether a debt period is classified 'inactive', drawing on Debt Recovery Manager input, Inspector reports, debtor evidence, or NIS records.",
+        "ref": "BR-17 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "The Committee offers two repayment options: (1) full payment of outstanding debt, or (2) repayment by installments; terms negotiated. Debtors who settle by neither face legal action.",
+        "ref": "BR-18/BR-19 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "Agreement fields: debt period, agreement amount (from the Promissory Note), installment first/last dates, installment amount, adjustment already paid, status Active/Closed.",
+        "ref": "BR-28 (02_certified.md 2a; carry)"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] The Non/Under-Payment number tied to an agreement records: initial sum owed, initial payment (underpayments only), and total owed = initial owed − initial payment.",
+        "ref": "BR-29 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "Approval: verify against schedules, enter 'A' then 'US', print the Demand Notice.",
+        "ref": "BR-27 (02_certified.md §1 auto; carry)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_WAIVER",
+    "name": "Decide an interest waiver",
+    "capability": "C_WAIVER",
+    "kind": "journey",
+    "trigger": "Debtor requests an interest waiver for non-deliberate error",
+    "system": "core",
+    "trace": "BR-10/11; REG-4; EN-8",
+    "mode": "to-be",
+    "desc": "Decide interest waivers under s.44(4) / REG-4: the Board may waive/redetermine for non-deliberate error (BR-10); requests go to the Chairman, with a subcommittee deciding where the amount is ≤ $250,000 (BR-11). Enhancement EN-8 implements a structured, audit-trailed recommend→approve workflow.",
+    "prov": [
+      {
+        "decision": "carry BR-10/11, REG-4 (SME-cert); new-from-standard EN-8",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-10/11/REG-4; 2d EN-8"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "dm_case",
+        "ops": "RU"
+      },
+      {
+        "e": "dm_parameter",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] The Board may waive chargeable interest, or set/redetermine the rate, if the delay in paying contributions was caused by error and was not a deliberate act (Cap. 36:01 s.44(4)).",
+        "ref": "BR-10 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] Interest-waiver requests are addressed to the Chairman of the National Insurance Board; if the amount is $250,000.00 or less, a subcommittee reviews and decides. Certify the $250k threshold.",
+        "ref": "BR-11 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "regulation",
+        "text": "[NEEDS SME CERTIFICATION] Cap. 36:01 s.44(4) — Board's discretion to waive/redetermine interest. Quote unverified against the Act; Legal Advisor certification.",
+        "ref": "REG-4 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-8, new-from-standard): implement the waiver decision as a structured, system-tracked recommend→Board/GM approval→recorded decision workflow with a full audit trail on the case record. The exact approval chain (Board vs GM-in-absence) needs SME confirmation and ties to BR-10/BR-11.",
+        "ref": "EN-8 (04_enhancements.md; ISSA SQ G29; E-18 inferred/draft)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_COURT",
+    "name": "Pursue court action & enforce judgment",
+    "capability": "C_COURT",
+    "kind": "journey",
+    "trigger": "Debt unsettled after notices/agreement",
+    "system": "core",
+    "trace": "PROC-7; BR-20/21/30..35",
+    "mode": "to-be",
+    "desc": "Pursue court action (PROC-7): triggers (BR-20), offset block (BR-21), pre-filing investigation + in-person service (BR-30), Plaint filing via GM + fee (BR-31, SME-cert), service of Plaint/Summons (BR-32), hearing/trial/judgment/appeal (BR-33/34), Writ of Execution enforcement (BR-35, SME-cert). Enhancement EN-5 adds structured court-date/visit fields and a Guyana Judiciary CCMS / e-Litigation interface.",
+    "prov": [
+      {
+        "decision": "carry PROC-7, BR-20/21/30/32/33/34, DE-9/10/11 (§1/§2a), BR-31/35 (SME-cert); new-from-intent EN-5",
+        "file": "05_decision_log.md",
+        "locator": "§1 PROC-7/DE-9/10/11/BR-21; 2a BR-20/30/31/32/33/34/35; 2d EN-5"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "dm_courtinstrument",
+        "ops": "CRU"
+      },
+      {
+        "e": "dm_case",
+        "ops": "RU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Court action is triggered when: contributions remain unpaid for periods with seized (impounded) wage records; no Promissory Note was submitted for installment payments; or the debtor has not complied with an existing agreement.",
+        "ref": "BR-20 (02_certified.md 2a; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "Court action prevents a debtor from using current-period payments to offset previously established debt.",
+        "ref": "BR-21 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "Pre-filing investigation must establish legal standing/evidence; a Senior Debt Analyst supervises the Final Demand/Reminder; a Debt Analyst serves both in person, requests registration proof + receipts/schedules, and encourages payment or an agreement before litigation.",
+        "ref": "BR-30 (02_certified.md 2a; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] NIS (Plaintiff) drafts and files a Plaint (without oath, following Legal Advisor precedent, submitted through the GM) with the Magistrate's Court and pays the filing fee; the Plaint states category, total owed, period and contributions/interest due.",
+        "ref": "BR-31 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "The Plaint and Summons must be served per legal requirements; a Debt Analyst accompanies the Court Bailiff to identify the Defendant; improper/non-service may invalidate proceedings.",
+        "ref": "BR-32 (02_certified.md 2a; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "If the Defendant settles before the hearing and does not attend, NIS notifies the Court and withdraws; if the Defendant neither settles nor attends after proper service, the matter proceeds in absence. Otherwise the case proceeds to trial before the Magistrate, who issues judgment; either party may appeal to the Full Court of the High Court.",
+        "ref": "BR-33/BR-34 (02_certified.md 2a; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] If the Defendant does not voluntarily pay after judgment, NIS may file for a Writ of Execution to seize property up to the debt value (excluding tools/implements of trade), coordinated peacefully among Plaintiff, Court Bailiff and Police; if the Defendant pays after levy proceedings begin, they must also cover the associated costs.",
+        "ref": "BR-35 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-5, new-from-intent): capture court hearing dates and inspector court-visit reporting as structured case fields, and evaluate an electronic interface to Guyana's own Judiciary systems (Magistrates' Court CCMS / Supreme Court e-Litigation portal). Phase the field capture ahead of the integration.",
+        "ref": "EN-5 (04_enhancements.md; Guyana Judiciary CCMS + e-Litigation; E-14)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_PAY",
+    "name": "Receipt payment & clear the case",
+    "capability": "C_PAY",
+    "kind": "journey",
+    "trigger": "Payment received against a debt or period",
+    "system": "payments",
+    "trace": "BR-22/23; DE-12; EN-1/2",
+    "mode": "to-be",
+    "desc": "Receipt payments (direct receipt vs Without-Prejudice Receipt, BR-22, DE-12), assign them, and record 'other payment' where the case is not yet entered (BR-23). Enhancement EN-2 adds a duplicate check at entry; EN-1 auto-clears/closes a case once fully-covering payments post.",
+    "prov": [
+      {
+        "decision": "carry BR-22/23, DE-12 (§1); new-from-intent EN-1/EN-2",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-22/23/DE-12; 2d EN-1/EN-2"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "dm_receipt",
+        "ops": "CRU"
+      },
+      {
+        "e": "dm_case",
+        "ops": "RU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Direct-payment receipts (printed NIMS receipt) are used for direct payments; a 'Without Prejudice Receipt' is used for payments against Non/Under-payment cases.",
+        "ref": "BR-22 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "Payments for a case already entered are immediately assigned to the record; payments for a case not yet entered are recorded as 'other payment' against the owed period until the case is entered, the debt paid off, and the case closed.",
+        "ref": "BR-23 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-2, new-from-intent): when a payment is about to be entered for a period already covered by a direct payment or another non-payment case, a duplicate-check pop-up asks the cashier whether to proceed.",
+        "ref": "EN-2 (04_enhancements.md; ISSA SQ G13; E-4/E-10)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-1, new-from-intent): the system automatically updates/clears/closes a non-payment or underpayment case once fully-covering payments post, instead of the case staying open after settlement.",
+        "ref": "EN-1 (04_enhancements.md; ISSA SQ G31; E-9)"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Auto-clear the case on full settlement",
+        "actor": "System",
+        "system": "casemgmt",
+        "in": "Posted payments vs owed",
+        "out": "Case closed",
+        "rules": [
+          {
+            "type": "policy",
+            "text": "EN-1: once posted payments fully cover the case, the system closes it automatically (as-is BR-23 leaves it open).",
+            "ref": "EN-1/BR-23"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P_GOV",
+    "name": "Govern debt data, screens, parameters & the interest-rate reference",
+    "capability": "C_GOV",
+    "kind": "supporting",
+    "trigger": "Ongoing data/parameter governance",
+    "system": "core",
+    "trace": "DE-14..22; BR-9/15/16; EN-7/10/11",
+    "mode": "to-be",
+    "desc": "Govern the debt data model and NIMS screen codes, the contribution rates/ceiling parameters (BR-15/16, SME-cert), and the interest-rate reference. HOLDS UNRESOLVED, pending SME: the interest-RATE value (BR-9 / GAP-4, HIGH-STAKES) and the SE screen-36 code (DE-15 / C-2). Enhancements: dated/versioned rate publication with NO value (EN-11); admin-configurable timing (EN-7); automated compliance-certificate status check (EN-10).",
+    "prov": [
+      {
+        "decision": "carry DE-14..22, BR-15/16 (SME-cert); BR-9/DE-15 UNRESOLVED; new-from-standard EN-7/EN-11; new-from-intent EN-10",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-16..22; C-1 DE-14; C-2 DE-15; 2a BR-15/16; 2a BR-9 defer; 2d EN-7/10/11"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "dm_parameter",
+        "ops": "CRU"
+      },
+      {
+        "e": "dm_screen",
+        "ops": "RU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] Contribution rates referenced by DMU for debt calculation: employer scheme total 14% (5.6% employee / 8.4% employer); self-employed 12.5% of actual wages, subject to a ceiling.",
+        "ref": "BR-15 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] Insurable earnings ceiling, effective 1 Jan 2020: monthly $256,800→$280,000; weekly $59,262→$64,615; stated in effect as of June 2026. Ties into the cross-capability ceiling confusion flagged for the Weaver — not resolved here.",
+        "ref": "BR-16 (02_certified.md 2a; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "DE-14 canonical screen code = EQ_1031 (Registration/Business Address, screen 31), HUMAN-CORRECTED via Contradiction C-1: D1 uses EQ_1031 ×3 and D4 confirms; the D3 'EQ_2031'/'EQ_31' variants are recorded as a near-certain mis-keying, NOT merged. Confirm with NIMS/SME.",
+        "ref": "DE-14 / C-1 (05_decision_log.md 2a/2c; change → EQ_1031)"
+      },
+      {
+        "type": "policy",
+        "text": "OPEN — NOT BUILT AS A VALUE: interest RATE (BR-9 / GAP-4, HIGH-STAKES). The parameter register HOLDS the rate as unresolved pending SME — it will store whichever value the Finance Controller/SME certifies and asserts none today. Blocks BR-2/BR-5/BR-8 from 'fully resolved'.",
+        "ref": "BR-9 / GAP-4 (05_decision_log.md 2a/2b; defer — needs SME)",
+        "open": "BR-9 / GAP-4 — interest RATE value UNRESOLVED, HIGH-STAKES"
+      },
+      {
+        "type": "policy",
+        "text": "OPEN — NOT RESOLVED: SE screen-36 code (DE-15 / C-2, IP_1036 vs EQ_1036), defer — needs SME; held pending NIMS/SME confirmation, not guessed.",
+        "ref": "DE-15 / C-2 (05_decision_log.md 2a/2c; defer — needs SME)",
+        "open": "C-2 — SE screen-36 code UNRESOLVED"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-11, new-from-standard): publish the applicable interest rate as a dated, versioned reference (whatever value the Finance Controller sets under BR-9/REG-3). This benchmarks the publication/versioning DISCIPLINE ONLY — it proposes NO rate value and leaves BR-9 where it is (defer — needs SME).",
+        "ref": "EN-11 (04_enhancements.md; GOV.UK HMRC rate table; S-1 absence)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-7, new-from-standard): admin-configurable grace-period and second-escalation-notice timing — must respect the SME-certified BR-1/BR-2 values, not override them.",
+        "ref": "EN-7 (04_enhancements.md; ISSA ICT; E-20 inferred/draft)"
+      },
+      {
+        "type": "policy",
+        "text": "ENHANCEMENT (EN-10, new-from-intent): automate the Compliance-certificate eligibility check against debt-management case/court status as a real-time system query. Cross-capability edge (compliance↔debt) — a candidate the Weaver may reconcile.",
+        "ref": "EN-10 (04_enhancements.md; GovStack/X-Road; E-17; S-2)"
+      }
+    ],
+    "steps": []
+  }
+];
+const SYSTEMS = {
+  "nims": {
+    "name": "NIMS — National Insurance Management System (legacy 4GL; Master Menu opt 14 = Debt Management) — SYS-1, source of DE-14..DE-22",
+    "abbr": "NIMS",
+    "type": "legacy"
+  },
+  "core": {
+    "name": "NIS target debt-management core domain services",
+    "abbr": "CORE",
+    "type": "core"
+  },
+  "casemgmt": {
+    "name": "Debt case management + status/lifecycle (EN-1 auto-clear, EN-9 arrears dashboard)",
+    "abbr": "CASE",
+    "type": "core"
+  },
+  "notify": {
+    "name": "Notification hub (SMS/mobile + email) — served-date-driven reminders (EN-3/EN-4/EN-12)",
+    "abbr": "NOTIFY",
+    "type": "core"
+  },
+  "rulesengine": {
+    "name": "Rules/parameter engine — interest-rate register (EN-11, HOLDS BR-9 UNRESOLVED), configurable timing (EN-7), rates/ceiling — candidate reuse of a shared cross-cutting engine, resolved by the Weaver",
+    "abbr": "RULES",
+    "type": "core"
+  },
+  "interop": {
+    "name": "Interoperability / data-exchange layer — Guyana Judiciary CCMS + e-Litigation (EN-5), compliance-certificate status check (EN-10)",
+    "abbr": "INTEROP",
+    "type": "external"
+  },
+  "payments": {
+    "name": "Payment receipting & posting (direct vs Without-Prejudice receipts)",
+    "abbr": "PAY",
+    "type": "core"
+  },
+  "officeapp": {
+    "name": "NIS local-office / in-person channel (as-is intake, service of notices)",
+    "abbr": "OFFICE",
+    "type": "channel"
+  },
+  "mdm": {
+    "name": "Master data management (employer / self-employed debtor reference) — cross-capability boundary with registration/contributions, resolved by the Weaver",
+    "abbr": "MDM",
+    "type": "core"
+  }
+};
+const DATA = [
+  {
+    "id": "dm_debtor",
+    "name": "Debtor reference (employer / self-employed)",
+    "master": "mdm",
+    "desc": "Reference to the employer (ACT-16) or self-employed person (ACT-17) a debt case is against. CROSS-CAPABILITY BOUNDARY — the Weaver resolves the shared entity against the canonical registration/contributions Employer/Self-Employed by official code, NOT within debt-management. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry ACT-16/ACT-17 (§1 batch); Weaver resolves shared entity",
+        "file": "02_certified.md",
+        "locator": "ACT-16 (D3); ACT-17 (D4)"
+      }
+    ]
+  },
+  {
+    "id": "dm_case",
+    "name": "Debt case record (non-payment / underpayment)",
+    "master": "casemgmt",
+    "desc": "The non-payment/underpayment debt case tracked through establishment, entry, approval, recovery, agreement, court and payment. Folds the NPGLE employer case no. (DE-1), NPGLS self-employed case no. (DE-2), and the Presumptive Debt Report (DE-13). Extended with auto-clear-on-settlement (EN-1). The interest component of any amount depends on the UNRESOLVED BR-9 rate. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-1/DE-2/DE-13 (§1 batch); new-from-intent EN-1 auto-clear",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-1/DE-2/DE-13; 2d EN-1"
+      }
+    ]
+  },
+  {
+    "id": "dm_agreement",
+    "name": "Installment agreement record",
+    "master": "core",
+    "desc": "Installment-agreement record — folds the AGLE agreement no. (DE-3), the Promissory Note (DE-7) and the Non/Under Payments Agreements screen CN_4700 (DE-18). Holds agreement fields (BR-28) and the NP linkage total owed = initial owed − initial payment (BR-29, NEEDS SME CERTIFICATION). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-3/DE-7/DE-18 (§1 batch); supports BR-28/BR-29 (§2a)",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-3/DE-7/DE-18; 2a BR-28/BR-29"
+      }
+    ]
+  },
+  {
+    "id": "dm_notice",
+    "name": "Recovery notice (Demand / Reminder / Final Demand)",
+    "master": "core",
+    "desc": "The recovery notice sequence — Demand Notice (DE-4), Reminder Notice (DE-5), Final Demand Notice (DE-6). No official form codes in source (GAP-13, kept as code: —, not invented). Extended with a captured 'notice served date' (EN-3) driving reminder timing, and multichannel delivery (EN-4). Supports broken-period generation (EN-13). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-4/DE-5/DE-6 (§1 batch); GAP-13 no code (carry, not invented); new-from-intent EN-3/EN-4/EN-13",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-4/DE-5/DE-6; 2b GAP-13; 2d EN-3/EN-4/EN-13"
+      }
+    ]
+  },
+  {
+    "id": "dm_courtinstrument",
+    "name": "Court instrument (Plaint / Summons / Writ of Execution)",
+    "master": "core",
+    "desc": "Court-issued instruments — Plaint (DE-9), Summons (DE-10), Writ of Execution (DE-11). These are court-issued, not NIS-controlled numbered forms (GAP-13, code: —). Extended with structured court hearing-date / court-visit-report fields and a candidate Judiciary CCMS / e-Litigation interface (EN-5). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-9/DE-10/DE-11 (§1 batch); GAP-13 no code; new-from-intent EN-5 court-date fields/interface",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-9/DE-10/DE-11; 2b GAP-13; 2d EN-5"
+      }
+    ]
+  },
+  {
+    "id": "dm_receipt",
+    "name": "Payment receipt (direct / Without-Prejudice)",
+    "master": "payments",
+    "desc": "Payment receipt — printed NIMS direct-payment receipt vs Without-Prejudice Receipt (DE-12) for payments against Non/Under-payment cases (BR-22/BR-23). Duplicate-check at entry (EN-2). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-12 (§1 batch); supports BR-22/BR-23; new-from-intent EN-2",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-12; 2d EN-2"
+      }
+    ]
+  },
+  {
+    "id": "dm_inspectormemo",
+    "name": "Inspector's Memo",
+    "master": "core",
+    "desc": "The Inspector's Memo (DE-8) used at pre-entry verification (registration/address match; received date = memo debt-management stamp). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-8 (§1 batch); supports BR-24/BR-25",
+        "file": "01_asis.md",
+        "locator": "DE-8 (D3 step 3; D4 step 3)"
+      }
+    ]
+  },
+  {
+    "id": "dm_screen",
+    "name": "NIMS Debt Management screen register",
+    "master": "nims",
+    "desc": "Register of the NIMS screens used in debt-management: Registration/Business Address EQ_1031 (DE-14 — canonical, human-corrected per C-1; D3 'EQ_2031'/'EQ_31' recorded as a mis-keying, not merged), Notes EQ_2036 (DE-16) / EQ_1035 (DE-17), Arrears CN_4327A (DE-19), Documents CN_4327B (DE-20), Debt Maintenance CN_7327 (DE-21), verify-no-payment EQ_1046/EQ_1051 (DE-22). OPEN: the SE screen-36 code (DE-15 / C-2, IP_1036 vs EQ_1036) is UNRESOLVED — held, not built to a single value. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-16/17/19/20/21/22 (§1); DE-14 change → EQ_1031 (C-1); DE-15 defer — needs SME (C-2, open)",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-16/17/19/20/21/22; 2a/C-1 DE-14; 2a/C-2 DE-15 defer"
+      }
+    ]
+  },
+  {
+    "id": "dm_parameter",
+    "name": "Debt parameter register (interest rate / rates / ceiling / timing)",
+    "master": "rulesengine",
+    "desc": "Versioned, effective-dated register of debt parameters: contribution rates (BR-15) and insurable-earnings ceiling (BR-16), both NEEDS SME CERTIFICATION; configurable grace/escalation timing (EN-7); and the interest-rate reference. HOLDS AS UNRESOLVED, pending SME: the interest-RATE value (BR-9 / GAP-4, HIGH-STAKES) — the register stores whichever value an SME certifies and asserts none today. Dated/versioned publication discipline per EN-11 (no value proposed). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-15/BR-16 (SME-cert); BR-9 held UNRESOLVED (defer — needs SME); new-from-standard EN-7/EN-11",
+        "file": "05_decision_log.md",
+        "locator": "2a BR-15/BR-16; 2a BR-9 defer; 2b GAP-4; 2d EN-7/EN-11"
+      }
+    ]
+  }
+];
+/* __MODEL_END__ */
+
+/* ===========================================================================
+   =========================  RENDERING ENGINE  ==============================
+   No requirement-specific content below this line.
+   =========================================================================== */
+
+const ICONS = {
+  person   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>',
+  briefcase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg>',
+  shield   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>',
+  scales   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M6 7l6-2 6 2M6 7l-2.5 6a3 3 0 0 0 5 0L6 7Zm12 0-2.5 6a3 3 0 0 0 5 0L18 7Z"/></svg>',
+  clipboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6H9V4.5ZM9 11h6M9 15h4"/></svg>',
+  tap      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v6m0-1.5a1.6 1.6 0 0 1 3.2 0v1.5m0-1a1.6 1.6 0 0 1 3.2 0v3.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-4.3-2.5L5 16"/></svg>',
+  bolt     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h5L11 21l8-10.5h-5L13 3Z"/></svg>',
+  clock    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>',
+  gear     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 4v2m0 12v2M4 12h2m12 0h2M6.3 6.3l1.4 1.4m8.6 8.6 1.4 1.4m0-11.4-1.4 1.4M7.7 16.3l-1.4 1.4"/></svg>',
+  arrow    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>',
+};
+const RULE_STYLE = {
+  validation :{c:'#9A5A12', bg:'#FBE9D9', bd:'#ECC79B'},
+  eligibility:{c:'#127C5A', bg:'#E6F4EC', bd:'#BFE3D4'},
+  routing    :{c:'#235C97', bg:'#E8F0F9', bd:'#BBD3EE'},
+  derivation :{c:'#0E7490', bg:'#E3F3F7', bd:'#B8DFE9'},
+  calculation:{c:'#0E7490', bg:'#E3F3F7', bd:'#B8DFE9'},
+  policy     :{c:'#6250A5', bg:'#EEEBF8', bd:'#CFC7EC'},
+};
+const FUL_LABEL = {exp:'Experience', ret:'Retrieve', per:'Persist'};
+
+/* ---------- lookups & graph ---------- */
+const byId = (arr)=>Object.fromEntries(arr.map(x=>[x.id,x]));
+const CAPS = (typeof CAPABILITIES!=='undefined'&&CAPABILITIES)?CAPABILITIES:[];
+const P = byId(PERSONAS), J = byId(JOURNEYS), T = byId(TOUCHPOINTS), PR = byId(PROCESSES), D = byId(DATA), C = byId(CAPS);
+
+/* Normalize: capability + steps may arrive inline (generated data) or via the
+   bundled example's side-maps. After this, every process has p.capability and
+   p.steps, and every step has a rules array. */
+PROCESSES.forEach(p=>{
+  if(!p.capability && typeof PROC_CAPABILITY!=='undefined') p.capability = PROC_CAPABILITY[p.id];
+  if(!p.steps && typeof PROC_STEPS!=='undefined') p.steps = PROC_STEPS[p.id];
+  p.steps = p.steps || [];
+  p.steps.forEach(s=>{ s.rules = s.rules || []; });
+});
+
+const K = (type,id)=>type+':'+id;
+
+const EDGES = []; // {from,to,rel,ops?} — direction = downstream
+JOURNEYS.forEach(j=>EDGES.push({from:K('persona',j.persona), to:K('journey',j.id), rel:'pj'}));
+TOUCHPOINTS.forEach(t=>{
+  EDGES.push({from:K('journey',t.journey), to:K('tp',t.id), rel:'jt'});
+  (t.triggers||[]).forEach(p=>EDGES.push({from:K('tp',t.id), to:K('proc',p), rel:'tp'}));
+  /* touchpoint -invokes-> capability, derived from the processes it triggers */
+  const caps=new Set((t.triggers||[]).map(pid=>PR[pid]&&PR[pid].capability).filter(Boolean));
+  caps.forEach(cid=>{ if(C[cid]) EDGES.push({from:K('tp',t.id), to:K('cap',cid), rel:'tc'}); });
+});
+PROCESSES.forEach(p=>{
+  if(p.capability && C[p.capability]) EDGES.push({from:K('cap',p.capability), to:K('proc',p.id), rel:'cp'});
+  EDGES.push({from:K('proc',p.id), to:K('system',p.system), rel:'ps'});
+  /* optional d.journeys scopes a shared process's data edge to the journeys
+     that actually touch that entity (see data-contract.md) */
+  (p.data||[]).forEach(d=>EDGES.push({from:K('proc',p.id), to:K('data',d.e), rel:'pd', ops:d.ops, journeys:d.journeys||null}));
+  (p.emits||[]).forEach(t=>EDGES.push({from:K('proc',p.id), to:K('tp',t), rel:'emit'}));
+});
+DATA.forEach(d=>EDGES.push({from:K('data',d.id), to:K('system',d.master), rel:'ds'}));
+
+const OUT = {}, IN = {};
+EDGES.forEach(e=>{(OUT[e.from]=OUT[e.from]||[]).push(e);(IN[e.to]=IN[e.to]||[]).push(e);});
+
+function closure(k){
+  /* A capability can be realized by several processes (e.g. a shared
+     approve/issue process alongside a per-journey case-tracking process).
+     Without special-casing, highlighting one journey's touchpoint would
+     cascade THROUGH that shared capability into every OTHER process
+     realizing it — including processes triggered by unrelated personas —
+     lighting up other journeys' cards that have nothing to do with the
+     selection. A capability node is only allowed to cascade to its
+     realizing processes (forward) or invoking touchpoints (backward) when
+     the capability itself is the thing selected; reached along the way,
+     it lights up (so "this touchpoint invokes this capability" still
+     shows) but does not fan out further. */
+  const isCapRoot = k.startsWith('cap:');
+
+  /* Journey-scoped data edges (edge.journeys, from a data item's optional
+     `journeys` list) are the same idea for shared PROCESSES: one process
+     serving several journeys (e.g. a common account-creation process) whose
+     data touch depends on which journey invoked it. A selection rooted in a
+     journey, touchpoint or persona only follows a scoped edge if its journey
+     context intersects the edge's list; selecting the process itself still
+     shows every edge. */
+  let ctx = null; // Set of journey ids the selection implies; null = unscoped
+  if(k.startsWith('journey:')) ctx = new Set([k.slice(8)]);
+  else if(k.startsWith('tp:')){ const t=T[k.slice(3)]; if(t) ctx = new Set([t.journey]); }
+  else if(k.startsWith('persona:')) ctx = new Set(JOURNEYS.filter(j=>j.persona===k.slice(8)).map(j=>j.id));
+  const inCtx = js => !ctx || js.some(j=>ctx.has(j));
+
+  const lit = new Set([k]);
+  let q=[k];
+  while(q.length){
+    const n=q.pop();
+    (OUT[n]||[]).forEach(e=>{
+      if(e.journeys && !inCtx(e.journeys))return;
+      if(lit.has(e.to))return;
+      lit.add(e.to);
+      if(e.to.startsWith('cap:')&&!isCapRoot)return;
+      q.push(e.to);
+    });
+  }
+  /* Backward walk carries a journey constraint: crossing a scoped data edge
+     (entity ← process) restricts the rest of that path to the edge's
+     journeys, so selecting a data entity lights only the journeys that
+     actually touch it. null = unconstrained; a node revisited on a wider
+     path is re-expanded (constraints only ever widen, so this terminates). */
+  /* Note: the backward walk starts UNCONSTRAINED even when ctx is set — the
+     journey context governs which data edges the selection reaches forward;
+     it must not stop a reached node (e.g. an emitted notification) from
+     showing the other journeys that legitimately produce it. */
+  const anc=new Map([[k,null]]);
+  q=[{n:k,c:null}];
+  while(q.length){
+    const {n,c}=q.pop();
+    (IN[n]||[]).forEach(e=>{
+      let nc;
+      if(e.journeys){
+        nc = c ? new Set(e.journeys.filter(j=>c.has(j))) : new Set(e.journeys);
+        if(!nc.size)return;
+      }else nc = c;
+      if(e.rel==='tp' && nc){ const t=T[e.from.slice(3)]; if(t && !nc.has(t.journey))return; }
+      if(e.rel==='jt' && nc && !nc.has(e.from.slice(8)))return;
+      if(anc.has(e.from)){
+        const prev=anc.get(e.from);
+        if(prev===null)return;                       // already fully expanded
+        if(nc!==null && [...nc].every(j=>prev.has(j)))return; // nothing new
+        nc = nc===null ? null : new Set([...prev,...nc]);
+      }
+      anc.set(e.from,nc); lit.add(e.from);
+      if(e.from.startsWith('cap:')&&!isCapRoot)return;
+      q.push({n:e.from,c:nc});
+    });
+  }
+  return lit;
+}
+
+/* ---------- meta copy ---------- */
+document.getElementById('m-eyebrow').textContent=META.eyebrow;
+document.getElementById('m-title').textContent=META.title;
+document.getElementById('m-lede').textContent=META.lede;
+document.getElementById('m-takeaway').innerHTML=META.takeaway;
+document.getElementById('m-foot').textContent=META.foot;
+
+/* ---------- render map ---------- */
+const esc = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+document.getElementById('n-personas').innerHTML = PERSONAS.map(p=>
+  `<div class="node persona${p.ext?' ext':''}" data-k="${K('persona',p.id)}" style="color:var(--ink)">
+     <span class="pi">${ICONS[p.icon]||ICONS.person}</span>
+     <span><span class="pn">${esc(p.name)}</span><span class="pr">${esc(p.role)}</span></span>
+   </div>`).join('');
+
+document.getElementById('n-journeys').innerHTML = JOURNEYS.map(j=>{
+  const tps = TOUCHPOINTS.filter(t=>t.journey===j.id).sort((a,b)=>a.seq-b.seq).map(t=>{
+    const fuls=(t.ful||[]).map(f=>`<span class="mini ${f}">${f==='exp'?'E':f==='ret'?'R':'P'}</span>`).join('');
+    return `<div class="node tp ${t.init==='user'?'u':'s'}" data-k="${K('tp',t.id)}">
+      <div class="toprow"><span class="seq">${t.seq}</span><span class="init">${t.init==='user'?ICONS.tap+' User':ICONS.bolt+' System'}</span></div>
+      <div class="tn">${esc(t.name)}</div>
+      <div class="meta"><span class="mini ch">${esc(t.channel)}</span>${fuls}${t.sla?'<span class="mini sla">SLA</span>':''}</div>
+    </div>`;
+  }).join('');
+  return `<div class="jgroup">
+    <div class="node journey" data-k="${K('journey',j.id)}">
+      <div class="jn">${esc(j.name)} <span class="trace">· ${esc(j.trace||'')}</span></div>
+      <div class="jo">Persona: <b>${esc(P[j.persona].name)}</b> · Outcome: ${esc(j.outcome)}</div>
+    </div>
+    <div class="jtps">${tps}</div>
+  </div>`;
+}).join('');
+
+const REUSE_LABEL={core:'Core product', client:'Client-specific', country:'Country-specific'};
+(function(){
+  if(!CAPS.length){document.getElementById('L3').style.display='none';return;}
+  const doms=[];
+  CAPS.forEach(c=>{ if(!doms.includes(c.domain)) doms.push(c.domain); });
+  document.getElementById('n-caps').innerHTML = doms.map(dom=>{
+    const cards=CAPS.filter(c=>c.domain===dom).map(c=>{
+      const n=PROCESSES.filter(p=>p.capability===c.id).length;
+      return `<div class="node cap" data-k="${K('cap',c.id)}">
+        <div class="cn">${esc(c.name)}</div>
+        <div class="cmeta"><span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span><span class="mini capb">${n} process${n===1?'':'es'}</span><span class="trace">${esc(c.trace||'')}</span></div>
+      </div>`;
+    }).join('');
+    return `<div class="capdom"><div class="dh">${esc(dom)}</div>${cards}</div>`;
+  }).join('');
+})();
+
+function procCard(p){
+  return `<div class="node proc" data-k="${K('proc',p.id)}">
+    <div class="pn">${esc(p.name)}</div>
+    <div class="ptr">${p.kind==='independent'?ICONS.clock:ICONS.bolt}<span>${esc(p.trigger)}</span></div>
+    <div class="meta"><span class="mini sysb">${esc(SYSTEMS[p.system].abbr)}</span><span class="mini rules">${p.rules.length} rule${p.rules.length===1?'':'s'}</span>${p.sla?'<span class="mini sla">SLA</span>':''}<span class="trace">${esc(p.trace||'')}</span></div>
+  </div>`;
+}
+document.getElementById('n-procs').innerHTML =
+  `<div class="pstrip"><div class="sh">${ICONS.gear} Journey-linked processes — triggered by touchpoints</div><div class="nodes">${PROCESSES.filter(p=>p.kind!=='independent').map(procCard).join('')}</div></div>
+   <div class="pstrip ind"><div class="sh">${ICONS.clock} Independent processes — scheduled / event-driven; dashed arrows show the notifications they emit into journeys</div><div class="nodes">${PROCESSES.filter(p=>p.kind==='independent').map(procCard).join('')}</div></div>`;
+
+document.getElementById('n-systems').innerHTML = Object.entries(SYSTEMS).map(([id,s])=>
+  `<div class="node system${s.type==='external'?' external':''}" data-k="${K('system',id)}">
+     <span class="sa">${esc(s.abbr)}</span><span class="sn">${esc(s.name)}</span><span class="sk">${esc(s.type)}</span>
+   </div>`).join('');
+
+document.getElementById('n-data').innerHTML = DATA.map(d=>
+  `<div class="node data" data-k="${K('data',d.id)}">
+     <div class="dn">${esc(d.name)}</div><div class="dm">Master: ${esc(SYSTEMS[d.master].abbr)}</div>
+   </div>`).join('');
+
+/* ---------- selection & tracing ---------- */
+const mapwrap=document.getElementById('mapwrap'), flow=document.getElementById('flow'), insp=document.getElementById('insp');
+const allNodes=()=>mapwrap.querySelectorAll('.node');
+let selected=null;
+
+function clearSel(){
+  selected=null;
+  allNodes().forEach(n=>n.classList.remove('lit','dim','sel'));
+  flow.innerHTML=''; renderInspEmpty();
+}
+function select(k){
+  selected=k;
+  const lit=closure(k);
+  allNodes().forEach(n=>{
+    const nk=n.dataset.k;
+    n.classList.toggle('lit',lit.has(nk));
+    n.classList.toggle('dim',!lit.has(nk));
+    n.classList.toggle('sel',nk===k);
+  });
+  drawEdges(lit); renderInsp(k);
+}
+mapwrap.addEventListener('click',e=>{
+  const n=e.target.closest('.node');
+  if(!n){clearSel();return;}
+  e.stopPropagation();
+  const k=n.dataset.k;
+  (selected===k)?clearSel():select(k);
+});
+insp.addEventListener('click',e=>{
+  const c=e.target.closest('[data-k]');
+  if(c){select(c.dataset.k); document.querySelector(`.mapwrap .node[data-k="${CSS.escape(c.dataset.k)}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});}
+});
+
+/* ---------- edge drawing ---------- */
+const EDGE_STYLE={
+  pj  :{c:'#8195A4',w:1.5,dash:''},
+  tp  :{c:'#235C97',w:1.8,dash:''},
+  tc  :{c:'#0F766E',w:1.7,dash:''},
+  cp  :{c:'#0F766E',w:1.8,dash:''},
+  ps  :{c:'#127C5A',w:1.8,dash:''},
+  pdR :{c:'#0E7490',w:1.6,dash:''},
+  pdW :{c:'#9A5A12',w:1.8,dash:''},
+  ds  :{c:'#8195A4',w:1.3,dash:'3 3'},
+  emit:{c:'#A15C0F',w:1.9,dash:'5 4'},
+};
+function anchor(el,which){
+  const r=el.getBoundingClientRect(), c=mapwrap.getBoundingClientRect();
+  return which==='top' ? {x:r.left-c.left+r.width/2, y:r.top-c.top}
+                       : {x:r.left-c.left+r.width/2, y:r.bottom-c.top};
+}
+function drawEdges(lit){
+  const W=mapwrap.scrollWidth,H=mapwrap.scrollHeight;
+  flow.setAttribute('width',W);flow.setAttribute('height',H);flow.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s='<defs>';
+  const cols={};
+  Object.entries(EDGE_STYLE).forEach(([k,st])=>{
+    if(cols[st.c])return;cols[st.c]=1;
+    s+=`<marker id="ah-${st.c.slice(1)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${st.c}"/></marker>`;
+  });
+  s+='</defs>';
+  EDGES.forEach(e=>{
+    if(e.rel==='jt')return; // containment shown by grouping
+    if(e.rel==='tp'){ const pid=e.to.split(':')[1]; if(PR[pid]&&PR[pid].capability&&C[PR[pid].capability])return; } // routed via capability
+    if(!lit.has(e.from)||!lit.has(e.to))return;
+    const a=mapwrap.querySelector(`.node[data-k="${CSS.escape(e.from)}"]`);
+    const b=mapwrap.querySelector(`.node[data-k="${CSS.escape(e.to)}"]`);
+    if(!a||!b)return;
+    let key=e.rel;
+    if(e.rel==='pd') key=/[CUD]/.test(e.ops||'')?'pdW':'pdR';
+    const st=EDGE_STYLE[key];
+    const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    const downward = rb.top >= ra.top;
+    const p1=anchor(a,downward?'bottom':'top'), p2=anchor(b,downward?'top':'bottom');
+    const dy=Math.max(26,Math.abs(p2.y-p1.y)/2.2)*(downward?1:-1);
+    s+=`<path d="M ${p1.x} ${p1.y} C ${p1.x} ${p1.y+dy}, ${p2.x} ${p2.y-dy}, ${p2.x} ${p2.y}" fill="none" stroke="${st.c}" stroke-width="${st.w}" ${st.dash?`stroke-dasharray="${st.dash}"`:''} marker-end="url(#ah-${st.c.slice(1)})" opacity=".9"/>`;
+  });
+  flow.innerHTML=s;
+}
+window.addEventListener('resize',()=>{ if(selected) requestAnimationFrame(()=>select(selected)); });
+
+/* ---------- inspector ---------- */
+const TYPE_META={
+  persona:{lbl:'Persona',      c:'var(--ink)',  bg:'var(--bg)',      bd:'var(--line)'},
+  journey:{lbl:'Journey',      c:'var(--user)', bg:'var(--user-bg)', bd:'var(--user-bd)'},
+  tp:     {lbl:'Touchpoint',   c:'var(--user)', bg:'var(--user-bg)', bd:'var(--user-bd)'},
+  cap:    {lbl:'Capability',   c:'var(--cap)',  bg:'var(--cap-bg)',  bd:'var(--cap-bd)'},
+  proc:   {lbl:'Process',      c:'var(--proc)', bg:'var(--proc-bg)', bd:'var(--proc-bd)'},
+  system: {lbl:'System',       c:'#fff',        bg:'var(--ink)',     bd:'var(--ink)'},
+  data:   {lbl:'Data entity',  c:'var(--ret)',  bg:'var(--ret-bg)',  bd:'var(--ret-bd)'},
+};
+const REL_LABELS={
+  pj:['Owns journey','Owned by persona'], jt:['Contains touchpoint','Belongs to journey'],
+  tp:['Triggers process','Triggered by touchpoint'],
+  tc:['Invokes capability','Invoked by touchpoint'],
+  cp:['Realized by process','Realizes capability'],
+  ps:['Runs on system','Hosts process'],
+  pd:['Uses data','Used by process'], ds:['Mastered in system','Masters data entity'],
+  emit:['Emits notification','Emitted by process'],
+};
+function nodeName(k){
+  const [t,id]=k.split(':');
+  return t==='persona'?P[id].name : t==='journey'?J[id].name : t==='tp'?T[id].name
+       : t==='cap'?C[id].name : t==='proc'?PR[id].name : t==='system'?SYSTEMS[id].abbr : D[id].name;
+}
+function chipStyle(k){
+  const t=k.split(':')[0], m=TYPE_META[t];
+  return `style="color:${m.c};background:${m.bg};border-color:${m.bd}"`;
+}
+function connsHTML(k){
+  const groups={};
+  (OUT[k]||[]).forEach(e=>{if(e.rel==='jt'&&k.split(':')[0]!=='journey')return;(groups[REL_LABELS[e.rel][0]]=groups[REL_LABELS[e.rel][0]]||[]).push({k:e.to,ops:e.ops,js:e.journeys});});
+  (IN[k]||[]).forEach(e=>{(groups[REL_LABELS[e.rel][1]]=groups[REL_LABELS[e.rel][1]]||[]).push({k:e.from,ops:e.ops,js:e.journeys});});
+  const scopeNote=js=>js?` <span class="trace" title="${esc(js.map(j=>J[j]?J[j].name:j).join(' · '))}">only ${js.map(esc).join(', ')}</span>`:'';
+  const g=Object.entries(groups).map(([lbl,items])=>
+    `<div class="grp"><div class="gl">${lbl}</div><div class="chips">${
+      items.map(it=>`<span class="chip" ${chipStyle(it.k)} data-k="${it.k}">${esc(nodeName(it.k))}${it.ops?`<span class="ops">${it.ops}</span>`:''}${scopeNote(it.js)}</span>`).join('')
+    }</div></div>`).join('');
+  return g?`<div class="sect">Connected — click to navigate</div><div class="conns">${g}</div>`:'';
+}
+function attr(kk,vv){return `<div class="attr"><span class="k">${kk}</span><span class="v">${vv}</span></div>`;}
+function typePill(t){const m=TYPE_META[t];return `<span class="typ" style="color:${m.c};background:${m.bg};border-color:${m.bd}">${m.lbl}</span>`;}
+function rulesHTML(p){
+  if(!p.rules||!p.rules.length)return '';
+  return `<div class="sect">Business rules (${p.rules.length})</div>`+p.rules.map((r,i)=>{
+    const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+    return `<div class="rule" style="border-left-color:${st.c}">
+      <div class="rh"><span class="rid">${p.id}-R${i+1}</span><span class="rt" style="color:${st.c};background:${st.bg};border-color:${st.bd}">${r.type}</span></div>
+      <div class="rx">${esc(r.text)}</div>${r.ref?`<div class="rref">↳ ${esc(r.ref)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function stepsHTML(p){
+  if(!p.steps||!p.steps.length)return '';
+  return `<div class="sect">Process steps (${p.steps.length})</div>`+p.steps.map((s,i)=>{
+    const sr=(s.rules||[]).map(r=>{
+      const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+      return `<div class="srule"><span class="rt" style="color:${st.c};background:${st.bg};border-color:${st.bd}">${r.type}</span>${esc(r.text)}${r.ref?` <span class="trace">${esc(r.ref)}</span>`:''}</div>`;
+    }).join('');
+    const io=[s.in?`in: ${esc(s.in)}`:'',s.out?`out: ${esc(s.out)}`:''].filter(Boolean).join(' → ');
+    return `<div class="step">
+      <div class="sh2"><span class="snum">${i+1}</span><span class="sname">${esc(s.name)}</span></div>
+      <div class="sattr"><b>${esc(s.actor||'—')}</b>${s.system&&SYSTEMS[s.system]?' · '+esc(SYSTEMS[s.system].abbr):''}${io?' · '+io:''}</div>
+      ${sr?`<div class="srules">${sr}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function capPersonas(cid){
+  const ps=new Set();
+  TOUCHPOINTS.forEach(t=>{ if((t.triggers||[]).some(pid=>PR[pid]&&PR[pid].capability===cid)){ const j=J[t.journey]; if(j) ps.add(j.persona); } });
+  return [...ps].map(id=>P[id]?P[id].name:id);
+}
+function renderInsp(k){
+  const [t,id]=k.split(':');
+  let h='';
+  if(t==='persona'){const p=P[id];
+    h=typePill(t)+`<h3>${esc(p.name)}</h3><p class="desc">“${esc(p.goal)}”</p><div class="attrs">${attr('Role',esc(p.role))+attr('Journeys',JOURNEYS.filter(j=>j.persona===id).length)}</div>`;
+  }else if(t==='journey'){const j=J[id];
+    h=typePill(t)+`<h3>${esc(j.name)}</h3><p class="desc">Target outcome: ${esc(j.outcome)}</p><div class="attrs">${attr('Persona',esc(P[j.persona].name))+attr('Touchpoints',TOUCHPOINTS.filter(x=>x.journey===id).length)+attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(j.trace||'—')}</span>`)}</div>`;
+  }else if(t==='tp'){const x=T[id];
+    h=typePill(t)+`<h3>${esc(x.name)}</h3><p class="desc">${esc(x.desc)}</p><div class="attrs">${
+      attr('Journey',esc(J[x.journey].name)+' · step '+x.seq)+
+      attr('Initiated by',x.init==='user'?'<b style="color:var(--user)">User</b> — the persona acts':'<b style="color:var(--sys)">System</b> — notification / event surfaces to the persona')+
+      attr('Channel',esc(x.channel))+
+      attr('Fulfilment',(x.ful||[]).map(f=>FUL_LABEL[f]).join(' · '))+
+      (x.sla?attr('SLA',esc(x.sla)):'')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(x.trace||'—')}</span>`)
+    }</div>`;
+  }else if(t==='cap'){const c=C[id];
+    const procs=PROCESSES.filter(p=>p.capability===id), personas=capPersonas(id);
+    h=typePill(t)+`<h3>${esc(c.name)}</h3><p class="desc">${esc(c.desc)}</p><div class="attrs">${
+      attr('Domain',esc(c.domain))+
+      attr('Reuse',`<span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span>`)+
+      attr('Realized by',procs.length+' process'+(procs.length===1?'':'es'))+
+      attr('Exercised by',personas.length?personas.join(' · '):'—')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(c.trace||'—')}</span>`)
+    }</div>`;
+  }else if(t==='proc'){const p=PR[id];
+    h=typePill(t)+`<h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p><div class="attrs">${
+      attr('Kind',p.kind==='independent'?'<b style="color:var(--hand)">Independent</b> — scheduled / event-driven, no touchpoint trigger':'Journey-linked — triggered by a touchpoint')+
+      (p.capability&&C[p.capability]?attr('Capability',esc(C[p.capability].name)):'')+
+      attr('Trigger',esc(p.trigger))+
+      attr('Runs on',esc(SYSTEMS[p.system].name))+
+      (p.sla?attr('SLA',esc(p.sla)):'')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(p.trace||'—')}</span>`)
+    }</div>`+rulesHTML(p)+stepsHTML(p);
+  }else if(t==='system'){const s=SYSTEMS[id];
+    const procs=PROCESSES.filter(p=>p.system===id).length, mastered=DATA.filter(d=>d.master===id).length;
+    h=typePill(t)+`<h3>${esc(s.name)}</h3><p class="desc">${s.type==='external'?'External / third-party system.':s.type==='channel'?'Customer-facing channel system.':'Core internal platform.'}</p><div class="attrs">${attr('Code',esc(s.abbr))+attr('Type',esc(s.type))+attr('Hosts',procs+' process'+(procs===1?'':'es'))+attr('Masters',mastered+' data entit'+(mastered===1?'y':'ies'))}</div>`;
+  }else if(t==='data'){const d=D[id];
+    h=typePill(t)+`<h3>${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p><div class="attrs">${attr('Mastered in',esc(SYSTEMS[d.master].name))}</div>`;
+  }
+  insp.innerHTML=h+connsHTML(k);
+}
+function renderInspEmpty(){
+  const rules=PROCESSES.reduce((a,p)=>a+p.rules.length,0);
+  const capChips=CAPS.map(c=>`<span class="chip" ${chipStyle(K('cap',c.id))} data-k="${K('cap',c.id)}">${esc(c.name)}</span>`).join('');
+  const perChips=PERSONAS.map(p=>`<span class="chip" ${chipStyle(K('persona',p.id))} data-k="${K('persona',p.id)}">${esc(p.name)}</span>`).join('');
+  insp.innerHTML=`<div class="empty start"><b style="font-family:'Fraunces',serif;font-size:15px;color:var(--ink)">Start here</b><br>Pick a starting point below, or click any node in the map. Everything connected lights up and its full detail — description, rules, steps, SLA, trace and connections — appears here. Click a connection to drill onward; click the background to reset.
+    ${CAPS.length?`<div class="lens">Start high-level — by capability</div><div class="startchips">${capChips}</div>`:''}
+    <div class="lens">Or start with a persona</div><div class="startchips">${perChips}</div>
+    <div class="counts">
+      <div class="cnt"><b>${PERSONAS.length}</b><span>Personas</span></div>
+      <div class="cnt"><b>${JOURNEYS.length}</b><span>Journeys</span></div>
+      <div class="cnt"><b>${TOUCHPOINTS.length}</b><span>Touchpoints</span></div>
+      <div class="cnt"><b>${CAPS.length}</b><span>Capabilities</span></div>
+      <div class="cnt"><b>${PROCESSES.length}</b><span>Processes</span></div>
+      <div class="cnt"><b>${rules}</b><span>Business rules</span></div>
+    </div></div>`;
+}
+renderInspEmpty();
+
+/* ---------- appendix: rules register ---------- */
+(function(){
+  let rows='';
+  PROCESSES.forEach(p=>p.rules.forEach((r,i)=>{
+    const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+    rows+=`<tr><td class="mono">${p.id}-R${i+1}</td>
+      <td><span class="rt" style="font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:8px;border:1px solid ${st.bd};color:${st.c};background:${st.bg}">${r.type}</span></td>
+      <td>${esc(r.text)}</td>
+      <td>${esc(p.name)}</td>
+      <td class="mono">${esc(SYSTEMS[p.system].abbr)}</td>
+      <td class="mono">${esc(r.ref||p.trace||'—')}</td></tr>`;
+  }));
+  document.getElementById('rules-tbl').innerHTML=
+    `<thead><tr><th>Rule ID</th><th>Type</th><th>Rule (condition → action)</th><th>Process</th><th>System</th><th>Trace ref</th></tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: capability map ---------- */
+(function(){
+  if(!CAPS.length){document.getElementById('cap-cards').closest('.apx').style.display='none';
+    document.getElementById('cov-tbl').closest('.apx').style.display='none';return;}
+  document.getElementById('cap-cards').innerHTML=CAPS.map(c=>{
+    const procs=PROCESSES.filter(p=>p.capability===c.id);
+    return `<div class="intcard">
+      <div class="route"><span class="chip" ${chipStyle(K('cap',c.id))} data-k="${K('cap',c.id)}">${esc(c.name)}</span><span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span></div>
+      <div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px">${esc(c.domain)} · realized by</div>
+      <ul>${procs.map(p=>`<li><b>${esc(p.name)}</b> <span class="mono">${esc(SYSTEMS[p.system].abbr)}</span></li>`).join('')||'<li>—</li>'}</ul>
+    </div>`;
+  }).join('');
+})();
+
+/* ---------- appendix: capability × persona coverage ---------- */
+(function(){
+  if(!CAPS.length)return;
+  const head=PERSONAS.map(p=>`<th class="p" title="${esc(p.name)}">${esc(p.name.split(/[ /]/)[0])}</th>`).join('');
+  const rows=CAPS.map(c=>{
+    const covered=new Set(capPersonas(c.id));
+    const cells=PERSONAS.map(p=>`<td class="c" style="color:${covered.has(p.name)?'var(--cap)':'var(--line)'}">${covered.has(p.name)?'●':'·'}</td>`).join('');
+    return `<tr><td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.domain)} · ${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span></td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('cov-tbl').innerHTML=`<thead><tr><th>Capability</th>${head}</tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: CRUD matrix ---------- */
+(function(){
+  const head=PROCESSES.map(p=>`<th class="p" title="${esc(p.name)} — ${esc(SYSTEMS[p.system].name)}">${p.id}</th>`).join('');
+  const opsColor=o=>/[CUD]/.test(o)?'var(--per)':'var(--ret)';
+  const rows=DATA.map(d=>{
+    const cells=PROCESSES.map(p=>{
+      const ref=(p.data||[]).find(x=>x.e===d.id);
+      return `<td class="c" style="color:${ref?opsColor(ref.ops):'var(--line)'}">${ref?ref.ops:'·'}</td>`;
+    }).join('');
+    return `<tr><td><b>${esc(d.name)}</b><br><span class="mono">master: ${esc(SYSTEMS[d.master].abbr)}</span></td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('crud-tbl').innerHTML=
+    `<thead><tr><th>Data entity</th>${head}</tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: implied integrations ---------- */
+(function(){
+  const pairs={}; // "A→B" -> {from,to,kind,items:[]}
+  PROCESSES.forEach(p=>{
+    (p.data||[]).forEach(ref=>{
+      const master=D[ref.e].master;
+      if(master===p.system)return;
+      const write=/[CUD]/.test(ref.ops);
+      const from=write?p.system:master, to=write?master:p.system;
+      const key=from+'→'+to+(write?':w':':r');
+      (pairs[key]=pairs[key]||{from,to,kind:write?'writes':'provides',items:[]})
+        .items.push(`<b>${esc(D[ref.e].name)}</b> ${write?'written':'read'} by ${esc(p.name)} (${ref.ops})`);
+    });
+  });
+  document.getElementById('int-cards').innerHTML=Object.values(pairs).map(x=>
+    `<div class="intcard">
+      <div class="route"><span class="sb">${esc(SYSTEMS[x.from].abbr)}</span><span class="arr">${ICONS.arrow}</span><span class="sb">${esc(SYSTEMS[x.to].abbr)}</span><span class="kind">${x.kind}</span></div>
+      <ul>${x.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,554 @@
+{
+  "meta": {
+    "eyebrow": "NIS Guyana — compliance (line-of-business slice)",
+    "title": "The compliance to-be structure: how an employer, self-employed person or employed/over-60 person applies for a Compliance Certificate or a Non-Liability determination, how NIS investigates, verifies, approves/disapproves and issues it, how non-compliance is monitored and escalated to prosecution, and how a third party verifies a certificate — with the certified as-is eligibility/fee/validity/grounds rules carried forward and the 17 approved enhancements composed as genuinely new capability.",
+    "lede": "A composed to-be graph for the compliance capability. Content is APPLIED from the human-approved decision log (05_decision_log.md, GATE: APPROVED 2026-07-09, all 109 rows disposed; 48-item auto-carry batch approved at a 25% sample; 61 item-by-item rows filled): the 48 tier:auto nodes are carried; the 25 high-stakes as-is BusinessRules are carried, each preserving its NEEDS SME CERTIFICATION flag; the 17 approved enhancements (ENH-C-01..17, mix of new-from-intent and new-from-standard) are added as mode=enhancement with dual provenance (as-is/corpus-silence citation + sourced benchmark URL). Deliberately NOT built as resolved facts: C-1 (disapproval-letter signatory) — BR-23 and BR-27 are held OPEN and no signatory is asserted on F-7 (defer — needs SME); C-2 (application-form revision metadata) — F-1/F-2 are carried but their official-code revision suffix/date is held UNRESOLVED (defer — needs SME); G-7 (Student.docx/D12) — the 14-template Non-Liability family (F-9) is carried but D12's specific membership is flagged OPEN, not asserted either way (defer — needs SME); P-2 (Non-Liability Determination SOP) is an inferred placeholder (attested:false) with no fully-specified procedure — no SOP exists in the corpus (defer — needs source). GAP-debt: disapproval grounds (a)/(f) and the D1 Board-agreement reference touch the debt-management capability — carried forward as a flag for the Weaver, never merged. Every node's rule/content traces to a decision-log id and a source {file, locator} (dual provenance, mode=to-be) in each node's prov block. The STRUCTURE — the certificate/non-liability/adjudication/enforcement/verification journeys, touchpoint ordering, and capability boundaries — is the Composer's PROPOSAL, disposed at the architect gate (06_structure_proposal.md).",
+    "takeaway": "Compliance is modelled as <b>five journeys</b>: two external applicant-facing <b>determination journeys</b> — <b>Apply for a Compliance Certificate</b> (Temporary / Standard / Trusted Traders) and <b>Apply for a Non-Liability determination</b> — sharing an internal <b>Investigate, verify, approve & issue</b> adjudication spine, plus a <b>Monitor & enforce compliance</b> journey (presumptive-debt notice through Notice-to-Produce, prosecution, plaint, summons and hearing) and a third-party <b>Verify a certificate</b> journey. Seven capabilities: Certificate determination (C_CERT), Non-Liability determination (C_NL), the shared Adjudication/issuance spine (C_ADJUD), Enforcement (C_ENF), Cross-module eligibility & inactivity gating (C_ELIG, a debt-management boundary for the Weaver), Verification & live status (C_VERIFY), and Documents/signatures/data governance (C_GOV). The certified as-is rules are carried as process rules (25 flagged NEEDS SME CERTIFICATION: BR-4/5/7/11/12/14/15/16/17/18/31/32/33/34/36..46). Load-bearing open items surfaced, not resolved: <b>C-1</b> disapproval signatory (BR-23/BR-27 held open, no signatory on F-7), <b>C-2</b> F-1/F-2 revision key, <b>G-7</b> D12 membership, <b>P-2/G-5</b> the missing Non-Liability SOP, and the <b>GAP-debt</b> cross-capability boundary. The 17 enhancements are woven in: signatory-agnostic no-hard-stop approval matrix (ENH-C-01), real-time cross-module debt/court check (ENH-C-02), purpose-built employed-person non-liability form (ENH-C-03), inactivity-period declaration workflow (ENH-C-04), end-to-end lifecycle case tracking (ENH-C-05), enforcement-escalation tracker (ENH-C-06), automated monthly compliance notice (ENH-C-07), digital signatures under Guyana's ECT Act 12 of 2023 with Keycloak signer auth (ENH-C-08), ISO 9001:2015 documented-information formalization (ENH-C-09), form control-numbering for the 14 templates (ENH-C-10), version-controlled document register (ENH-C-11), self-service verification portal (ENH-C-12), continuous compliance-status monitoring (ENH-C-13), OCR-then-human-certification pipeline for D4-D7 (ENH-C-14), Trusted Traders service-proportionality review (ENH-C-15), compliance-appeals case-referral link (ENH-C-16), and automated payment reconciliation (ENH-C-17).",
+    "foot": "NIS compliance to-be · composed from 05_decision_log.md (GATE: APPROVED 2026-07-09) · as-is carried from 02_certified.md / 01_asis.md · enhancements from 04_enhancements.md (17 approved) · open contradictions C-1/C-2, gap G-7/D12, inferred P-2, and the GAP-debt boundary surfaced not merged · STRUCTURE is the Composer's proposal · NOT validated for projection until a human architect signs off 06_structure_proposal.md"
+  },
+  "personas": [
+    {
+      "id": "applicant",
+      "name": "Applicant (Employer / Self-Employed / Employed or Over-60 person)",
+      "role": "External · Certificate & non-liability applicant",
+      "goal": "Obtain the Compliance Certificate I need for a tender or business, or a Non-Liability letter proving I am not liable for NIS remittances, without carrying paper between offices and while seeing where my application stands",
+      "icon": "briefcase",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-1 Employer, A-2 Self-Employed Person (§1 batch)", "file": "02_certified.md", "locator": "A-1 (D1); A-2 (D2)" },
+        { "decision": "new-from-intent ENH-C-03 employed-person non-liability applicant class & dedicated form", "file": "04_enhancements.md", "locator": "ENH-C-03 (GOV.UK Service Standard pts 2 & 4; EXP-C-03)" }
+      ]
+    },
+    {
+      "id": "verifier",
+      "name": "Third-party verifier (Tender Board / counterparty)",
+      "role": "External · Relies on a certificate",
+      "goal": "Confirm that a Compliance Certificate presented to me is authentic and currently valid, without phoning NIS",
+      "icon": "clipboard",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-13 National Procurement and Tender Board Administration (§1 batch)", "file": "02_certified.md", "locator": "A-13 (D3 p.11)" },
+        { "decision": "new-from-standard ENH-C-12 self-service verification portal", "file": "04_enhancements.md", "locator": "ENH-C-12 (Hawaii DoT QR; Ireland Revenue eTC verification)" }
+      ]
+    },
+    {
+      "id": "complianceofficer",
+      "name": "Compliance Officer / Inspector hierarchy",
+      "role": "Internal · Investigation, adjudication, issuance & enforcement",
+      "goal": "Investigate applicants, verify compliance on NIMS, approve or disapprove and issue certificates through an approval chain that never hard-stops, and escalate non-compliance to prosecution — with the whole case tracked",
+      "icon": "clipboard",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-3 Clerk, A-4 Cashier, A-5 Inspector/Senior Inspector, A-6 Chief Inspector/Office Manager/Local Office Supervisor, A-7 Head Office/Area Manager, A-8 AGM-Ops, A-9 Chief Mgmt Auditor, A-10 General Manager, A-11 District Inspector, A-12 Office Supervisor (Lethem), A-15 Chief Inspector non-liability signatory (§1 batch) — role granularity preserved in process/step/rule text, not as separate personas", "file": "02_certified.md", "locator": "A-3..A-12, A-15 (D3 pp.4-12, p.22, D8-D21)" },
+        { "decision": "new-from-intent ENH-C-01 no-hard-stop approval matrix (does NOT resolve C-1); A-14 National Insurance Board is a cross-capability (debt) touchpoint carried forward for the Weaver, not resolved here", "file": "04_enhancements.md", "locator": "ENH-C-01 (GOV.UK Delegated authority; EXP-C-01); A-14 (D1 FOR OFFICIAL USE)" }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J-CERT",
+      "persona": "applicant",
+      "name": "Apply for & receive a Compliance Certificate (Temporary / Standard / Trusted Traders)",
+      "outcome": "A Compliance Certificate application submitted with fee, the applicable category (Temporary / Standard / Trusted Traders) determined by the Inspector, eligibility assessed against the certified rules, and the certificate issued or disapproved with status visibility",
+      "trace": "P-1; BR-1..5/7/8/14..19/33..35; F-1..F-4/F-6/F-8; ENH-C-03/05/17",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-1, BR-1/2/3/4/5/7/8/14/15/16/17/18/19/33/34/35, F-1/F-2/F-3/F-4/F-6/F-8 (§1 + §2A/2b); new-from-standard ENH-C-17 payment reconciliation; new-from-standard ENH-C-15 TT scope review", "file": "05_decision_log.md", "locator": "§1 P-1/BR-1/2/3/8/19/35/F-3/F-4/F-6/F-8; 2a F-1/F-2 (key held, C-2); 2a-BR BR-4/5/7/14/15/16/17/18/33/34; 2g ENH-C-15/17" }
+      ]
+    },
+    {
+      "id": "J-NL",
+      "persona": "applicant",
+      "name": "Apply for & receive a Non-Liability determination",
+      "outcome": "A Non-Liability application submitted with employment/status evidence, the applicable non-liability ground determined, and a Non-Liability Certification Letter (valid 3 months, signed by the Chief Inspector) issued — via a dedicated employed-person form rather than the reused self-employed form",
+      "trace": "P-2 (inferred); BR-36..48; F-9; ENH-C-03",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-9 (14-template family; D12 membership HELD, G-7), BR-36..48 (§1 + §2a); P-2 built as inferred placeholder (defer — needs source, G-5); new-from-intent ENH-C-03 dedicated employed-person form", "file": "05_decision_log.md", "locator": "§1 BR-47/48; 2a F-9 (D12 held); 2a-BR BR-36..46; 2b P-2 defer; 2g ENH-C-03" }
+      ]
+    },
+    {
+      "id": "J-ADJ",
+      "persona": "complianceofficer",
+      "name": "Investigate, verify, approve/disapprove & issue",
+      "outcome": "Applications assigned for investigation, the Inspector's report completed, compliance verified on NIMS and against cross-module debt/court status, the decision approved or disapproved through a no-hard-stop hierarchy, and the certificate printed, signed, dispatched and logged — tracked end-to-end as one case",
+      "trace": "P-1; BR-6/8/9/10/11/13/20/21/22/24/25/26/28/29/30/35; F-5/F-7; ENH-C-01/05/16",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-6/8/9/10/11/13/20/21/22/24/25/26/28/29/30/35, F-5 (§1 + §2a-BR); F-7 carried with signatory HELD (C-1); BR-23/BR-27 held OPEN (defer — needs SME); new-from-intent ENH-C-01 approval matrix, ENH-C-05 lifecycle tracking, ENH-C-16 appeals referral", "file": "05_decision_log.md", "locator": "§1 BR-6/8/9/10/13/20/21/22/24/25/26/28/29/30/35/F-5; 2a-BR BR-11; 2a F-7 (held); 2c BR-23/BR-27 defer; 2g ENH-C-01/05/16" }
+      ]
+    },
+    {
+      "id": "J-ENF",
+      "persona": "complianceofficer",
+      "name": "Monitor & enforce compliance (notice → prosecution)",
+      "outcome": "A presumptive-debt monthly compliance notice auto-generated for the unpaid month; failure to produce records escalated through Notice to Produce, Notice to Prosecute, a plaint at the magisterial court, a bailiff-served summons and a hearing (possible arrest warrant), with court dates and inspector court-visit reports captured on one linked case",
+      "trace": "BR-31/32; R-2; EXP-C-06/07; ENH-C-06/07",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-31 disapproval grounds (a)-(i), BR-32 offence/prosecution basis (§2a-BR, SME); new-from-intent ENH-C-06 escalation tracker, ENH-C-07 monthly compliance notice; GAP-debt grounds (a)/(f) carried forward for the Weaver", "file": "05_decision_log.md", "locator": "2a-BR BR-31/BR-32; 2g ENH-C-06/07; 2e GAP-debt carry-to-Weaver" }
+      ]
+    },
+    {
+      "id": "J-VERIFY",
+      "persona": "verifier",
+      "name": "Verify a certificate's authenticity & current status",
+      "outcome": "A third party confirms a Standard / Temporary / Trusted Traders certificate is authentic and sees its live compliance status via a QR / verification-number lookup, instead of relying only on the paper document",
+      "trace": "BR-25/29; DE-1; ENH-C-12/13",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard ENH-C-12 verification portal, ENH-C-13 continuous status monitoring (scoped against NIMS/DE-1 real-time compliance screen)", "file": "04_enhancements.md", "locator": "ENH-C-12 (Hawaii DoT QR; Ireland Revenue eTC); ENH-C-13 (Ireland Revenue eTC live status); 05_decision_log.md 2g ENH-C-12/13" }
+      ]
+    }
+  ],
+  "touchpoints": [
+    {
+      "id": "T-CERT1", "journey": "J-CERT", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Sign in & start a Compliance Certificate application",
+      "desc": "Applicant authenticates via the unified Guyana-wide Keycloak identity (never a bespoke NIS login, per the standing engagement decision) and starts a Compliance Certificate application online, an enhancement over today's paper C100F72 R1 (F-1, Employers) / C100F72A R1 (F-2, Self-Employed) submitted in person at Georgetown or the nearest bidding-district office (BR-2). The Inspector determines the category — Temporary, Standard or Trusted Traders (BR-1/BR-3). NOTE: F-1/F-2's revision suffix/date is held UNRESOLVED (Contradiction C-2). Paper/in-office intake remains available.",
+      "ful": ["exp"], "triggers": ["P_CERT_APPLY"], "trace": "F-1/F-2/BR-1/2/3/ENH-C-08", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-1/2/3, F-1/F-2 (§1/§2a; F-1/F-2 key held, C-2); new-from-intent ENH-C-08 Keycloak signer/applicant auth", "file": "05_decision_log.md", "locator": "§1 BR-1/BR-2; 2a F-1/F-2 (C-2 held); 2g ENH-C-08" },
+        { "decision": "as-is source", "file": "01_asis.md", "locator": "BR-1/2/3 (D3 p.2); F-1 (D1); F-2 (D2)" }
+      ]
+    },
+    {
+      "id": "T-CERT2", "journey": "J-CERT", "seq": 2, "init": "user", "channel": "Self-service portal + cashier",
+      "name": "Pay the fee & submit the application and documents",
+      "desc": "Applicant pays the category fee and submits the application: Temporary $1,000 valid 3 months (BR-5), Standard $2,500 valid 1 year (BR-15), Trusted Traders $10,000 valid 3 years (BR-34) — all NEEDS SME CERTIFICATION. Category eligibility is applied: Temporary (BR-4/BR-7), Standard employer 9 conditions / self-employed 4 conditions (BR-16/BR-17, BR-14), Trusted Traders contributor >= 5 years (BR-33). Automated payment reconciliation (cashier receipt <-> NIMS) removes the manual 'faulty cheque' hold documented in NIS's own FAQ (ENH-C-17, SIG-C-01). A real-time cross-module debt/court check runs at this point (ENH-C-02).",
+      "ful": ["exp", "per"], "triggers": ["P_CERT_APPLY", "P_ELIG_CHECK"], "trace": "BR-4/5/7/14/15/16/17/33/34/ENH-C-02/17", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-4/5/7/14/15/16/17/33/34 (§2a-BR, SME); new-from-standard ENH-C-17 reconciliation; new-from-intent ENH-C-02 cross-module check", "file": "05_decision_log.md", "locator": "2a-BR BR-4/5/7/14/15/16/17/33/34; 2f SIG-C-01; 2g ENH-C-17/02" }
+      ]
+    },
+    {
+      "id": "T-CERT3", "journey": "J-CERT", "seq": 3, "init": "user", "channel": "Self-service portal",
+      "name": "Track application status",
+      "desc": "Applicant sees where the application currently sits across the full lifecycle (fee payment -> lodging at compliance dispatch -> logged -> verified -> approved -> printed -> uplifted), replacing today's manual Dispatch Ledger (DE-2) and visit ledger (DE-3) tracking (ENH-C-05, EXP-C-05).",
+      "ful": ["exp", "ret"], "triggers": ["P_ADJUDICATE"], "trace": "ENH-C-05/DE-2/DE-3", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-intent ENH-C-05 end-to-end lifecycle case tracking (replaces DE-2/DE-3)", "file": "04_enhancements.md", "locator": "ENH-C-05 (ISSA Guidelines on Service Quality; EXP-C-05); 05_decision_log.md 2g ENH-C-05" }
+      ]
+    },
+    {
+      "id": "T-CERT4", "journey": "J-CERT", "seq": 4, "init": "system", "channel": "Email + SMS",
+      "name": "Receive decision & certificate (or disapproval notice)",
+      "desc": "System-initiated notification of the outcome: an issued certificate — Acknowledgement Slip C100F83 R1 (F-3), Temporary C100F88 R0 (F-4), Standard C100F87 R0 (F-6) or Trusted Traders C100F89 R0 (F-8) — or a Disapproval of Compliance Certificate letter C100F78 R0 (F-7). Failure to meet Standard requirements yields disapproval (BR-18). NOTE: the F-7 signatory is HELD UNRESOLVED (Contradiction C-1) — the notification does not assert who signs. Emitted by the adjudication process.",
+      "ful": ["exp"], "triggers": [], "trace": "F-3/F-4/F-6/F-7/F-8/BR-18", "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-3/F-4/F-6/F-8 (§1), BR-18 (§2a-BR, SME); F-7 carried with signatory HELD (C-1)", "file": "05_decision_log.md", "locator": "§1 F-3/F-4/F-6/F-8; 2a-BR BR-18; 2a F-7 (signatory held); 2d C-1" }
+      ]
+    },
+    {
+      "id": "T-NL1", "journey": "J-NL", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Start a Non-Liability application (employed / over-60 person)",
+      "desc": "Applicant starts a Non-Liability application through a dedicated, purpose-built employed-person form with conditional logic (ENH-C-03, EXP-C-03), replacing today's reuse of the self-employed form (F-2). Driven by a rise in non-liability applications from employed persons, oil & gas workers, non-nationals and CARICOM persons. NOTE: the underlying Non-Liability Determination SOP (P-2) is INFERRED — no procedure exists in the corpus (open, defer — needs source, G-5).",
+      "ful": ["exp"], "triggers": ["P_NL_DETERMINE"], "trace": "ENH-C-03/P-2/F-9", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-intent ENH-C-03 dedicated employed-person non-liability form; P-2 inferred placeholder (defer — needs source)", "file": "05_decision_log.md", "locator": "2g ENH-C-03; 2b P-2 defer (G-5)" }
+      ]
+    },
+    {
+      "id": "T-NL2", "journey": "J-NL", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit employment/status evidence & determine the ground",
+      "desc": "Applicant uploads employment-status evidence (payslip / job letter, ID, NIS card, business registration where applicable). The applicable non-liability ground is determined — out-of-jurisdiction employer (BR-37), 183-day rule (BR-38), CARICOM Reciprocal Agreement (BR-39), inactive employer/self-employed (BR-40), registration-in-process (BR-41), obligations met via a named employer (BR-42), over-60 registered (BR-43), over-60 not registered (BR-44, source D18 NOT D12), self-reported unemployed (BR-45), unpaid volunteer (BR-46) — all NEEDS SME CERTIFICATION. A cross-module debt/court check runs (ENH-C-02).",
+      "ful": ["exp", "per"], "triggers": ["P_NL_DETERMINE", "P_ELIG_CHECK"], "trace": "BR-37..46/ENH-C-03/02", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-37..46 (§2a-BR, SME); new-from-intent ENH-C-03 evidence upload, ENH-C-02 cross-module check", "file": "05_decision_log.md", "locator": "2a-BR BR-37/38/39/40/41/42/43/44/45/46; 2g ENH-C-03/02" }
+      ]
+    },
+    {
+      "id": "T-NL3", "journey": "J-NL", "seq": 3, "init": "system", "channel": "Email + portal",
+      "name": "Receive the Non-Liability Certification Letter",
+      "desc": "System-initiated issue of the Non-Liability Certification Letter (F-9): case reference GLO/L/YY/MM/NNNN (BR-47), addressed 'NATIONAL INSURANCE - GEORGETOWN/GUYANA' and signed by the Chief Inspector (A-15, BR-48), valid 3 months from issue (BR-36, NEEDS SME CERTIFICATION). The letter is drawn from the 14-template family; D12 (Student.docx) membership in that family is flagged OPEN (mislabeling confirmed, reclassification defer — needs SME, G-7). Digital signature applied per ENH-C-08 (subject to Legal Advisor ruling, EXP-C-08).",
+      "ful": ["exp"], "triggers": [], "trace": "F-9/BR-36/47/48/ENH-C-08", "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-9 (D12 membership HELD, G-7), BR-47/48 (§1), BR-36 (§2a-BR, SME); new-from-intent ENH-C-08 digital signature", "file": "05_decision_log.md", "locator": "§1 BR-47/BR-48; 2a F-9 (D12 held); 2a-BR BR-36; 2e G-7 defer; 2g ENH-C-08" }
+      ]
+    },
+    {
+      "id": "T-ADJ1", "journey": "J-ADJ", "seq": 1, "init": "user", "channel": "Office application",
+      "name": "Work the queue & assign investigation",
+      "desc": "Compliance officers work the application case queue with end-to-end status visibility (ENH-C-05) and assign investigation: Standard investigation goes to the District Inspector (A-11), with Lethem handled by the Office Supervisor (A-12) (BR-20). Follow-up investigators must be from a non-responsible district and are logged in the Ledger with signature (BR-10). An application may be referred back to the Inspector at any examination stage (BR-26). The approval chain is a configurable no-hard-stop matrix (ENH-C-01) — signatory-agnostic (does NOT resolve C-1).",
+      "ful": ["exp", "ret"], "triggers": ["P_ADJUDICATE"], "trace": "BR-10/20/26/ENH-C-01/05", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-10/20/26 (§1); new-from-intent ENH-C-01 approval matrix, ENH-C-05 lifecycle", "file": "05_decision_log.md", "locator": "§1 BR-10/BR-20/BR-26; 2g ENH-C-01/05" }
+      ]
+    },
+    {
+      "id": "T-ADJ2", "journey": "J-ADJ", "seq": 2, "init": "user", "channel": "Office / field",
+      "name": "Conduct inspection & complete the report",
+      "desc": "The Inspector completes the Inspector's Report / Daily Record of Visit C100F2 INSP R0 (F-5); the Senior Inspector cross-checks NIMS (BR-21). Temporary issuance follows an 11-step procedure (BR-8), monitored by AGM-Operations (A-8) and audited by the Chief Management Auditor (A-9) (BR-6). Follow-up investigation within 7 days unless AGM-Ops extends (BR-11, NEEDS SME CERTIFICATION). Weekly investigation report to Chief Inspector / Office Manager (BR-13). A monthly report of Temporary certificates goes to AGM-Ops, cc Chief Mgmt Auditor (BR-9). The investigation record is structured so it can be referred to an Appeals case (ENH-C-16, EXP-C-10 — cross-capability, Weaver).",
+      "ful": ["exp", "per"], "triggers": ["P_ADJUDICATE"], "trace": "F-5/BR-6/8/9/11/13/21/ENH-C-16", "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-5, BR-6/8/9/13/21 (§1), BR-11 (§2a-BR, SME); new-from-intent ENH-C-16 compliance-appeals referral (cross-capability, Weaver)", "file": "05_decision_log.md", "locator": "§1 F-5/BR-6/8/9/13/21; 2a-BR BR-11; 2g ENH-C-16" }
+      ]
+    },
+    {
+      "id": "T-ADJ3", "journey": "J-ADJ", "seq": 3, "init": "user", "channel": "Core services",
+      "name": "Verify NIMS & cross-module eligibility",
+      "desc": "The Chief Inspector verifies NIMS; any query withholds the certificate (BR-22). Standard issuance is gated on cross-module checks: no outstanding debt at the Debt Management Unit and no existing court matter (ENH-C-02, EXP-C-02, corroborated by SIG-C-02), and on the certified indebtedness rule — indebtedness in the 3-month window blocks a Standard certificate until the obligation is honoured (BR-12, NEEDS SME CERTIFICATION). An inactivity period, once declared and verified, is excluded from eligibility assessment (ENH-C-04). CROSS-CAPABILITY: the debt/court dependency (and disapproval grounds (a)/(f)) is a debt-management boundary carried forward for the Weaver, not merged here.",
+      "ful": ["exp", "per"], "triggers": ["P_ELIG_CHECK"], "trace": "BR-12/22/ENH-C-02/04", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-22 (§1), BR-12 (§2a-BR, SME); new-from-intent ENH-C-02 cross-module check, ENH-C-04 inactivity declaration; GAP-debt boundary → Weaver", "file": "05_decision_log.md", "locator": "§1 BR-22; 2a-BR BR-12; 2g ENH-C-02/04; 2e GAP-debt" }
+      ]
+    },
+    {
+      "id": "T-ADJ4", "journey": "J-ADJ", "seq": 4, "init": "user", "channel": "Office application",
+      "name": "Approve/disapprove & issue, sign, dispatch and log",
+      "desc": "The decision is approved or disapproved through the no-hard-stop hierarchy (ENH-C-01). Printed Standard certificates are signed, stamped, dispatched and logged with the applicant's signature (BR-24); the government-tender copy is routed to the Tender Board (A-13, BR-25); Trusted Traders certificates are signed by the General Manager (A-10) after Chief Inspector verification and AGM-Ops approval (BR-35). Every decision copy is filed with the application/report and entered on the system (BR-29); Disapproval Notice copy distribution differs by office (BR-28). OPEN — NOT BUILT: BR-23 (approve/disapprove authority on NIMS) and BR-27 (F-7 disapproval-letter signatory) are held open pending the SME's C-1 adjudication — NO signatory is asserted.",
+      "ful": ["exp", "per"], "triggers": ["P_ADJUDICATE"], "trace": "BR-24/25/28/29/35/ENH-C-01; OPEN BR-23/27 (C-1)", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-24/25/28/29/35 (§1); new-from-intent ENH-C-01 approval matrix; BR-23/BR-27 held OPEN (defer — needs SME, C-1)", "file": "05_decision_log.md", "locator": "§1 BR-24/25/28/29/35; 2c BR-23/BR-27 defer; 2d C-1; 2g ENH-C-01" }
+      ]
+    },
+    {
+      "id": "T-ENF1", "journey": "J-ENF", "seq": 1, "init": "system", "channel": "Notification hub",
+      "name": "Auto-generate the monthly compliance notice (presumptive debt)",
+      "desc": "A monthly compliance notice to the employer is auto-generated on the first working day after the 15th, for the month not paid — the 'presumptive debt' trigger Compliance owns, distinct from the DMU 'real debt' Demand Notice (ENH-C-07, EXP-C-07). Extends today's manual monthly report to AGM-Ops (BR-9/BR-30) into an event-driven notice to the employer.",
+      "ful": ["exp"], "triggers": ["P_ENFORCE"], "trace": "ENH-C-07/BR-9/30", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-intent ENH-C-07 automated monthly compliance notice", "file": "04_enhancements.md", "locator": "ENH-C-07 (GOV.UK Notify; EXP-C-07); 05_decision_log.md 2g ENH-C-07" }
+      ]
+    },
+    {
+      "id": "T-ENF2", "journey": "J-ENF", "seq": 2, "init": "user", "channel": "Case management",
+      "name": "Serve Notice to Produce & escalate to prosecution",
+      "desc": "On failure to produce records, the officer serves the Notice to Produce Documents (referred to in-session as 'C38', manually served and signed for) then raises an internal Notice to Prosecute. Disapproval grounds (a)-(i) (BR-31, NEEDS SME CERTIFICATION) and the offence/liability-to-prosecution basis under the Regulations (BR-32, NEEDS SME CERTIFICATION) establish the legal footing. Modelled as a linked digital case (ENH-C-06, EXP-C-06). NOTE: grounds (a)/(f) touch Debt-Management — carried forward for the Weaver, not merged.",
+      "ful": ["exp", "per"], "triggers": ["P_ENFORCE"], "trace": "BR-31/32/ENH-C-06", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-31/BR-32 (§2a-BR, SME); new-from-intent ENH-C-06 enforcement escalation tracker; GAP-debt grounds (a)/(f) → Weaver", "file": "05_decision_log.md", "locator": "2a-BR BR-31/BR-32; 2g ENH-C-06; 2e GAP-debt" }
+      ]
+    },
+    {
+      "id": "T-ENF3", "journey": "J-ENF", "seq": 3, "init": "user", "channel": "Case management",
+      "name": "Track plaint, summons, hearing & warrant",
+      "desc": "The case tracks the plaint filed at the magisterial district court, the bailiff-served summons (>= 72 hours before hearing, with inspector/senior inspector present to identify the defendant), the possible arrest warrant on non-appearance, and captures court hearing dates and inspectors' court-visit reports between plaint and hearing (ENH-C-06, EXP-C-06).",
+      "ful": ["exp", "per"], "triggers": ["P_ENFORCE"], "trace": "ENH-C-06", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-intent ENH-C-06 court/prosecution case tracking", "file": "04_enhancements.md", "locator": "ENH-C-06 (ISSA CCC Part C enforcement via law courts; EXP-C-06); 05_decision_log.md 2g ENH-C-06" }
+      ]
+    },
+    {
+      "id": "T-VER1", "journey": "J-VERIFY", "seq": 1, "init": "user", "channel": "Public verification portal",
+      "name": "Verify a certificate (QR / verification-number lookup)",
+      "desc": "A third party (e.g. the Tender Board A-13, or an employer's counterparty) confirms a Standard / Temporary / Trusted Traders certificate's authenticity and current validity via a scannable QR code or verification-number lookup against a live registry (ENH-C-12), closing the as-is gap where a certificate could only be filed internally (BR-29) with no independent external check.",
+      "ful": ["exp"], "triggers": ["P_VERIFY"], "trace": "ENH-C-12/BR-25/29", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard ENH-C-12 self-service verification portal", "file": "04_enhancements.md", "locator": "ENH-C-12 (Hawaii DoT QR; Ireland Revenue eTC verification); 05_decision_log.md 2g ENH-C-12" }
+      ]
+    },
+    {
+      "id": "T-VER2", "journey": "J-VERIFY", "seq": 2, "init": "user", "channel": "Public verification portal",
+      "name": "See live compliance status",
+      "desc": "The displayed status reflects ongoing compliance rather than only the issuance-date snapshot behind the fixed validity window (BR-15) — continuous/near-real-time compliance-status monitoring scoped against NIMS (S-1) and its real-time compliance screen (DE-1) (ENH-C-13).",
+      "ful": ["exp", "per"], "triggers": ["P_VERIFY"], "trace": "ENH-C-13/DE-1/S-1", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard ENH-C-13 continuous compliance-status monitoring", "file": "04_enhancements.md", "locator": "ENH-C-13 (Ireland Revenue eTC live status); 05_decision_log.md 2g ENH-C-13" }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "C_CERT", "name": "Compliance Certificate determination (Temporary / Standard / Trusted Traders)", "domain": "Compliance line of business", "reuse": "core",
+      "desc": "Determine and issue the three Compliance Certificate categories under Cap. 36:01 (R-1) and the National Insurance Regulations (R-2). Carries certified category eligibility, fee, validity and deadline rules (BR-1/2/3/4/5/7/8/14..18/19/33/34/35) — the fee/validity/eligibility rules NEEDS SME CERTIFICATION. F-1/F-2 application-form revision keys are held UNRESOLVED (Contradiction C-2). Includes a service-proportionality review of the near-zero-usage Trusted Traders product (ENH-C-15).",
+      "trace": "BR-1..5/7/8/14..19/33..35; F-1/F-2/F-3/F-4/F-6/F-8; R-1/R-2", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-1/2/3/8/19/35 (§1), BR-4/5/7/14/15/16/17/18/33/34 (§2a-BR, SME), F-1/F-2 (key held, C-2), F-3/F-4/F-6/F-8 (§1); new-from-standard ENH-C-15 TT scope review", "file": "05_decision_log.md", "locator": "§1 BR-1/2/3/8/19/35/F-3/F-4/F-6/F-8; 2a F-1/F-2 (C-2); 2a-BR BR-4/5/7/14/15/16/17/18/33/34; 2g ENH-C-15" }
+      ]
+    },
+    {
+      "id": "C_NL", "name": "Non-Liability determination", "domain": "Compliance line of business", "reuse": "core",
+      "desc": "Determine and issue Non-Liability Certification Letters (F-9, 14 templates) under the certified non-liability grounds (BR-36..46, all NEEDS SME CERTIFICATION) and structural rules (BR-47 GLO/L reference, BR-48 addressing/Chief-Inspector signature). Introduces a dedicated employed-person application form (ENH-C-03). OPEN ITEMS: the determination SOP (P-2) is INFERRED — no procedure exists in the corpus (defer — needs source, G-5); D12 (Student.docx) membership in the family is UNRESOLVED (mislabeling confirmed, defer — needs SME, G-7); the 14 templates carry no C100F## control number (as-is characteristic G-6), remedied by ENH-C-10.",
+      "trace": "P-2 (inferred); BR-36..48; F-9; ENH-C-03/10", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-47/48 (§1), BR-36..46 (§2a-BR, SME), F-9 (D12 membership HELD, G-7), G-6 code:null; P-2 inferred placeholder (defer — needs source); new-from-intent ENH-C-03; new-from-standard ENH-C-10", "file": "05_decision_log.md", "locator": "§1 BR-47/48; 2a F-9 (D12 held); 2a-BR BR-36..46; 2b P-2 defer; 2e G-6 carry/G-7 defer; 2g ENH-C-03/10" }
+      ]
+    },
+    {
+      "id": "C_ADJUD", "name": "Investigation, verification, approval & issuance (shared adjudication spine)", "domain": "Shared compliance spine", "reuse": "core",
+      "desc": "The shared adjudication spine both certificate and non-liability applications invoke: investigation assignment (BR-20/BR-26), inspection & report (F-5, BR-8/21), monitoring/audit (BR-6/9/13), NIMS verification (BR-22), approval/disapproval through a configurable no-hard-stop matrix (ENH-C-01, signatory-agnostic re C-1), printing/signing/dispatch/logging (BR-24/25/28/29/35), and end-to-end lifecycle case tracking replacing the DE-2/DE-3 ledgers (ENH-C-05). Also exposes a structured compliance-investigation record referable to Appeals (ENH-C-16, cross-capability). OPEN: BR-23/BR-27 signatory held (C-1); F-7 signatory held.",
+      "trace": "BR-6/8..13/20..30/35; F-5/F-7; ENH-C-01/05/16", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-6/8/9/10/13/20/21/22/24/25/26/28/29/30/35 (§1), BR-11 (§2a-BR, SME), F-5 (§1), F-7 (signatory held, C-1); BR-23/BR-27 held OPEN (defer — needs SME); new-from-intent ENH-C-01/05/16", "file": "05_decision_log.md", "locator": "§1 BR-6/8/9/10/13/20/21/22/24/25/26/28/29/30/35/F-5; 2a-BR BR-11; 2a F-7; 2c BR-23/BR-27; 2d C-1; 2g ENH-C-01/05/16" }
+      ]
+    },
+    {
+      "id": "C_ENF", "name": "Compliance monitoring & enforcement", "domain": "Shared compliance spine", "reuse": "core",
+      "desc": "Monitor non-payment and escalate to prosecution: the presumptive-debt monthly compliance notice (ENH-C-07, EXP-C-07), and the Notice-to-Produce -> Notice-to-Prosecute -> plaint -> summons -> hearing/warrant escalation captured as one linked digital case with court dates and inspector court-visit reports (ENH-C-06, EXP-C-06). Grounded in the certified disapproval grounds (BR-31) and the offence/prosecution basis (BR-32), both NEEDS SME CERTIFICATION. GAP-debt: grounds (a)/(f) touch Debt-Management — carried forward for the Weaver.",
+      "trace": "BR-31/32; R-2; ENH-C-06/07", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-31/BR-32 (§2a-BR, SME); new-from-intent ENH-C-06/07; GAP-debt → Weaver", "file": "05_decision_log.md", "locator": "2a-BR BR-31/BR-32; 2g ENH-C-06/07; 2e GAP-debt" }
+      ]
+    },
+    {
+      "id": "C_ELIG", "name": "Cross-module eligibility & inactivity gating", "domain": "Shared compliance spine (cross-capability boundary)", "reuse": "core",
+      "desc": "The real-time cross-module eligibility service that gates Standard issuance on no-outstanding-debt (Debt Management Unit) and no-court-matter status (ENH-C-02, EXP-C-02, corroborated by SIG-C-02), and the inactivity-period declaration workflow (statutory declaration / employer letter, inspector-verified) that excludes a blocked period from both debt computation and eligibility (ENH-C-04, EXP-C-04). Carries the certified indebtedness rule (BR-12, NEEDS SME CERTIFICATION). CROSS-CAPABILITY BOUNDARY with debt-management (A-14 National Insurance Board, disapproval grounds (a)/(f)) — carried forward for the Weaver, NOT resolved here.",
+      "trace": "BR-12; A-14; ENH-C-02/04", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-12 (§2a-BR, SME); new-from-intent ENH-C-02/04; A-14/GAP-debt cross-capability boundary → Weaver", "file": "05_decision_log.md", "locator": "2a-BR BR-12; 2g ENH-C-02/04; 2e GAP-debt (A-14)" }
+      ]
+    },
+    {
+      "id": "C_VERIFY", "name": "Certificate verification & live status", "domain": "Shared compliance spine", "reuse": "core",
+      "desc": "Third-party self-service verification of a certificate's authenticity and current validity via QR / verification-number lookup against a live registry (ENH-C-12), plus continuous/near-real-time compliance-status monitoring scoped against NIMS and its real-time compliance screen (DE-1) rather than a static validity snapshot (ENH-C-13). Closes the as-is gap where a certificate had no independent external check beyond internal filing (BR-29).",
+      "trace": "DE-1/BR-25/29; ENH-C-12/13", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard ENH-C-12 verification portal, ENH-C-13 continuous status; carry DE-1 (§1)", "file": "05_decision_log.md", "locator": "§1 DE-1; 2g ENH-C-12/13" }
+      ]
+    },
+    {
+      "id": "C_GOV", "name": "Compliance documents, signatures & data governance", "domain": "Compliance data & governance", "reuse": "core",
+      "desc": "Govern the compliance document/data model and controls: a version-controlled document register (single source of truth for each form's code/revision/effective date) to prevent C-2-style metadata drift without adjudicating C-2 (ENH-C-11); assigning C100F## control numbers + revision metadata to the 14 Non-Liability templates, closing the code:null characteristic and de-risking D12-style misfiling (ENH-C-10); digital signatures under Guyana's ECT Act 12 of 2023 with signer auth via the unified Keycloak identity, subject to the Legal Advisor ruling (ENH-C-08, EXP-C-08); formalizing the informal written compliance procedure as ISO 9001:2015 documented information (ENH-C-09, EXP-C-09, gives P-1/P-2 an auditable SOP format); and an OCR-then-human-certification pipeline to bring the unreadable scans D4-D7 into a future certified pass (ENH-C-14, gaps G-1..G-4). Holds the certified data entities DE-1/DE-2/DE-3.",
+      "trace": "DE-1/2/3; ENH-C-08/09/10/11/14", "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-1/DE-2/DE-3 (§1), G-6 code:null (§2e); new-from-intent ENH-C-08/09; new-from-standard ENH-C-10/11/14", "file": "05_decision_log.md", "locator": "§1 DE-1/DE-2/DE-3; 2e G-6; 2g ENH-C-08/09/10/11/14" }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "id": "P_CERT_APPLY", "name": "Apply for & determine a Compliance Certificate", "capability": "C_CERT", "kind": "journey",
+      "trigger": "User action — submit a Compliance Certificate application", "system": "core", "trace": "BR-1..5/7/14..19/33/34; F-1/F-2", "mode": "to-be",
+      "desc": "Submit and determine Temporary, Standard or Trusted Traders Compliance Certificate applications. Extends the certified paper C100F72/C100F72A intake (P-1) to a digital-first channel and delegates the automated cross-module eligibility check to C_ELIG (P_ELIG_CHECK). Governed by Cap. 36:01 (R-1) and the National Insurance Regulations (R-2). F-1/F-2 revision keys are held UNRESOLVED (C-2).",
+      "prov": [
+        { "decision": "carry P-1, BR-1/2/3/19 (§1), BR-4/5/7/14/15/16/17/18/33/34 (§2a-BR, SME), F-1/F-2 (key held, C-2); new-from-standard ENH-C-15/17", "file": "05_decision_log.md", "locator": "§1 P-1/BR-1/2/3/19; 2a F-1/F-2 (C-2); 2a-BR BR-4/5/7/14/15/16/17/18/33/34; 2g ENH-C-15/17" }
+      ],
+      "emits": ["T-CERT4"],
+      "data": [
+        { "e": "comp_application", "ops": "CRU" },
+        { "e": "comp_certificate", "ops": "R" },
+        { "e": "comp_employer", "ops": "R" },
+        { "e": "comp_docregister", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Three Compliance Certificate categories exist: Temporary, Standard and Trusted Traders. Application and cost are submitted to the Georgetown head office or the nearest office in the bidding district. Employers apply on C100F72 R1 (F-1); Self-Employed on C100F72A R1 (F-2); the Inspector determines the applicable category. NOTE: F-1/F-2's revision suffix/date is held UNRESOLVED (Contradiction C-2) — R0/Oct-2019 vs R1/Oct-2022 is a document-owner/SME call; no revision is asserted.", "ref": "BR-1/BR-2/BR-3 (02_certified.md §1 auto; carry) + C-2 (2d, defer — needs SME)", "open": "C-2 — F-1/F-2 revision key UNRESOLVED, pending SME" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Temporary qualifying condition: first-time applicant / operating < 1 year, not yet meeting Standard requirements. Qualifying requirement: applicant registered; processed within 3-5 days.", "ref": "BR-4/BR-7 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "[NEEDS SME CERTIFICATION] Temporary certificate fee $1,000; valid 3 months.", "ref": "BR-5 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Standard qualifying condition: operating > 1 year and compliant for the last 12 months. Standard intake mirrors Temporary intake (BR-19). Employer eligibility is a 9-condition list; Self-Employed eligibility is a 4-condition list.", "ref": "BR-14/BR-16/BR-17 (02_certified.md 2a-BR; carry); BR-19 (§1 auto)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "[NEEDS SME CERTIFICATION] Standard certificate fee $2,500; valid 1 year; processed within 5 days. Failure to meet Standard requirements ⇒ certificate not issued (disapproval).", "ref": "BR-15/BR-18 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Trusted Traders qualifying condition: Contributor for >= 5 years. Fee $10,000; valid 3 years; processed 5-7 days. NB Trusted Traders is reported effectively unused (issued once — Listener Finding 3, uncertified); ENH-C-15 proposes a service-proportionality review (scope review only, not decommission).", "ref": "BR-33/BR-34 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Service-proportionality review of the high-fee ($10,000), 3-year Trusted Traders certificate given near-zero usage — a scope review, not a decommission decision.", "ref": "ENH-C-15 (04_enhancements.md; new-from-standard, GOV.UK Service Standard pt 10)" },
+        { "type": "policy", "text": "Automated payment reconciliation between the cashier receipt and the NIMS compliance screen removes the manual 'faulty cheque' hold NIS's own FAQ documents (certificate withheld 'until the cheques are cleared').", "ref": "ENH-C-17 (04_enhancements.md; new-from-standard, GOV.UK Pay; SIG-C-01)" }
+      ],
+      "steps": [
+        { "name": "Authenticate via unified Guyana identity", "actor": "Applicant", "system": "authgw", "in": "Credentials", "out": "SSO token", "rules": [ { "type": "policy", "text": "Applicant authentication reuses the unified Guyana-wide Keycloak identity (standing engagement decision), never a bespoke NIS login.", "ref": "ENH-C-08" } ] },
+        { "name": "Reconcile fee payment", "actor": "System", "system": "payments", "in": "Cashier receipt", "out": "Reconciled payment status", "rules": [ { "type": "policy", "text": "Match the cashier receipt against the NIMS screen automatically instead of holding the certificate until a cheque clears.", "ref": "ENH-C-17" } ] }
+      ]
+    },
+    {
+      "id": "P_NL_DETERMINE", "name": "Non-Liability determination & letter issuance", "capability": "C_NL", "kind": "journey",
+      "trigger": "User action — submit a Non-Liability application", "system": "core", "trace": "P-2 (inferred); BR-36..48; F-9", "mode": "to-be",
+      "desc": "Determine a Non-Liability application against the certified grounds and issue the Non-Liability Certification Letter (F-9). OPEN — the underlying as-is process P-2 is INFERRED: no Non-Liability Determination SOP exists anywhere in the corpus (Auditor confirmed all 23 pp. of D3 + corpus search). This process node carries the certified GROUNDS and OUTPUT rules, but the procedure itself is NOT fully specified — it re-enters at a scoped Excavator/Auditor re-run (Session 14 §4 walkthrough + Carter's promised written procedure) or SME interview (defer — needs source, G-5). A dedicated employed-person application form is introduced (ENH-C-03).",
+      "prov": [
+        { "decision": "P-2 inferred placeholder (attested:false, defer — needs source); carry BR-47/48 (§1), BR-36..46 (§2a-BR, SME), F-9 (D12 membership HELD, G-7); new-from-intent ENH-C-03; new-from-standard ENH-C-10", "file": "05_decision_log.md", "locator": "2b P-2 defer (G-5); §1 BR-47/48; 2a F-9; 2a-BR BR-36..46; 2e G-7; 2g ENH-C-03/10" }
+      ],
+      "emits": ["T-NL3"],
+      "data": [
+        { "e": "comp_application", "ops": "CRU" },
+        { "e": "comp_nonliability", "ops": "CRU" },
+        { "e": "comp_employer", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "OPEN — NOT FULLY BUILT: the Non-Liability Determination & Letter Issuance procedure (P-2) is INFERRED (attested:false). No SOP exists in the corpus; the process is represented as a placeholder pending a scoped Excavator/Auditor re-run (Session 14 §4 first-hand walkthrough by Chief Inspector T. McAlmond + Carter/RASD's promised written procedure) or an SME interview. No procedural steps are asserted as certified fact.", "ref": "P-2 / G-5 (05_decision_log.md 2b/2e; defer — needs source)", "open": "P-2/G-5 — Non-Liability SOP UNRESOLVED, pending source/SME; not built as procedure" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Non-liability grounds: out-of-jurisdiction employer, oil & gas (BR-37); 183-day rule, oil & gas (BR-38); CARICOM Reciprocal Agreement, <= 2 years (BR-39); inactive employer/self-employed for an evidenced period (BR-40); registration-in-process notice (BR-41); obligations met via a named employer — tender / work-permit / firearm (BR-42).", "ref": "BR-37/38/39/40/41/42 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Non-liability grounds (cont.): over 60, registered (BR-43); over 60, not registered (BR-44 — source D18, NOT D12); self-reported unemployed (BR-45); unpaid volunteer with no wages/salary/stipend (BR-46).", "ref": "BR-43/44/45/46 (02_certified.md 2a-BR; carry; BR-44 source D18 not D12)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "[NEEDS SME CERTIFICATION] Every Non-Liability Letter is valid 3 months from issue (verified across all 14 templates).", "ref": "BR-36 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Non-Liability case reference pattern GLO/L/YY/MM/NNNN (BR-47); letters addressed 'NATIONAL INSURANCE - GEORGETOWN/GUYANA' and signed by the Chief Inspector (A-15) (BR-48). The 14 templates carry NO C100F## control number/revision, only the GLO/L reference — a confirmed genuine as-is characteristic (G-6), remedied to-be by ENH-C-10.", "ref": "BR-47/BR-48 (02_certified.md §1 auto; carry); G-6 (2e; carry)" },
+        { "type": "policy", "text": "OPEN — NOT ASSERTED: D12 (Student.docx, GLO/L/26/06/1400) is filed among the 14 templates but is a registration/employment-status confirmation, not a non-liability determination. The mislabeling is CONFIRMED real; its reclassification (misfiled / distinct student-employee category / imprecise folder name) is an SME call. D12's membership in the F-9 family is held OPEN either way; it underpins only the structural rules BR-36/47/48 (which hold true of it), no substantive ground BR-37..46.", "ref": "G-7 / F-9 (05_decision_log.md 2a/2e; defer — needs SME)", "open": "G-7 — D12 membership UNRESOLVED, pending SME reclassification; not asserted either way" },
+        { "type": "policy", "text": "A dedicated, purpose-built online application form for employed-person non-liability applications (conditional logic; payslip/job-letter/ID/NIS-card/business-registration evidence upload), separate from the reused self-employed form (F-2). Control numbers + revision metadata assigned to the 14 templates (ENH-C-10).", "ref": "ENH-C-03 (04_enhancements.md; new-from-intent, GOV.UK Service Standard; EXP-C-03) + ENH-C-10 (ISO 9001:2015 Clause 7.5.2)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_ADJUDICATE", "name": "Investigate, verify, approve/disapprove & issue", "capability": "C_ADJUD", "kind": "journey",
+      "trigger": "User action / case event — adjudicate an application", "system": "casemgmt", "trace": "BR-6/8..13/20..30/35; F-5/F-7", "mode": "to-be",
+      "desc": "The shared adjudication process for certificate and non-liability applications: assign investigation, complete the Inspector's report, verify NIMS, approve or disapprove through a no-hard-stop matrix, and print/sign/dispatch/log the outcome — tracked end-to-end as one case (ENH-C-05) replacing the manual Dispatch Ledger (DE-2) and visit ledger (DE-3). OPEN: BR-23/BR-27 signatory and the F-7 disapproval-letter signatory are held UNRESOLVED (Contradiction C-1) — no signatory is asserted.",
+      "prov": [
+        { "decision": "carry BR-6/8/9/10/13/20/21/22/24/25/26/28/29/30/35, F-5 (§1), BR-11 (§2a-BR, SME), F-7 (signatory held, C-1); BR-23/BR-27 held OPEN (defer — needs SME); new-from-intent ENH-C-01/05/16", "file": "05_decision_log.md", "locator": "§1 BR-6/8/9/10/13/20/21/22/24/25/26/28/29/30/35/F-5; 2a-BR BR-11; 2a F-7; 2c BR-23/BR-27; 2d C-1; 2g ENH-C-01/05/16" }
+      ],
+      "emits": ["T-CERT4", "T-NL3"],
+      "data": [
+        { "e": "comp_application", "ops": "RU" },
+        { "e": "comp_certificate", "ops": "CRU" },
+        { "e": "comp_investigation", "ops": "CRU" },
+        { "e": "comp_disapproval", "ops": "CRU" },
+        { "e": "comp_screen", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "process", "text": "Standard investigation is assigned to the District Inspector (A-11); Lethem is handled by the Office Supervisor (A-12) (BR-20). A follow-up investigator must be from a non-responsible district and is logged in the Ledger with signature (BR-10). An application may be referred back to the Inspector at any examination stage (BR-26).", "ref": "BR-20/BR-10/BR-26 (02_certified.md §1 auto; carry)" },
+        { "type": "process", "text": "The Inspector completes the Inspector's Report / Daily Record of Visit C100F2 INSP R0 (F-5); the Senior Inspector cross-checks NIMS (BR-21). Temporary issuance follows an 11-step procedure (BR-8), monitored by AGM-Operations (A-8), audited by the Chief Management Auditor (A-9) (BR-6). Weekly investigation report to Chief Inspector/Office Manager (BR-13); monthly Temporary-certificate report to AGM-Ops cc Chief Mgmt Auditor (BR-9); monthly action/issuance report to AGM-Ops via Area/Head Office Manager (BR-30).", "ref": "BR-21/BR-8/BR-6/BR-13/BR-9/BR-30, F-5 (02_certified.md §1 auto; carry)" },
+        { "type": "process", "text": "[NEEDS SME CERTIFICATION] Follow-up investigation within 7 days unless AGM-Ops extends.", "ref": "BR-11 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "process", "text": "The Chief Inspector verifies NIMS; any query withholds the certificate (BR-22). Printed Standard certificates are signed/stamped, dispatched and logged with the applicant's signature (BR-24); the government-tender copy is routed to the Tender Board (A-13) (BR-25); every decision copy is filed with the application/report and entered on the system (BR-29); Disapproval Notice copy distribution differs by office (BR-28); Trusted Traders certificates are signed by the General Manager (A-10) after Chief Inspector verification and AGM-Ops approval (BR-35).", "ref": "BR-22/BR-24/BR-25/BR-29/BR-28/BR-35 (02_certified.md §1 auto; carry)" },
+        { "type": "policy", "text": "Configurable, multi-role approval/escalation matrix: any authorized role in the defined chain (Inspector -> Senior Inspector -> Chief Inspector -> Head Office Manager -> Operations Manager -> General Manager) can approve/sign if the tier below is unavailable — no hard stop. Deliberately SIGNATORY-AGNOSTIC: it absorbs whichever signatory C-1 resolves to without a redesign; it does NOT resolve C-1.", "ref": "ENH-C-01 (04_enhancements.md; new-from-intent, GOV.UK Delegated authority; EXP-C-01)" },
+        { "type": "policy", "text": "End-to-end digital case tracking for the full certificate lifecycle (fee payment -> lodging -> logging -> verification -> approval -> printing -> uplift), replacing the manual Dispatch Ledger (DE-2) and visit ledger (DE-3).", "ref": "ENH-C-05 (04_enhancements.md; new-from-intent, ISSA Service Quality; EXP-C-05)" },
+        { "type": "policy", "text": "A structured compliance-investigation record referable to an Appeals case (short-term/long-term benefit-appeal earnings/employment verification) — scoped to the compliance-side data contract only; cross-capability entity resolution stays the Weaver's job.", "ref": "ENH-C-16 (04_enhancements.md; new-from-intent, GOV.UK Service Standard pt 3; EXP-C-10) — Weaver boundary" },
+        { "type": "policy", "text": "OPEN — NOT BUILT: approve/disapprove authority. BR-23 (Head Office Manager/Area Manager approves/disapproves on NIMS, D3 p.10) and BR-27 (C100F78 R0 disapproval-letter signatory — Head Office Mgr/Area Mgr/Office Mgr/Local Office Supervisor per D3 p.11 vs General Manager per D3 App. VII p.22) are ENTANGLED in Contradiction C-1. Disposition defer — needs SME. NO signatory is asserted on F-7 or on the approval edge; the SME confirms who signs C100F78 R0 (and whether the specimen 'General Manager' is legacy or current). Session 14's six-level 'no hard stop' pool is intent context, not a resolution.", "ref": "BR-23/BR-27 / C-1 (05_decision_log.md 2c/2d; defer — needs SME)", "open": "C-1 — disapproval signatory UNRESOLVED, pending SME; F-7 signatory held, neither side asserted" }
+      ],
+      "steps": [
+        { "name": "Verify compliance on NIMS", "actor": "Chief Inspector", "system": "nims", "in": "Applicant record", "out": "Compliance verdict (withhold on query)", "rules": [] }
+      ]
+    },
+    {
+      "id": "P_ENFORCE", "name": "Monitor & enforce compliance (notice → prosecution)", "capability": "C_ENF", "kind": "journey",
+      "trigger": "Scheduled date rule / case event — non-payment or failure to produce", "system": "casemgmt", "trace": "BR-31/32; R-2; ENH-C-06/07", "mode": "to-be",
+      "desc": "Generate the presumptive-debt monthly compliance notice and run the enforcement escalation as one linked case. Grounded in the certified disapproval grounds and offence/prosecution basis. GAP-debt: grounds (a)/(f) touch Debt-Management — carried forward for the Weaver, not merged.",
+      "prov": [
+        { "decision": "carry BR-31/BR-32 (§2a-BR, SME); new-from-intent ENH-C-06/07; GAP-debt → Weaver", "file": "05_decision_log.md", "locator": "2a-BR BR-31/BR-32; 2g ENH-C-06/07; 2e GAP-debt" }
+      ],
+      "emits": ["T-ENF1"],
+      "data": [
+        { "e": "comp_disapproval", "ops": "CRU" },
+        { "e": "comp_employer", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "[NEEDS SME CERTIFICATION] Disapproval grounds (a)-(i) (D3 App. VII). NOTE: grounds (a) and (f) touch the debt-management capability — carried forward for the Weaver's canonical cross-capability resolution, NOT merged here.", "ref": "BR-31 (02_certified.md 2a-BR; carry) + GAP-debt (2e; carry-to-Weaver)", "cert": "NEEDS SME CERTIFICATION", "open": "GAP-debt — grounds (a)/(f) cross-capability boundary → Weaver" },
+        { "type": "policy", "text": "[NEEDS SME CERTIFICATION] Disapproval cites the National Insurance Regulations offences and liability to prosecution (R-2).", "ref": "BR-32 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Automated, event-driven monthly compliance notice on the first working day after the 15th, for the month not paid — the presumptive-debt trigger Compliance owns, distinct from the DMU 'real debt' Demand Notice. Extends today's manual monthly report (BR-9/BR-30) to an employer-facing notice.", "ref": "ENH-C-07 (04_enhancements.md; new-from-intent, GOV.UK Notify; EXP-C-07)" },
+        { "type": "policy", "text": "Digital enforcement-escalation case tracker: Notice to Produce Documents ('C38') -> Notice to Prosecute -> plaint at the magisterial district court -> bailiff-served summons (>= 72h before hearing, inspector present to identify the defendant) -> hearing / possible arrest warrant on non-appearance, capturing court hearing dates and inspectors' court-visit reports as one linked case.", "ref": "ENH-C-06 (04_enhancements.md; new-from-intent, ISSA CCC Part C; EXP-C-06)" }
+      ],
+      "steps": [
+        { "name": "Emit monthly compliance notice", "actor": "System", "system": "notify", "in": "Unpaid-month event (1st working day after the 15th)", "out": "Employer compliance notice", "rules": [] }
+      ]
+    },
+    {
+      "id": "P_ELIG_CHECK", "name": "Cross-module eligibility & inactivity gating", "capability": "C_ELIG", "kind": "journey",
+      "trigger": "System / user action — evaluate certificate/non-liability eligibility", "system": "rulesengine", "trace": "BR-12; ENH-C-02/04", "mode": "to-be",
+      "desc": "Shared eligibility-gating service invoked by certificate and non-liability applications: a real-time cross-module check against the Debt Management Unit and Courts, and an inactivity-period declaration workflow that excludes a blocked period from both debt computation and eligibility. Carries the certified indebtedness rule. CROSS-CAPABILITY BOUNDARY with debt-management (A-14, disapproval grounds (a)/(f)) — carried forward for the Weaver, NOT resolved here.",
+      "prov": [
+        { "decision": "carry BR-12 (§2a-BR, SME); new-from-intent ENH-C-02/04; A-14/GAP-debt boundary → Weaver", "file": "05_decision_log.md", "locator": "2a-BR BR-12; 2g ENH-C-02/04; 2e GAP-debt (A-14)" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "comp_eligibility", "ops": "CRU" },
+        { "e": "comp_screen", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Indebtedness in the 3-month window blocks a Standard certificate until the obligation is honoured. This is an eligibility gate with a cross-module (debt) dependency.", "ref": "BR-12 (02_certified.md 2a-BR; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Real-time, API-based cross-module eligibility check (Compliance <-> Debt Management Unit <-> Courts) at the point of Standard-certificate assessment — no outstanding debt at DMU and no existing court matter — replacing manual cross-checking. Corroborated by NIS's own FAQ (SIG-C-02). CROSS-CAPABILITY: entity resolution (canonical debt/court/Board) stays the Weaver's job.", "ref": "ENH-C-02 (04_enhancements.md; new-from-intent, Estonia X-Road; EXP-C-02; SIG-C-02) — Weaver boundary", "open": "GAP-debt — debt/court dependency cross-capability boundary → Weaver" },
+        { "type": "policy", "text": "Digital inactivity-period declaration workflow (statutory declaration / employer-letterhead evidence, inspector-report verification) feeding both the debt-computation and certificate-eligibility engines, so a blocked period never surfaces as indebted.", "ref": "ENH-C-04 (04_enhancements.md; new-from-intent, ISSA CCC Guidelines; EXP-C-04)" }
+      ],
+      "steps": [
+        { "name": "Query debt & court status", "actor": "System", "system": "interop", "in": "Applicant identifier", "out": "Debt/court status", "rules": [] }
+      ]
+    },
+    {
+      "id": "P_VERIFY", "name": "Verify a certificate & expose live status", "capability": "C_VERIFY", "kind": "journey",
+      "trigger": "User action — third party verifies a certificate", "system": "verifyportal", "trace": "DE-1; ENH-C-12/13", "mode": "to-be",
+      "desc": "Public self-service verification of a certificate's authenticity and current validity via QR / verification-number lookup against a live registry (ENH-C-12), plus continuous compliance-status monitoring scoped against NIMS and its real-time compliance screen (DE-1) instead of a static validity snapshot (ENH-C-13).",
+      "prov": [
+        { "decision": "new-from-standard ENH-C-12/13; carry DE-1 (§1)", "file": "05_decision_log.md", "locator": "§1 DE-1; 2g ENH-C-12/13" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "comp_certificate", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Self-service online certificate-verification portal (QR code or verification number) letting third parties (e.g. the Tender Board, an employer's counterparty) confirm a Standard/Temporary/Trusted Traders certificate's authenticity and current validity against a live registry — closing the as-is gap where certificates were only filed internally (BR-29).", "ref": "ENH-C-12 (04_enhancements.md; new-from-standard, Hawaii DoT QR; Ireland Revenue eTC)" },
+        { "type": "policy", "text": "Continuous/near-real-time compliance-status monitoring so the displayed status reflects ongoing compliance rather than only the issuance-date snapshot behind the fixed validity window (BR-15). Scoped against NIMS (S-1) / the real-time compliance screen (DE-1) NIS already runs.", "ref": "ENH-C-13 (04_enhancements.md; new-from-standard, Ireland Revenue eTC live status)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_DOC_GOV", "name": "Document control, signatures & data governance", "capability": "C_GOV", "kind": "independent",
+      "trigger": "Governance / scheduled — controlled-document and signature management", "system": "docregister", "trace": "DE-1/2/3; ENH-C-08/09/10/11/14", "mode": "to-be",
+      "desc": "Non-transactional governance of compliance documents and data: version-controlled document register (ENH-C-11, prevents C-2-style drift without adjudicating C-2), form control-numbering for the 14 Non-Liability templates (ENH-C-10, closes G-6 code:null), digital signatures under Guyana's ECT Act 12 of 2023 with Keycloak signer auth (ENH-C-08, subject to Legal Advisor ruling), ISO 9001:2015 documented-information formalization of the written compliance procedure (ENH-C-09, gives P-1/P-2 an auditable SOP format), and an OCR-then-human-certification pipeline scoped to bring the unreadable scans D4-D7 into a future certified pass (ENH-C-14, gaps G-1..G-4).",
+      "prov": [
+        { "decision": "carry DE-1/DE-2/DE-3 (§1), G-6 code:null (2e); new-from-intent ENH-C-08/09; new-from-standard ENH-C-10/11/14", "file": "05_decision_log.md", "locator": "§1 DE-1/DE-2/DE-3; 2e G-6; 2g ENH-C-08/09/10/11/14" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "comp_docregister", "ops": "CRU" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Version-controlled document register (single source of truth for each form's code, revision number and effective date) to prevent recurrence of C-2-style metadata drift. PREVENTION CONTROL ONLY — it does NOT adjudicate which of C-2's conflicting revisions (R0/2019 vs R1/2022) is currently correct; that stays an SME/document-owner decision.", "ref": "ENH-C-11 (04_enhancements.md; new-from-standard, ISO 9001:2015 Clause 7.5.3) — does not resolve C-2", "open": "C-2 — revision adjudication remains an SME/document-owner call" },
+        { "type": "policy", "text": "Assign formal C100F## control numbers and revision metadata to the 14 Non-Liability templates (F-9), closing the confirmed code:null characteristic (G-6) and de-risking D12-style misfiling.", "ref": "ENH-C-10 (04_enhancements.md; new-from-standard, ISO 9001:2015 Clause 7.5.2) + G-6 (carry)" },
+        { "type": "policy", "text": "Adopt digital signatures for Compliance Certificates, Disapproval letters and Non-Liability letters under Guyana's ECT Act 12 of 2023 (functional equivalence, Section 33 secure-signature test), with signer authentication delegated to the unified Guyana-wide Keycloak identity, not a bespoke PKI. Does NOT resolve EXP-C-08 — it narrows what the Legal Advisor must rule on; fallback is to remove digital signatures from Phase 1 if unresolved.", "ref": "ENH-C-08 (04_enhancements.md; new-from-intent, ECT Act 12 of 2023 + UNCITRAL; EXP-C-08)" },
+        { "type": "policy", "text": "Formalize the informal written compliance procedure as controlled 'documented information' under NIS's own existing ISO 9001:2015 QMS (Clause 7.5), giving both the P-1 rule set and the still-missing P-2 Non-Liability SOP an auditable, defensible format.", "ref": "ENH-C-09 (04_enhancements.md; new-from-intent, ISO 9001:2015 Clause 7.5; EXP-C-09)" },
+        { "type": "policy", "text": "OCR-then-human-certification pipeline (per the PDFs -> OCR -> human field certification guardrail) scoped to bring the 4 unreadable scanned sources (D4-D7, standalone Disapproval and Temporary-Certificate specimen variants) into a future certified pass. Benchmarks the pipeline PATTERN only; the actual extraction stays the deferred Excavator/Auditor re-run (G-1..G-4).", "ref": "ENH-C-14 (04_enhancements.md; new-from-standard, ISO 15489/13028/13008) — pairs with G-1..G-4 defer" }
+      ],
+      "steps": []
+    }
+  ],
+  "systems": {
+    "nims": { "name": "NIMS (National Insurance Management System) — existing system of record; hosts the real-time compliance screen (DE-1)", "abbr": "NIMS", "type": "legacy" },
+    "portal": { "name": "Compliance self-service portal (online application & non-liability intake) — enhancement", "abbr": "PORTAL", "type": "channel" },
+    "officeapp": { "name": "NIS local-office / branch compliance intake (as-is in-person)", "abbr": "OFFICE", "type": "channel" },
+    "core": { "name": "NIS target compliance core domain services", "abbr": "CORE", "type": "core" },
+    "casemgmt": { "name": "Compliance case management + end-to-end lifecycle & enforcement tracking (ENH-C-05/06)", "abbr": "CASE", "type": "core" },
+    "notify": { "name": "Notification hub (SMS/email) — monthly compliance notice & decision notifications (ENH-C-07)", "abbr": "NOTIFY", "type": "core" },
+    "payments": { "name": "Cashier / fee payment & reconciliation (ENH-C-17)", "abbr": "PAY", "type": "core" },
+    "interop": { "name": "Interoperability / data-exchange layer (Debt Management Unit, Courts — ENH-C-02) — cross-capability, resolved by the Weaver", "abbr": "INTEROP", "type": "external" },
+    "rulesengine": { "name": "Eligibility / inactivity rules engine (ENH-C-02/04) — candidate reuse of a shared cross-cutting rules engine, resolved by the Weaver", "abbr": "RULES", "type": "core" },
+    "verifyportal": { "name": "Public certificate-verification portal (QR / verification-number lookup + live status — ENH-C-12/13)", "abbr": "VERIFY", "type": "channel" },
+    "docregister": { "name": "Controlled document register & e-signature service (ENH-C-08/10/11)", "abbr": "DOCREG", "type": "core" },
+    "authgw": { "name": "Unified Guyana Keycloak identity (applicant + signer auth — ENH-C-08) — reuse of the whole-of-government identity, resolved by the Weaver", "abbr": "AUTH", "type": "external" },
+    "mdm": { "name": "Master data management (canonical Employer / applicant, NIS Board) — cross-capability, resolved by the Weaver", "abbr": "MDM", "type": "core" }
+  },
+  "dataEntities": [
+    {
+      "id": "comp_application", "name": "Compliance / non-liability application case record", "master": "casemgmt",
+      "desc": "The application tracked as a case through intake, fee, investigation, verification, decision and issuance. Holds the certified application forms C100F72 R1 (F-1, Employers) and C100F72A R1 (F-2, Self-Employed) plus the new dedicated employed-person non-liability form (ENH-C-03). NOTE: F-1/F-2's official-code revision suffix/date is held UNRESOLVED (Contradiction C-2) — no revision asserted. Extended with end-to-end lifecycle tracking (ENH-C-05). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry F-1/F-2 (§2a; revision key HELD, C-2); new-from-intent ENH-C-03/05", "file": "05_decision_log.md", "locator": "2a F-1/F-2 (C-2 held); 2g ENH-C-03/05" } ]
+    },
+    {
+      "id": "comp_certificate", "name": "Compliance Certificate record & register", "master": "casemgmt",
+      "desc": "Register of issued Compliance Certificates: Acknowledgement Slip C100F83 R1 (F-3), Temporary C100F88 R0 (F-4), Standard C100F87 R0 (F-6) and Trusted Traders C100F89 R0 (F-8), keyed on the certificate/verification number for third-party lookup (ENH-C-12) and live-status display (ENH-C-13). Folds the manual Compliance Certificate Dispatch Ledger (DE-2). Governed by Cap. 36:01 (R-1) / National Insurance Regulations (R-2). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry F-3/F-4/F-6/F-8, DE-2 (§1 batch); new-from-standard ENH-C-12/13", "file": "05_decision_log.md", "locator": "§1 F-3/F-4/F-6/F-8/DE-2; 2g ENH-C-12/13" } ]
+    },
+    {
+      "id": "comp_nonliability", "name": "Non-Liability determination & letter record", "master": "core",
+      "desc": "The Non-Liability Certification Letter family (F-9, 14 templates), keyed on the GLO/L/YY/MM/NNNN case reference (BR-47), valid 3 months (BR-36), signed by the Chief Inspector (BR-48). The 14 templates carry no C100F## control number (as-is characteristic G-6), remedied to-be by ENH-C-10. OPEN: D12 (Student.docx) membership in the family is UNRESOLVED (mislabeling confirmed, reclassification defer — needs SME, G-7) — neither included nor excluded here. mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry F-9 (§2a; D12 membership HELD, G-7), BR-47/48/36 (§1/§2a); G-6 code:null (2e); new-from-standard ENH-C-10", "file": "05_decision_log.md", "locator": "§1 BR-47/48; 2a F-9/BR-36; 2e G-6/G-7; 2g ENH-C-10" } ]
+    },
+    {
+      "id": "comp_investigation", "name": "Inspector's investigation & visit record", "master": "core",
+      "desc": "The Inspector's Report / Daily Record of Visit C100F2 INSP R0 (F-5) and the ledger for visits to Temporary-Certificate holders (DE-3, folded). Structured so a compliance-investigation record can be referred to an Appeals case (ENH-C-16, cross-capability — Weaver). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry F-5, DE-3 (§1 batch); new-from-intent ENH-C-16 (Weaver boundary)", "file": "05_decision_log.md", "locator": "§1 F-5/DE-3; 2g ENH-C-16" } ]
+    },
+    {
+      "id": "comp_disapproval", "name": "Disapproval & enforcement case record", "master": "casemgmt",
+      "desc": "The Disapproval of Compliance Certificate letter C100F78 R0 (F-7) and its downstream enforcement case (Notice to Produce -> Prosecute -> plaint -> summons -> hearing/warrant, ENH-C-06), grounded in disapproval grounds (a)-(i) (BR-31) and the offence/prosecution basis (BR-32). OPEN: the F-7 signatory (BR-23/BR-27) is held UNRESOLVED (Contradiction C-1) — no signatory asserted. Grounds (a)/(f) touch debt-management (GAP-debt) — Weaver boundary. mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry F-7 (§2a; signatory HELD, C-1), BR-31/32 (§2a-BR, SME); BR-23/BR-27 held OPEN; new-from-intent ENH-C-06; GAP-debt → Weaver", "file": "05_decision_log.md", "locator": "2a F-7; 2a-BR BR-31/32; 2c BR-23/27; 2d C-1; 2e GAP-debt; 2g ENH-C-06" } ]
+    },
+    {
+      "id": "comp_screen", "name": "NIMS compliance screen / status", "master": "nims",
+      "desc": "The NIMS real-time compliance screen (DE-1) used for NIMS verification during adjudication (BR-21/BR-22) and as the basis for continuous compliance-status monitoring (ENH-C-13). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry DE-1 (§1 batch); new-from-standard ENH-C-13", "file": "05_decision_log.md", "locator": "§1 DE-1; 2g ENH-C-13" } ]
+    },
+    {
+      "id": "comp_eligibility", "name": "Cross-module eligibility & inactivity facts", "master": "interop",
+      "desc": "The debt/court status facts (from the Debt Management Unit and Courts, ENH-C-02) and declared/verified inactivity periods (ENH-C-04) that gate Standard-certificate eligibility (BR-12). CROSS-CAPABILITY BOUNDARY with debt-management: the canonical debt/court/Board entities (A-14) are resolved by the Weaver, NOT here. mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry BR-12 basis (§2a-BR); new-from-intent ENH-C-02/04; A-14/GAP-debt → Weaver", "file": "05_decision_log.md", "locator": "2a-BR BR-12; 2g ENH-C-02/04; 2e GAP-debt (A-14)" } ]
+    },
+    {
+      "id": "comp_docregister", "name": "Controlled compliance document register", "master": "docregister",
+      "desc": "Version-controlled register of every compliance form's code, revision number and effective date (ENH-C-11), the C100F## numbers assigned to the 14 Non-Liability templates (ENH-C-10), and the ISO 9001:2015 documented-information records (ENH-C-09). Prevents C-2-style drift WITHOUT adjudicating C-2 (the current F-1/F-2 revision remains an SME/document-owner call). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "new-from-standard ENH-C-10/11; new-from-intent ENH-C-09; C-2 not adjudicated", "file": "05_decision_log.md", "locator": "2g ENH-C-09/10/11; 2d C-2 (not resolved)" } ]
+    },
+    {
+      "id": "comp_employer", "name": "Employer / applicant reference (cross-capability boundary)", "master": "mdm",
+      "desc": "Reference to the Employer (A-1) / Self-Employed (A-2) / employed-person applicant a compliance application is filed by. This is a CROSS-CAPABILITY BOUNDARY: the canonical Employer entity (and the National Insurance Board, A-14, referenced in the D1 Board-agreement) is resolved by the Weaver by official code across the registration/contributions/debt slices — NOT resolved within compliance. mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry A-1/A-2 (§1 batch); A-14 + canonical Employer resolved by Weaver (GAP-debt)", "file": "05_decision_log.md", "locator": "§1 A-1/A-2/A-14; 2e GAP-debt → Weaver" } ]
+    }
+  ],
+  "deferred": [
+    { "id": "C-1", "item": "Disapproval-letter signatory (D3 p.11 'Head Office Manager/Area Manager/Office Manager/Local Office Supervisor' vs D3 App. VII p.22 'General Manager')", "disposition": "defer — needs SME", "represented": "BR-23/BR-27 held OPEN on P_ADJUDICATE / comp_disapproval; F-7 carried with signatory HELD — neither side asserted", "reenters": "SME adjudication of who signs C100F78 R0 (and whether the specimen 'General Manager' is legacy or current)" },
+    { "id": "C-2", "item": "Application-form revision metadata (C100F72/C100F72A: R0/Oct-2019 vs R1 vs R1/Oct-2022)", "disposition": "defer — needs SME", "represented": "F-1/F-2 carried in comp_application with the official-code revision suffix/date held UNRESOLVED; ENH-C-11 register prevents future drift without adjudicating C-2", "reenters": "document-owner/SME confirmation of the current revision" },
+    { "id": "G-7 / D12", "item": "Student.docx (D12, GLO/L/26/06/1400) mislabeled among the 14 non-liability templates", "disposition": "defer — needs SME", "represented": "F-9 family carried; D12's membership flagged OPEN on P_NL_DETERMINE / comp_nonliability — not asserted either way (misfiled / distinct student-employee category / imprecise folder name)", "reenters": "SME reclassification; if a distinct category, follow-on 'change' on re-run" },
+    { "id": "P-2 / G-5", "item": "Non-Liability Determination & Letter Issuance SOP (no procedure in the corpus)", "disposition": "defer — needs source", "represented": "P_NL_DETERMINE built as an INFERRED placeholder (attested:false) carrying certified grounds/output rules only — no procedural steps asserted", "reenters": "scoped Excavator/Auditor re-run (Session 14 §4 walkthrough + Carter/RASD's promised written procedure) or SME interview" },
+    { "id": "G-1..G-4", "item": "D4-D7 unreadable scanned PDFs (standalone Disapproval & Temporary-Certificate specimen variants)", "disposition": "defer — needs source", "represented": "Not built as content; ENH-C-14 benchmarks the OCR-then-human-certification pipeline pattern for a future certified pass", "reenters": "Excavator re-run once a text-extractable copy / exported pages are supplied for OCR + human field certification" },
+    { "id": "GAP-debt", "item": "Disapproval grounds (a)/(f) + D1 Board-agreement reference the debt-management capability (A-14 National Insurance Board)", "disposition": "carry — informational (to Weaver)", "represented": "Flagged on BR-31 (P_ENFORCE), C_ELIG / P_ELIG_CHECK, comp_eligibility and comp_employer as a cross-capability boundary — carried forward for the Weaver, never merged", "reenters": "Weaver canonical cross-capability entity resolution (one Employer / NIS Board / debt entity)" }
+  ]
+}

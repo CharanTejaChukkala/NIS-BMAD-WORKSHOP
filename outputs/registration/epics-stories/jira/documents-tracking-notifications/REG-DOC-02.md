@@ -13,6 +13,10 @@
 - Given a case, then a timeline shows received -> documents verified -> approved -> number issued, plus "more info needed".
 - Empty/loading/error states handled.
 *States:* Load, Empty, OK, SysErr.
+*Technical Context:*
+- Backed by Experience API `GET /cases/{caseId}/status` (Interface_Data_Design.md §2.1) — explicitly non-PII; sourced from Salesforce `Registration_Case__c.Status__c` (Draft|Submitted|InVerification|DuplicateFlagged|Approved|Registered|Rejected, §3), exposed by REG-DOC-05.
+- Timeline stages map: received = Submitted, documents verified = all `Verification_Item__c.Status__c=verified` (§3), approved = Approved, number issued = Registered; "more info needed" maps to `RejectionType__c`/`RejectionReasonCode__c`.
+- The issued NIS/Employer number itself is never returned here — it stays in the ODS (`reg_identifier`, §4) per AD-20; the timeline only ever shows case status, not the number.
 *Coverage (traceability):* FR-25 (live case status); touchpoints T-ER3/T-EE.
 *Blockers:* none.
 ```

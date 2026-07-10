@@ -25,6 +25,12 @@
 - Accessibility meets WCAG 2.1 AA (keyboard, focus order, labels, error-by-text-not-colour); accented/Unicode names render correctly.
 - Uses design tokens (final visual pending NIS brand).
 
+*Technical Context:*
+- Downstream endpoints each screen's design must accommodate (Interface_Data_Design.md §2.1): P-07/P-08 -> `PATCH /registrations/{id}` (autosave; draft persists to `reg_employer`/`reg_employer_basic`/`reg_employer_owner`); P-11 -> `POST /registrations/{id}/documents` (multipart, -> `sys-mayan`) and `DELETE .../documents/{docRef}`; P-12 -> `POST /registrations/{id}/submit` (-> `Registration_Case__c`, §3); P-17 -> reads the returned `{caseRef, status}`.
+- Field-to-legacy-column provenance the wizard must respect (so labels/lengths match the ODS target, REG-ER-09): legal business name/Trade Name <- `ER_MASTER.NAME*`/`TRADE_NAME*` CHAR X(40) (REG-DE-25); TIN <- `ER_TIN.TIN` CHAR X(9) (REG-DE-29); business-activity description <- `ER_BASIC.ACTIVITY_TYPE` CHAR X(50) (REG-DE-26); contact person/telephone/e-mail/address <- `ER_OWNER.NAME/TITLE/PHONE` (REG-DE-28) and `ER_BASIC.ADDRESS_1-3/PHONE/E_MAIL_ADDRESS` (REG-DE-26). Entity type and business-registration/incorporation number have no legacy equivalent — design them as new fields, not constrained by a legacy length.
+- Compliance District/Industry/Sector codes are written only by the officer console (`reg_employer_basic.industrial_code`/`sector_code`), never by this wizard's PATCH payload — the design must not include input controls for them on P-07.
+- P-11's document checklist maps 1:1 to `Verification_Item__c.DocType__c` rows (§3) created when the Salesforce case is built (REG-ER-08) — design the checklist item set to match what that object will enumerate.
+
 *Coverage (traceability):* UX design for FR-04/05/06/06a/07; data-residency AD (PII to ODS, not Salesforce); employer touchpoint T-ER2.
 *Blockers:* NIS brand not yet supplied (final visuals/contrast).
 ```

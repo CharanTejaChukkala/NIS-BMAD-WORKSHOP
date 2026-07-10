@@ -16,6 +16,11 @@
 - Given the authenticated shell, then a clearly visible Sign out action is present on every screen (behaviour per REG-OPS-01: terminates the Keycloak session).
 - Given an abandoned draft, then it expires per the retention policy (draft PII is not kept indefinitely — period TBC with NIS, SOFT-02); the applicant is warned before expiry via notification.
 *States:* Load, Empty (no registrations), OK, SysErr.
+*Technical Context:*
+- Dashboard (P-05) consumes Experience API `GET /me/registrations` (Interface_Data_Design.md §2.1) — "minimal" PII, list + status only.
+- Registration-type select (P-06) is the entry point into `POST /registrations` (§2.1), which creates the case and an ODS draft ref for whichever of the four journey types is chosen.
+- Drafts live in the ODS from the moment of capture (AD-20), so the "abandoned draft expires" rule operates on ODS `reg_person`/`reg_employer` records in `draft` status — not a React-local or Salesforce store.
+- No sys-mayan/sys-notify/sys-interop calls originate in this story; it is the shell surrounding them.
 *Coverage (traceability):* FR-03 (VC placement); screens P-01/05/06.
 *Blockers:* none.
 ```

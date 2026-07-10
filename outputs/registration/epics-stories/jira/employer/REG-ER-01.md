@@ -26,6 +26,13 @@
 - Given an expired session, then re-authentication is prompted via a modal and any in-progress draft is preserved.
 
 *States:* OK, FErr, SysErr, Modal(session-expiry). (Definitions in the Epic.)
+
+*Technical Context:*
+- Signup/login do NOT go through `/registrations` Experience-API ops — per Interface_Data_Design.md §1/§5, React (`portal` client, public, OIDC Auth Code + PKCE) calls Mule, which fronts the Keycloak `nis` realm: registration/Admin API for signup (browser never hits the Admin API directly, AD-18) and the token endpoint for login/refresh.
+- Dashboard (P-05) is served by Experience API `GET /me/registrations` (§2.1, "minimal" PII) — not a data-model concern for this story since employer master fields aren't captured until REG-ER-02/09.
+- Keycloak role granted: `employer_admin` (realm role list, §5); token claims carry `roles` + `office`/`territory`, consumed later for ODS row access (AD-13) and Salesforce territory routing (AD-7) — not persisted by this story, just issued.
+- Session-expiry re-auth uses the same Keycloak token endpoint; no new API surface beyond what's listed above.
+
 *Coverage (traceability):* FR-01 (bot mitigation), FR-02 (Keycloak SSO); employer touchpoint T-ER1.
 *Blockers:* none.
 ```

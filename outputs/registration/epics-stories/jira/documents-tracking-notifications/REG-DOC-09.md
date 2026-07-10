@@ -20,6 +20,11 @@
 - Given any generated document, then it carries the ISO document-control number + revision date.
 - Given generation failure, then the case remains Registered and generation is retried (alert per REG-OPS-03); the applicant is never blocked from their number by a letter failure.
 - No PII transits Salesforce during generation (residency test REG-QA-01 applies).
+*Technical Context:*
+- Triggered by Salesforce on `Registration_Case__c.Status__c` (Interface_Data_Design.md §3) flipping to `Registered`, via a non-PII call (caseRef + template id) — no PII crosses into Salesforce to fire generation.
+- The generator pulls PII on-prem via `sys-ods` person/employer reads (`GET /persons/{id}` / employer equivalent, §2.2, AD-3), renders the PDF, then stores it via `sys-mayan POST /documents` (§2.2); only the resulting opaque document reference is handed back to Salesforce (AD-20) — never the PII payload.
+- E-mail dispatch is handed off to `sys-notify POST /notify` (§2.2, BM-10, AD-12 — consume the shared service, never rebuild).
+- This is distinct from `Verification_Item__c` (§3), which tracks applicant-uploaded verification documents (REG-DOC-01/04/05) — R400F2/F2A/F5/F6 are NIS-issued outbound certificates/notices with their own Mayan refs, not verification items.
 *Coverage (traceability):* NFR-09, NFR-11, AD-20; realizes the "R400F2 prepared → checked → issued" steps of the legacy flow (REG-PROC-6).
 *Blockers:* BLK-02 (GM signature form on certificates).
 ```

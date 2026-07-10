@@ -16,6 +16,11 @@
 - The authenticated shell design includes a visible Sign out affordance and the session-expiry warning pattern (per REG-OPS-01).
 - A target browser/device support matrix is defined (with NIS input: expected office-workstation browsers + common Guyanese mobile devices) and recorded for QA.
 *States (designed):* Load, Empty, OK, SysErr, Modal(session).
+*Technical Context:*
+- Dashboard (P-05) and registration-type select (P-06) states are designed against Experience API `GET /me/registrations` and `POST /registrations` (Interface_Data_Design.md §2.1) — realized in REG-DOC-06.
+- Help/legal/error/session-expired (P-22) states are designed against the canonical error envelope defined at the MuleSoft tier (ARCHITECTURE-SPINE.md "Dates & errors" convention) and Keycloak `portal`-client session expiry (§5) — realized in REG-DOC-07.
+- Auth screens (P-02/03/04) are NIS-branded React pages fronting the Keycloak `portal` client (Auth Code + PKCE, §5); no Experience API PII endpoints are called at sign-up — identity/PII capture happens in the registration wizard, not here.
+- Design-only story — no API calls are made here; it fixes the states that the build stories above implement against these endpoints.
 *Coverage (traceability):* UX for P-01/05/06/22; NFR-01 (assisted-digital).
 *Blockers:* SOFT-01 (NIS brand).
 ```

@@ -1,0 +1,862 @@
+{
+  "meta": {
+    "eyebrow": "NIS Guyana — contributions (line-of-business slice)",
+    "title": "The contributions to-be structure: how an employer and a self-employed person declare, submit, and pay National Insurance contributions, and how NIS reconciles, posts, and pursues them — with the certified as-is rate/ceiling/deadline/reconciliation rules carried forward and the 17 approved enhancements composed as new capability. The disputed late-payment interest MODEL (BR-4) and the 4-way insurable-earnings ceiling confusion are surfaced as OPEN items, never silently resolved.",
+    "lede": "A composed to-be graph for the contributions capability. Content is APPLIED from the human-approved decision log (05_decision_log.md, GATE: APPROVED 2026-07-09, all 69 rows disposed; 24-item auto-carry batch approved at a 33% sample; 45 item-by-item rows filled): the 24 tier:auto nodes are carried; 10 of the 15 tier:review as-is nodes are carried (S-1, DE-14, DE-17, BR-1, BR-2, BR-3, BR-5, BR-6, BR-7, BR-10), 7 of them preserving a NEEDS SME CERTIFICATION flag (DE-14, BR-1, BR-2, BR-3, BR-5, BR-6, BR-7); the quarantined BR-9 is REPLACED by the corrected residual BR-9' (56 distinct effective-dated periods, ceiling moving far more often than the standard rates); the 17 approved enhancements (BM-01, 03-18) are added as mode=enhancement with dual provenance (as-is/corpus-gap citation + sourced benchmark). Deliberately NOT built as resolved: BR-4 (late-payment interest/penalty MODEL, defer — needs SME) — the 1.63% figure is attested but flat-1.63% vs 'interest = 1% above the Bank of Guyana overdraft rate' (EXP-33) is unresolved, so NO rate/model is composed and BM-08 must not hard-code one; and the CEILING 4-way value confusion ($280,000 as-is BR-7/DE-14, $220,000 Benefits booklet, $220,000 intent EXP-49, $256,800 public FAQ SIG-01) — only BR-7's certified as-is $280,000/month eff. 01-JAN-2020 is carried as this capability's fact, with the 4-way dispute flagged UNRESOLVED for the Weaver (XREF-1/C-2/CEILING-4WAY). Not composed (dropped, capability-boundary): A-5 (Bank/lodgement recipient), DE-15 (TB_NEXT_NEWNO → Registration), DE-16 (electronic bank lodgement file → Benefits), P-3 (bank lodgement of pension payments → Benefits), and enhancement BM-02 (travels with DE-16 to Benefits) — each recorded in the deferred block with a re-enter route. Not fully specified (defer — needs source/SME): GAP-1 (Sage Accpac CSV), GAP-2-D7 (CS3 CSV data dictionary), GAP-6 (statutory clause text), GAP-7 (CS3 box-8 roll-up formula) appear as known-gap flags, not fabricated nodes. GAP-5 (form C100F1A CS R0 cross-capability duplicate with registration) carries the contributions-side fact and is flagged for the Weaver, NOT merged. Every node's rule/content traces to a decision-log id and a source {file, locator} (dual provenance, mode=to-be) in its prov block. The STRUCTURE — three journeys (employer, self-employed, internal officer), touchpoint ordering, and the six capability boundaries (four transactional + two shared-spine governance) — is the Composer's PROPOSAL, disposed at the architect gate (06_structure_proposal.md).",
+    "takeaway": "Contributions is modelled as <b>three journeys</b>: two external declare-and-pay journeys — <b>Employer contribution-schedule submission</b> (CS3, monthly/weekly/fortnightly) and <b>Self-employed income declaration & monthly contribution</b> (C100F1A) — plus the internal <b>Reconcile, post & pursue contributions</b> officer journey. These invoke <b>six capabilities</b>: four transactional (<b>C_EMP</b> employer collection, <b>C_SE</b> self-employed collection, <b>C_RECON</b> reconciliation/posting/GL, <b>C_ARREARS</b> late-payment interest & arrears) and two shared-spine governance capabilities (<b>C_PARAM</b> rate/ceiling/penalty parameter governance, <b>C_DATA</b> data/interface/access/service governance) rather than re-modelling parameters and data plumbing per journey. The certified as-is rules are carried as process rules (7 flagged NEEDS SME CERTIFICATION — DE-14, BR-1, BR-2, BR-3, BR-5, BR-6, BR-7 — plus BR-10 and the corrected BR-9'). Two load-bearing OPEN items are surfaced not resolved: <b>BR-4</b> late-payment interest MODEL (deferred to SME — no rate/model built; blocks BM-08 hard-coding) and the <b>CEILING 4-way</b> value confusion (only the as-is $280,000 carried; the dispute is the Weaver's). The 17 enhancements are woven in: structured real-time payroll interface (BM-01), API GL feed replacing the Sage batch (BM-03), unified Keycloak auth reuse (BM-04), real-time SE/VC eligibility checks (BM-05), legal e-signature (BM-06), versioned effective-dated parameter governance NOT resolving the ceiling (BM-07), fairness-gated interest engine NOT hard-coding a rate (BM-08), notification-as-a-service (BM-09), arrears case-management (BM-10), system-enforced segregation of duties (BM-11), governed integration bus (BM-12), real-time payment confirmation/digital receipt (BM-13), WCAG 2.2 AA (BM-14), reliability SLA (BM-15), multi-step save-and-return digital forms (BM-16), a canonical field-level data dictionary deliverable (BM-17), and compliance-culture reminder campaigns (BM-18).",
+    "foot": "NIS contributions to-be · composed from 05_decision_log.md (GATE: APPROVED 2026-07-09, 69 rows) · as-is carried from 02_certified.md / 01_asis.md · BR-9 replaced by corrected BR-9' · 17 enhancements from 04_enhancements.md (BM-02 dropped, travels to Benefits) · BR-4 interest MODEL and the 4-way CEILING confusion surfaced OPEN, not resolved · 4 capability-boundary items dropped to Registration/Benefits · GAP-5 C100F1A duplicate flagged for Weaver · STRUCTURE is the Composer's proposal · NOT validated for projection until a human architect signs off 06_structure_proposal.md"
+  },
+  "personas": [
+    {
+      "id": "employer",
+      "name": "Employer / Business",
+      "role": "External · Contribution remitter",
+      "goal": "Submit my monthly/weekly/fortnightly contribution schedule (CS3) and pay by the 15th without re-keying my employee list each period, with a real-time receipt instead of a physical office trip",
+      "icon": "briefcase",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-1 Employer/Business (§1 batch, APPROVED 33% sample)", "file": "05_decision_log.md", "locator": "§1 A-1" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-1 (D1 field 1, CS3)" },
+        { "decision": "new-from-standard BM-01 structured real-time payroll interface; BM-16 multi-step digital forms; BM-13 real-time receipt", "file": "04_enhancements.md", "locator": "BM-01 (ATO Single Touch Payroll); BM-16 (GOV.UK form structure); BM-13 (GSMA Mobile Money API)" }
+      ]
+    },
+    {
+      "id": "selfemployed",
+      "name": "Self-Employed Person",
+      "role": "External · Contribution remitter",
+      "goal": "Declare my annual income and pay my monthly 12.5% contribution online, with my identity and record verified against the ledger rather than certified by hand at a counter",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-2 Self-Employed Person (§1 batch, APPROVED 33% sample)", "file": "05_decision_log.md", "locator": "§1 A-2" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-2 (D2 'Name of Self-employed Person', C100F1A CS R0)" },
+        { "decision": "new-from-standard BM-05 automated eligibility/status check; BM-06 e-signature; BM-18 compliance-reminder campaign", "file": "04_enhancements.md", "locator": "BM-05 (ISSA ICT Master Data Quality); BM-06 (UNCITRAL e-Signatures); BM-18 (ISSA CCC Part F)" }
+      ]
+    },
+    {
+      "id": "contribofficer",
+      "name": "Contributions / Records & Payments Officer",
+      "role": "Internal · Certification, reconciliation, posting & arrears",
+      "goal": "Certify self-employed contributions, reconcile and post remittances to individual accounts with maker-checker controls, feed the finance ledger, and manage late-payment interest and arrears cases",
+      "icon": "clipboard",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-3 N.I. Clerk (R&P Dept) + A-4 Records & Payments Department, collapsed into one internal officer persona (§1 batch, APPROVED)", "file": "05_decision_log.md", "locator": "§1 A-3, A-4" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-3 (D2 'Signature (N.I. Clerk)'); A-4 (D1 footer 'R & P Dept'); BR-10 (D2 official-use block)" },
+        { "decision": "new-from-standard BM-11 segregation of duties; BM-10 arrears case-management; BM-03 API GL feed", "file": "04_enhancements.md", "locator": "BM-11 (COSO Internal Control); BM-10 (ISSA CCC Guidelines); BM-03 (Open Banking AIS/PIS)" }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J-EMP",
+      "persona": "employer",
+      "name": "Submit & pay an employer contribution schedule (CS3)",
+      "outcome": "Monthly/weekly/fortnightly CS3 schedule submitted against the certified rates and ceiling, contribution total computed, payment made with a real-time receipt, and late/arrears notices raised on failure",
+      "trace": "P-1/F-1; BR-1/BR-2/BR-5/BR-7/BR-8/BR-9'; BM-01/BM-16/BM-13/BM-09/BM-06",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-1, F-1, A-1, BR-1/2/5/7/8, BR-9' (§1 + §2a/2b); new-from-standard BM-01/06/09/13/16", "file": "05_decision_log.md", "locator": "§1 P-1/F-1/A-1/BR-8; §2a BR-1/2/5/7; §2b BR-9'; §2e BM-01/06/09/13/16" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "P-1 (D1 CS3 full form)" }
+      ]
+    },
+    {
+      "id": "J-SE",
+      "persona": "selfemployed",
+      "name": "Declare income & pay a self-employed contribution (C100F1A)",
+      "outcome": "Annual income statement filed within 14 days of year-end and the monthly 12.5% contribution declared, certified and paid, with the record verified against the ledger",
+      "trace": "P-2/F-2; BR-3/BR-6/BR-7/BR-10; BM-05/BM-16/BM-13/BM-18/BM-06",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-2, F-2, A-2, BR-3/6/7/10 (§1 + §2a); new-from-standard BM-05/06/13/16/18", "file": "05_decision_log.md", "locator": "§1 P-2/F-2/A-2; §2a BR-3/6/7/10; §2e BM-05/06/13/16/18" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "P-2 (D2 C100F1A full form); see GAP-5 (Weaver duplicate)" }
+      ]
+    },
+    {
+      "id": "J-OFF",
+      "persona": "contribofficer",
+      "name": "Reconcile, post & pursue contributions",
+      "outcome": "Confirmed remittances reconciled and posted to individual contribution accounts under maker-checker controls, the finance/GL ledger fed, and late-payment interest and arrears cases managed",
+      "trace": "BR-10; DE-6/7/8/9; BM-03/BM-08/BM-10/BM-11/BM-12",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-10 + reconciliation/posting data model (§1 DE-6/7/8/9 + §2a BR-10); new-from-standard BM-03/08/10/11/12; BR-4 interest MODEL DEFERRED (§2a)", "file": "05_decision_log.md", "locator": "§1 DE-6/7/8/9; §2a BR-10, BR-4 (defer — needs SME); §2e BM-03/08/10/11/12" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "BR-10 (D2 official-use block); DE-6/7/8 (D4 ER_PMT_HIST/ER_RECON_STAT/ER_RECON_SUM)" }
+      ]
+    }
+  ],
+  "touchpoints": [
+    {
+      "id": "T-EMP1",
+      "journey": "J-EMP",
+      "seq": 1,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Sign in & start a contribution schedule",
+      "desc": "Employer authenticates via the unified Guyana-wide Keycloak identity (BM-04 — never a bespoke NIS/esched login, per the standing engagement decision) and starts a monthly/weekly/fortnightly CS3 schedule online (BM-01), an enhancement over today's fixed-width electronic-submission file (DE-17) and legacy esched channel (SIG-02 aging stack, external signal). All touchpoints meet WCAG 2.2 AA (BM-14). Legacy electronic-submission media (diskette/optical/solid-state/other, BR-8) remains a documented fallback.",
+      "ful": ["exp"],
+      "triggers": ["P_EMP_SCHED"],
+      "trace": "BR-8/DE-17/BM-01/BM-04/BM-14",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-8, DE-17 (§1/§2a); new-from-standard BM-01/BM-04/BM-14", "file": "05_decision_log.md", "locator": "§1 BR-8; §2a DE-17; §2e BM-01/BM-04/BM-14" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "BR-8 (D1 field 10); DE-17 (D7 CS3 CSV file — layout inferred, GAP-2-D7)" }
+      ]
+    },
+    {
+      "id": "T-EMP2",
+      "journey": "J-EMP",
+      "seq": 2,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Complete & submit the schedule (multi-step, validated)",
+      "desc": "Employer completes a multi-step, save-and-return digital form (BM-16) replacing the single-pass CS3 PDF (F-1). The system computes contributions at the certified employed rate (BR-1 8.40% employer + 5.60% employee) and special 60+/under-16 rate (BR-2 1.50% employer-only), caps insurable earnings at the certified ceiling (BR-7 $280,000/month, eff. 01-JAN-2020), and applies the historically-correct effective-dated parameters for the period being paid (BR-9'). The field-9 declaration is signed with a legally-recognised e-signature (BM-06). NOTE: the CS3 box-8 'Amount Payable' roll-up formula is a DEFERRED gap (GAP-7, needs SME) — it is NOT built as a rule.",
+      "ful": ["exp"],
+      "triggers": ["P_EMP_SCHED"],
+      "trace": "F-1/BR-1/BR-2/BR-7/BR-9'/BM-16/BM-06; GAP-7 open",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-1/BR-1/BR-2/BR-7/BR-9' (§1 + §2a/2b); new-from-standard BM-06/BM-16; GAP-7 deferred (§2c)", "file": "05_decision_log.md", "locator": "§1 F-1; §2a BR-1/BR-2/BR-7; §2b BR-9'; §2c GAP-7 (defer — needs SME); §2e BM-06/BM-16" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "F-1 (D1 full form); BR-1 (D3 last rows + D1 boxes 6.5/6.6); BR-2 (D1 field 7.5); BR-7 (D3 rows from 01-JAN-2020)" }
+      ]
+    },
+    {
+      "id": "T-EMP3",
+      "journey": "J-EMP",
+      "seq": 3,
+      "init": "user",
+      "channel": "Payments",
+      "name": "Pay & get a real-time digital receipt",
+      "desc": "Employer pays the computed total; the system confirms the payment in real time and issues an in-portal digital receipt (BM-13), replacing today's one-week latency and physical office receipt pickup (SIG-04/SIG-05, external signal). Whether bank-deposit receipt upload is retained in Phase 1 is an OPEN intent decision (EXP-15) — not built here.",
+      "ful": ["exp"],
+      "triggers": ["P_EMP_SCHED"],
+      "trace": "BM-13; DE-6",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BM-13 real-time payment confirmation + digital receipt", "file": "05_decision_log.md", "locator": "§2e BM-13" },
+        { "decision": "benchmark + as-is gap", "file": "04_enhancements.md", "locator": "BM-13 (GSMA Mobile Money API); addresses DE-6/DE-10 batch-only history" }
+      ]
+    },
+    {
+      "id": "T-EMP4",
+      "journey": "J-EMP",
+      "seq": 4,
+      "init": "system",
+      "channel": "Notification hub",
+      "name": "Receive reminders, late-payment & arrears notices",
+      "desc": "System-initiated multi-channel reminders and demand notices (BM-09) around the 15th-of-following-month deadline (BR-5). Emitted by the arrears process (P_ARREARS). The late-payment interest MODEL itself (BR-4) is DEFERRED — no rate is applied here; see P_ARREARS.",
+      "ful": ["exp"],
+      "triggers": [],
+      "trace": "BR-5/BM-09; BR-4 open",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-5 (§2a); new-from-standard BM-09; BR-4 interest MODEL DEFERRED (§2a)", "file": "05_decision_log.md", "locator": "§2a BR-5, BR-4 (defer — needs SME); §2e BM-09" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "BR-5 (D1 N.B. note, 15th of following month)" }
+      ]
+    },
+    {
+      "id": "T-SE1",
+      "journey": "J-SE",
+      "seq": 1,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Sign in & start income declaration / monthly contribution",
+      "desc": "Self-employed person authenticates via unified Keycloak (BM-04) and starts the C100F1A income declaration / monthly contribution. Real-time eligibility and status checks run against the operational data store (BM-05) instead of manual clerk certification at intake. WCAG 2.2 AA applies (BM-14). NOTE: BM-05 takes NO position on the open one-year-vs-two-year voluntary-contributor eligibility-window tension (EXP-21).",
+      "ful": ["exp"],
+      "triggers": ["P_SE_CONTRIB"],
+      "trace": "F-2/BM-04/BM-05/BM-14",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-2 (§1); new-from-standard BM-04/BM-05/BM-14", "file": "05_decision_log.md", "locator": "§1 F-2; §2e BM-04/BM-05/BM-14" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "F-2 (D2 C100F1A CS R0 full form); see GAP-5 (Weaver duplicate)" }
+      ]
+    },
+    {
+      "id": "T-SE2",
+      "journey": "J-SE",
+      "seq": 2,
+      "init": "user",
+      "channel": "Self-service portal",
+      "name": "Declare income & submit monthly contribution",
+      "desc": "Multi-step save-and-return digital form (BM-16) replacing the single-pass C100F1A PDF (F-2). Annual income statement filed within 14 days after calendar year-end (BR-6); monthly contribution computed at the certified self-employed standard rate (BR-3 12.50% from 01-JUN-2013) capped at the certified ceiling (BR-7). Certification block signed with e-signature (BM-06).",
+      "ful": ["exp"],
+      "triggers": ["P_SE_CONTRIB"],
+      "trace": "F-2/BR-3/BR-6/BR-7/BM-16/BM-06",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-2/BR-3/BR-6/BR-7 (§1 + §2a); new-from-standard BM-06/BM-16", "file": "05_decision_log.md", "locator": "§1 F-2; §2a BR-3/BR-6/BR-7; §2e BM-06/BM-16" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "BR-3 (D3 'SE Percent Std', 12.50% from 01-JUN-2013 row); BR-6 (D2 Note, 14 days after year-end)" }
+      ]
+    },
+    {
+      "id": "T-SE3",
+      "journey": "J-SE",
+      "seq": 3,
+      "init": "user",
+      "channel": "Payments",
+      "name": "Pay & get a real-time digital receipt",
+      "desc": "Self-employed person pays the assessed monthly contribution with real-time confirmation and an in-portal digital receipt (BM-13), replacing the current mobile-money one-week latency and office receipt pickup (SIG-04/SIG-05). NOTE: whether a self-employed person may pay below their assessed rate, and whether a floor exists, is an OPEN intent decision (EXP-19) — not built here.",
+      "ful": ["exp"],
+      "triggers": ["P_SE_CONTRIB"],
+      "trace": "BM-13; BR-10",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BM-13; carry BR-10 certification precedes posting (§2a)", "file": "05_decision_log.md", "locator": "§2e BM-13; §2a BR-10" },
+        { "decision": "as-is source / benchmark", "file": "04_enhancements.md", "locator": "BM-13 (GSMA Mobile Money API)" }
+      ]
+    },
+    {
+      "id": "T-SE4",
+      "journey": "J-SE",
+      "seq": 4,
+      "init": "system",
+      "channel": "Notification hub",
+      "name": "Receive annual-assessment & deadline reminders",
+      "desc": "System-initiated compliance-culture reminder campaign (BM-18) for the self-employed annual income-assessment and the 14-day-after-year-end deadline (BR-6), delivered via the notification hub (BM-09), proactive rather than reactive after a missed deadline.",
+      "ful": ["exp"],
+      "triggers": [],
+      "trace": "BR-6/BM-18/BM-09",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-6 (§2a); new-from-standard BM-18/BM-09", "file": "05_decision_log.md", "locator": "§2a BR-6; §2e BM-18/BM-09" },
+        { "decision": "as-is source / benchmark", "file": "04_enhancements.md", "locator": "BM-18 (ISSA CCC Part F); addresses BR-6 mechanism-free deadline" }
+      ]
+    },
+    {
+      "id": "T-OFF1",
+      "journey": "J-OFF",
+      "seq": 1,
+      "init": "user",
+      "channel": "Internal case/back-office",
+      "name": "Reconcile, validate & post remittances",
+      "desc": "Officer reconciles confirmed remittances and posts valid records to individual contribution accounts under system-enforced segregation of duties (BM-11 — no single actor both posts and reconciles), backed by the reconciliation data model (DE-6/DE-7/DE-8). NIS-number/surname mismatches are held and corrected before posting.",
+      "ful": ["exp"],
+      "triggers": ["P_RECON"],
+      "trace": "DE-6/DE-7/DE-8/BM-11",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-6/DE-7/DE-8 (§1 batch); new-from-standard BM-11 segregation of duties", "file": "05_decision_log.md", "locator": "§1 DE-6/DE-7/DE-8; §2e BM-11" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-6 ER_PMT_HIST / DE-7 ER_RECON_STAT / DE-8 ER_RECON_SUM (D4)" }
+      ]
+    },
+    {
+      "id": "T-OFF2",
+      "journey": "J-OFF",
+      "seq": 2,
+      "init": "user",
+      "channel": "Internal case/back-office",
+      "name": "Certify self-employed contribution & feed the GL",
+      "desc": "Officer certifies the self-employed monthly contribution (BR-10 — certified by N.I. Clerk, not self-assessed; retained as a control even as BM-05 automates the up-front check) and the posted totals are fed to the finance/GL ledger via an API-based feed (BM-03) replacing the unlocatable nightly Sage ACCPAC CSV/SFTP batch (GAP-1, defer — needs source). The Sage interface field spec is a known gap (GAP-1); BM-17 proposes publishing it.",
+      "ful": ["exp"],
+      "triggers": ["P_RECON"],
+      "trace": "BR-10/BM-03; GAP-1 open",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-10 (§2a); new-from-standard BM-03; GAP-1 deferred (§2c)", "file": "05_decision_log.md", "locator": "§2a BR-10; §2c GAP-1 (defer — needs source); §2e BM-03" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "BR-10 (D2 official-use block, N.I. Clerk certification)" }
+      ]
+    },
+    {
+      "id": "T-OFF3",
+      "journey": "J-OFF",
+      "seq": 3,
+      "init": "user",
+      "channel": "Internal case/back-office",
+      "name": "Manage late-payment interest & arrears cases",
+      "desc": "Officer works arrears in a digital case-management workflow with queues, SLA timers and an audit log (BM-10) around the certified 15th-day surcharge trigger (BR-5). An automated interest/penalty engine with a configurable grace period and a fairness/vulnerability screen (BM-08) is provided BUT is DELIBERATELY UN-PARAMETERISED: the interest MODEL (BR-4) is DEFERRED to SME — flat 1.63% vs. 'interest = 1% above the Bank of Guyana overdraft rate' (EXP-33) is unresolved, so no rate/model is configured. See P_ARREARS rules.",
+      "ful": ["exp"],
+      "triggers": ["P_ARREARS"],
+      "trace": "BR-5/BM-08/BM-10; BR-4 open",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-5 (§2a); new-from-standard BM-08/BM-10; BR-4 interest MODEL DEFERRED (§2a)", "file": "05_decision_log.md", "locator": "§2a BR-5, BR-4 (defer — needs SME); §2e BM-08/BM-10" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "BR-5 (D1 N.B. note); BR-4 figure 1.63% attested D3 last rows, MODEL unresolved" }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "C_EMP",
+      "name": "Employer contribution-schedule collection",
+      "domain": "Contribution collection (line of business)",
+      "reuse": "core",
+      "desc": "Collect employer monthly/weekly/fortnightly contribution schedules (CS3, F-1) under the NIS & Social Security Regulations (R-1 — statutory clause text is a DEFERRED gap, GAP-6). Carries certified rate rules (BR-1 employed 8.40%+5.60%, BR-2 special 1.50%), the 15th-day deadline/surcharge (BR-5), the certified ceiling (BR-7), effective-dated parameter handling (BR-9'), and submission media (BR-8). All rate/deadline/ceiling rules NEEDS SME CERTIFICATION. Digitised via BM-01/BM-16.",
+      "trace": "P-1/F-1/R-1/BR-1/BR-2/BR-5/BR-7/BR-8/BR-9'",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-1/F-1/A-1/R-1/BR-8 (§1) + BR-1/2/5/7 (§2a) + BR-9' (§2b); new-from-standard BM-01/BM-16; GAP-6 deferred", "file": "05_decision_log.md", "locator": "§1 P-1/F-1/A-1/R-1/BR-8; §2a BR-1/2/5/7; §2b BR-9'; §2c GAP-6; §2e BM-01/BM-16" }
+      ]
+    },
+    {
+      "id": "C_SE",
+      "name": "Self-employed contribution & income declaration",
+      "domain": "Contribution collection (line of business)",
+      "reuse": "core",
+      "desc": "Collect self-employed annual income declarations and monthly contributions (C100F1A CS R0, F-2) under the Self-employed Regulations (R-2 — clause text DEFERRED, GAP-6). Carries the certified self-employed rate (BR-3 12.50% from 01-JUN-2013), the 14-day-after-year-end declaration deadline (BR-6), the certified ceiling (BR-7), and clerk certification (BR-10). BR-3/BR-6/BR-7 NEEDS SME CERTIFICATION. Digitised via BM-05/BM-16/BM-18. NOTE: F-2 is a cross-capability duplicate with registration (GAP-5) — flagged for the Weaver, not merged.",
+      "trace": "P-2/F-2/R-2/BR-3/BR-6/BR-7/BR-10",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-2/F-2/A-2/R-2 (§1) + BR-3/6/7/10 (§2a); new-from-standard BM-05/BM-16/BM-18; GAP-5 Weaver, GAP-6 deferred", "file": "05_decision_log.md", "locator": "§1 P-2/F-2/A-2/R-2; §2a BR-3/6/7/10; §2c GAP-5/GAP-6; §2e BM-05/BM-16/BM-18" }
+      ]
+    },
+    {
+      "id": "C_RECON",
+      "name": "Contribution reconciliation, posting & finance/GL integration",
+      "domain": "Contribution processing (shared)",
+      "reuse": "core",
+      "desc": "Reconcile confirmed remittances, post to individual contribution accounts, and feed the finance/GL ledger. Carries the reconciliation data model (DE-6/DE-7/DE-8) and individual-account summary (DE-9 IP_CONT_SUM), and clerk certification (BR-10). Enhanced with system-enforced segregation of duties (BM-11), an API-based GL feed replacing the unlocatable Sage batch (BM-03; GAP-1 known gap), and a governed integration bus (BM-12).",
+      "trace": "DE-6/DE-7/DE-8/DE-9/BR-10",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-6/7/8/9 (§1) + BR-10 (§2a); new-from-standard BM-03/BM-11/BM-12; GAP-1 deferred", "file": "05_decision_log.md", "locator": "§1 DE-6/7/8/9; §2a BR-10; §2c GAP-1; §2e BM-03/BM-11/BM-12" }
+      ]
+    },
+    {
+      "id": "C_ARREARS",
+      "name": "Late-payment interest & arrears / debt management",
+      "domain": "Compliance & collections (shared)",
+      "reuse": "core",
+      "desc": "Detect late/non-payment and manage arrears. Carries the certified 15th-day surcharge trigger (BR-5). OPEN — NOT resolved: the late-payment interest MODEL (BR-4) is DEFERRED to SME (flat 1.63% vs. 'interest = 1% above the Bank of Guyana overdraft rate', EXP-33). No interest rate or model is composed. Enhanced with a fairness-gated interest engine (BM-08, un-parameterised until BR-4 is ruled), notification-as-a-service (BM-09), and arrears case management (BM-10).",
+      "trace": "BR-5; BR-4 (OPEN/deferred)",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-5 (§2a); BR-4 DEFERRED — needs SME (§2a); new-from-standard BM-08/BM-09/BM-10", "file": "05_decision_log.md", "locator": "§2a BR-5, BR-4 (defer — needs SME); §2e BM-08/BM-09/BM-10" }
+      ]
+    },
+    {
+      "id": "C_PARAM",
+      "name": "Rate / ceiling / penalty parameter governance",
+      "domain": "Contribution data & governance (shared spine)",
+      "reuse": "core",
+      "desc": "Govern the effective-dated contribution rate/ceiling/penalty parameters. Carries the TB_CONTRIB table structure (DE-11) and the historical 56-row rate/ceiling table values (DE-14, NEEDS SME CERTIFICATION), plus the corrected residual BR-9' (56 distinct effective-dated periods; the ceiling changes far more frequently than the standard rates). Carries the certified as-is ceiling BR-7 ($280,000/mth eff. 01-JAN-2020). OPEN — NOT resolved here: the CEILING 4-way value confusion ($280,000 as-is / $220,000 booklet / $220,000 intent EXP-49 / $256,800 FAQ SIG-01) is the Weaver's job (XREF-1/C-2/CEILING-4WAY). Enhanced with versioned effective-dated master-data governance (BM-07 — a mechanism only, taking NO ceiling-value position).",
+      "trace": "DE-11/DE-14/BR-7/BR-9'; CEILING-4WAY (OPEN)",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-11 (§1) + DE-14/BR-7 (§2a) + BR-9' (§2b); informational carry XREF-1/C-2/CEILING-4WAY flagged Weaver (§2d); new-from-standard BM-07", "file": "05_decision_log.md", "locator": "§1 DE-11; §2a DE-14/BR-7; §2b BR-9'; §2d XREF-1/C-2/CEILING-4WAY; §2e BM-07" }
+      ]
+    },
+    {
+      "id": "C_DATA",
+      "name": "Contribution data, interfaces, access & service governance",
+      "domain": "Contribution data & governance (shared spine)",
+      "reuse": "core",
+      "desc": "Govern contribution data interfaces, identity/access, and service quality. Carries the electronic-submission data file (DE-17, layout inferred — GAP-2-D7 known gap) and the legacy contribution-records system (S-1, name 'NIMS' inferred/unverified). Enhanced with a canonical field-level data dictionary deliverable (BM-17, addressing GAP-2-D7/GAP-1), unified Keycloak identity & access reuse (BM-04), WCAG 2.2 AA accessibility (BM-14), and a published reliability/SLA standard (BM-15).",
+      "trace": "DE-17/S-1; GAP-2-D7 (open)",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry S-1/DE-17 (§2a); new-from-standard BM-04/BM-14/BM-15/BM-17; GAP-2-D7 deferred", "file": "05_decision_log.md", "locator": "§2a S-1/DE-17; §2c GAP-2-D7; §2e BM-04/BM-14/BM-15/BM-17" }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "id": "P_EMP_SCHED",
+      "name": "Submit & pay an employer contribution schedule",
+      "capability": "C_EMP",
+      "kind": "journey",
+      "trigger": "User action — employer submits a CS3 schedule",
+      "system": "core",
+      "trace": "P-1/F-1/BR-1/BR-2/BR-5/BR-7/BR-8/BR-9'",
+      "mode": "to-be",
+      "desc": "Submit and pay a monthly/weekly/fortnightly CS3 contribution schedule (P-1, F-1). Extends the certified fixed-width electronic-submission flow (DE-17) to a structured real-time interface (BM-01) and multi-step digital form (BM-16). Applies certified rate, ceiling, deadline and effective-dating rules; delegates parameter lookup to C_PARAM. Governed by the NIS & Social Security Regulations (R-1; statutory clause text DEFERRED, GAP-6).",
+      "prov": [
+        { "decision": "carry P-1/F-1/BR-8 (§1) + BR-1/2/5/7 (§2a) + BR-9' (§2b); new-from-standard BM-01/BM-16", "file": "05_decision_log.md", "locator": "§1 P-1/F-1/BR-8; §2a BR-1/2/5/7; §2b BR-9'; §2e BM-01/BM-16" },
+        { "decision": "as-is source", "file": "01_asis.md", "locator": "P-1 (D1 CS3); certified 02_certified.md P-1/F-1/BR-1/2/5/7/8" }
+      ],
+      "emits": ["T-EMP4"],
+      "data": [
+        { "e": "con_schedule", "ops": "CRU" },
+        { "e": "con_wageequiv", "ops": "R" },
+        { "e": "con_calendar", "ops": "R" },
+        { "e": "con_parameter", "ops": "R" },
+        { "e": "con_employer", "ops": "R" },
+        { "e": "con_payment", "ops": "CR" },
+        { "e": "con_schedulefile", "ops": "CRU" }
+      ],
+      "rules": [
+        {
+          "type": "calculation",
+          "text": "[NEEDS SME CERTIFICATION] Employed contribution rate: 8.40% employer + 5.60% employee = 14.00% of insurable earnings (current), cross-corroborated on CS3 boxes 6.5/6.6. Special 60+/under-16 rate: 1.50% employer-only (CS3 field 7.5). Both applied per employee's age class.",
+          "ref": "BR-1/BR-2 (05_decision_log.md §2a; carry)",
+          "cert": "NEEDS SME CERTIFICATION"
+        },
+        {
+          "type": "threshold",
+          "text": "[NEEDS SME CERTIFICATION] Insurable earnings capped at the certified as-is ceiling: $280,000/month, $64,615/week, effective 01-JAN-2020 (this capability's fact, from D3). OPEN (Weaver): the 4-way ceiling confusion ($220,000 booklet / $220,000 intent EXP-49 / $256,800 FAQ SIG-01) is NOT resolved here — parameter value delegated to C_PARAM/con_parameter.",
+          "ref": "BR-7 (05_decision_log.md §2a carry; §2d CEILING-4WAY informational)",
+          "cert": "NEEDS SME CERTIFICATION",
+          "open": "CEILING-4WAY — $280k/$220k/$220k/$256.8k unreconciled, Weaver"
+        },
+        {
+          "type": "deadline",
+          "text": "[NEEDS SME CERTIFICATION] Employer schedule/remittance deadline: 15th of the following month; surcharge on failure (CS3 N.B. note). Weekly-schedule due date remains OPEN in intent (EXP-14) — not built. Cross-check to statute deferred (GAP-6).",
+          "ref": "BR-5 (05_decision_log.md §2a; carry)",
+          "cert": "NEEDS SME CERTIFICATION"
+        },
+        {
+          "type": "policy",
+          "text": "Contribution parameters are effective-dated across 56 distinct periods (01-JAN-1978 → open row 01-JUL-2021–31-DEC-2026); a backdated/late schedule MUST use the rate/ceiling/penalty in effect for the period being paid, not the current one. The ceiling changes far more frequently than the standard employer/employee rates. (Corrected residual replacing quarantined BR-9.)",
+          "ref": "BR-9' (05_decision_log.md §2b; change → BR-9')"
+        },
+        {
+          "type": "policy",
+          "text": "Electronic submission media (diskette/optical/solid-state/other) is a documented legacy fallback channel; the target is a structured real-time interface (BM-01).",
+          "ref": "BR-8 (05_decision_log.md §1 batch; carry)"
+        },
+        {
+          "type": "open",
+          "text": "[OPEN — DEFERRED, NEEDS SME] The CS3 box-8 'Amount Payable' roll-up formula is NOT stated on the form. Layout implies Amount Payable = box 6.7 + box 7.5 totals, but no formula text exists. NOT built as a rule — an SME must confirm the roll-up before it can be asserted.",
+          "ref": "GAP-7 (05_decision_log.md §2c; defer — needs SME)",
+          "open": "GAP-7 — CS3 Amount Payable formula UNRESOLVED, pending SME"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Authenticate via unified Guyana identity",
+          "actor": "Employer",
+          "system": "authgw",
+          "in": "Credentials",
+          "out": "SSO token",
+          "rules": [
+            { "type": "policy", "text": "Auth reuses the unified Guyana-wide Keycloak identity (BM-04), never a bespoke NIS/esched login (standing engagement decision, see MEMORY).", "ref": "BM-04" }
+          ]
+        },
+        {
+          "name": "Compute & validate contributions",
+          "actor": "System",
+          "system": "rulesengine",
+          "in": "Schedule + employee list",
+          "out": "Validated total payable",
+          "rules": [
+            { "type": "calculation", "text": "Applies certified rates (BR-1/BR-2) and the effective-dated ceiling/parameters (BR-7/BR-9') looked up from the governed parameter register (C_PARAM/BM-07). The 4-way ceiling value remains OPEN (Weaver).", "ref": "BR-1/BR-2/BR-7/BR-9'/BM-07" }
+          ]
+        },
+        {
+          "name": "Sign declaration & submit",
+          "actor": "Employer",
+          "system": "portal",
+          "in": "Completed schedule",
+          "out": "Submitted schedule",
+          "rules": [
+            { "type": "policy", "text": "Field-9 declaration signed with a legally-recognised e-signature (BM-06).", "ref": "BM-06" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P_SE_CONTRIB",
+      "name": "Declare income & pay a self-employed contribution",
+      "capability": "C_SE",
+      "kind": "journey",
+      "trigger": "User action — self-employed person files C100F1A / monthly contribution",
+      "system": "core",
+      "trace": "P-2/F-2/BR-3/BR-6/BR-7/BR-10",
+      "mode": "to-be",
+      "desc": "File the annual income statement (within 14 days of year-end, BR-6) and pay the monthly self-employed contribution (12.50% from 01-JUN-2013, BR-3) capped at the ceiling (BR-7). Certification remains a clerk control (BR-10) even as BM-05 automates the up-front eligibility/status check. Extends the single-pass C100F1A PDF (F-2) to a multi-step digital form (BM-16). Governed by the Self-employed Regulations (R-2; clause text DEFERRED, GAP-6).",
+      "prov": [
+        { "decision": "carry P-2/F-2 (§1) + BR-3/6/7/10 (§2a); new-from-standard BM-05/BM-16/BM-18", "file": "05_decision_log.md", "locator": "§1 P-2/F-2; §2a BR-3/6/7/10; §2e BM-05/BM-16/BM-18" },
+        { "decision": "as-is source", "file": "01_asis.md", "locator": "P-2 (D2 C100F1A); certified 02_certified.md BR-3/6/7/10; GAP-5 duplicate with registration" }
+      ],
+      "emits": ["T-SE4"],
+      "data": [
+        { "e": "con_account", "ops": "CRU" },
+        { "e": "con_parameter", "ops": "R" },
+        { "e": "con_contributor", "ops": "R" },
+        { "e": "con_payment", "ops": "CR" }
+      ],
+      "rules": [
+        {
+          "type": "calculation",
+          "text": "[NEEDS SME CERTIFICATION] Self-employed standard contribution rate: 12.50% of declared income from 01-JUN-2013 (11.50% before), capped at the certified ceiling (BR-7, see C_PARAM). Whether a self-employed person may pay below the assessed rate / whether a floor exists is OPEN in intent (EXP-19) — not built.",
+          "ref": "BR-3 (05_decision_log.md §2a; carry)",
+          "cert": "NEEDS SME CERTIFICATION"
+        },
+        {
+          "type": "deadline",
+          "text": "[NEEDS SME CERTIFICATION] Self-employed income declaration deadline: within 14 days after the calendar year end (C100F1A Note). Cross-check to statute deferred (GAP-6).",
+          "ref": "BR-6 (05_decision_log.md §2a; carry)",
+          "cert": "NEEDS SME CERTIFICATION"
+        },
+        {
+          "type": "control",
+          "text": "Self-employed monthly contribution is certified by the N.I. Clerk (official-use block), NOT self-assessed. Retained as a control; the up-front real-time eligibility/status check is automated by BM-05 (which takes no position on the open 1-yr vs 2-yr VC-window tension, EXP-21).",
+          "ref": "BR-10 (05_decision_log.md §2a; carry); BM-05"
+        },
+        {
+          "type": "policy",
+          "text": "Cross-capability: form C100F1A CS R0 (Statement of Income — Self-Employed, rev. Oct-2019) is a certified duplicate shared with registration. The contributions-side fact is carried; canonical entity resolution to one C100F1A CS R0 is the Weaver's job — NOT merged here.",
+          "ref": "GAP-5 (05_decision_log.md §2c; carry — flag Weaver)",
+          "open": "GAP-5 — C100F1A duplicate, Weaver canonical-entity pass"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Authenticate & run eligibility check",
+          "actor": "Self-Employed Person",
+          "system": "authgw",
+          "in": "Credentials",
+          "out": "SSO token + eligibility/status result",
+          "rules": [
+            { "type": "policy", "text": "Keycloak auth reuse (BM-04); real-time eligibility/status check vs. the operational data store (BM-05).", "ref": "BM-04/BM-05" }
+          ]
+        },
+        {
+          "name": "Declare income & sign",
+          "actor": "Self-Employed Person",
+          "system": "portal",
+          "in": "Income declaration",
+          "out": "Signed C100F1A submission",
+          "rules": [
+            { "type": "policy", "text": "Multi-step save-and-return form (BM-16); certification block e-signed (BM-06).", "ref": "BM-16/BM-06" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P_RECON",
+      "name": "Reconcile, post & feed the ledger",
+      "capability": "C_RECON",
+      "kind": "journey",
+      "trigger": "User action — officer reconciles confirmed remittances",
+      "system": "core",
+      "trace": "DE-6/DE-7/DE-8/DE-9/BR-10",
+      "mode": "to-be",
+      "desc": "Reconcile confirmed remittances, post valid records to individual contribution accounts (DE-9 IP_CONT_SUM), and feed the finance/GL ledger. Backed by the reconciliation data model (DE-6/DE-7/DE-8). Enhanced with system-enforced segregation of duties (BM-11), an API-based GL feed replacing the unlocatable nightly Sage ACCPAC CSV batch (BM-03; GAP-1 is a known source gap), and a governed integration bus across the legacy system, ODS and finance (BM-12).",
+      "prov": [
+        { "decision": "carry DE-6/7/8/9 (§1) + BR-10 (§2a); new-from-standard BM-03/BM-11/BM-12; GAP-1 deferred (§2c)", "file": "05_decision_log.md", "locator": "§1 DE-6/7/8/9; §2a BR-10; §2c GAP-1; §2e BM-03/BM-11/BM-12" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-6/7/8/9 (D4); BR-10 (D2)" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "con_recon", "ops": "CRU" },
+        { "e": "con_payment", "ops": "RU" },
+        { "e": "con_account", "ops": "U" },
+        { "e": "con_schedule", "ops": "R" }
+      ],
+      "rules": [
+        {
+          "type": "control",
+          "text": "System-enforced segregation of duties (maker-checker; approver-ID; no single actor both posts and reconciles) built into the reconciliation-and-posting model (DE-6/7/8), turning the prose-only role split into a designed control.",
+          "ref": "BM-11 (05_decision_log.md §2e; new-from-standard) — over DE-6/7/8"
+        },
+        {
+          "type": "integration",
+          "text": "Posted totals feed the finance/GL ledger via an API-based feed (BM-03) replacing the nightly Sage ACCPAC CSV/SFTP batch. OPEN — DEFERRED: the Sage Accpac CSV sample and its field spec are unlocatable (GAP-1, needs source); BM-17 proposes publishing the dictionary. The API contract cannot be fully specified until GAP-1 is recovered.",
+          "ref": "BM-03 (05_decision_log.md §2e); GAP-1 (§2c; defer — needs source)",
+          "open": "GAP-1 — Sage Accpac CSV interface unlocatable, needs source"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Validate & correct identifiers",
+          "actor": "Contributions Officer",
+          "system": "core",
+          "in": "Confirmed remittances",
+          "out": "Validated records",
+          "rules": [
+            { "type": "control", "text": "NIS-number/surname mismatches held and corrected before posting; maker/checker roles enforced (BM-11).", "ref": "BM-11" }
+          ]
+        },
+        {
+          "name": "Post to accounts & feed GL",
+          "actor": "System",
+          "system": "interop",
+          "in": "Validated records",
+          "out": "Posted accounts + GL feed",
+          "rules": [
+            { "type": "integration", "text": "Posts to individual accounts (DE-9) and feeds finance via API (BM-03); Sage interface spec is a known gap (GAP-1).", "ref": "BM-03/GAP-1" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P_ARREARS",
+      "name": "Detect late/non-payment & manage arrears",
+      "capability": "C_ARREARS",
+      "kind": "journey",
+      "trigger": "System event — deadline breach / non-payment detected",
+      "system": "casemgmt",
+      "trace": "BR-5; BR-4 (OPEN)",
+      "mode": "to-be",
+      "desc": "Detect late/non-payment against the 15th-day deadline (BR-5), raise reminders and demand notices (BM-09), and manage arrears in a case-managed workflow with SLA timers and audit log (BM-10). An automated interest/penalty engine with configurable grace period and a fairness/vulnerability screen (BM-08) is provided as a MECHANISM ONLY — it is un-parameterised because the interest MODEL (BR-4) is DEFERRED to SME.",
+      "prov": [
+        { "decision": "carry BR-5 (§2a); BR-4 DEFERRED — needs SME (§2a); new-from-standard BM-08/BM-09/BM-10", "file": "05_decision_log.md", "locator": "§2a BR-5, BR-4; §2e BM-08/BM-09/BM-10" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "BR-5 (D1 N.B. note); BR-4 figure 1.63% attested D3, MODEL unresolved" }
+      ],
+      "emits": ["T-EMP4", "T-SE4"],
+      "data": [
+        { "e": "con_payment", "ops": "R" },
+        { "e": "con_recon", "ops": "R" },
+        { "e": "con_account", "ops": "R" }
+      ],
+      "rules": [
+        {
+          "type": "deadline",
+          "text": "[NEEDS SME CERTIFICATION] Surcharge triggers on failure to submit/remit by the 15th of the following month (BR-5). The exact grace period before interest/first demand notice is OPEN in intent (EXP-29, GAP-CON-007) — configurable, not fixed here.",
+          "ref": "BR-5 (05_decision_log.md §2a; carry)",
+          "cert": "NEEDS SME CERTIFICATION"
+        },
+        {
+          "type": "open",
+          "text": "[OPEN — DEFERRED, NEEDS SME] Late-payment interest/penalty MODEL is UNRESOLVED. The figure 1.63% is attested in the as-is rate table (D3), BUT the underlying model is in dispute: as-is flat 1.63% vs. intent 'interest = 1% above the Bank of Guyana overdraft rate' (EXP-33; the Finance Controller could not confirm the rate on record). NO interest rate or model is composed into this graph. BM-08's engine MUST NOT hard-code a rate/model until an SME rules on BR-4.",
+          "ref": "BR-4 (05_decision_log.md §2a; defer — needs SME)",
+          "open": "BR-4 — interest/penalty MODEL UNRESOLVED, pending SME; blocks BM-08 rate config"
+        },
+        {
+          "type": "policy",
+          "text": "Automated interest/penalty engine (BM-08) provides a configurable grace period and a documented fairness/vulnerability screen BEFORE any auto-escalation to arrears — mechanism only, no rate. Arrears worked in a case-managed workflow with queue/SLA/audit (BM-10); reminders and demand notices via notification-as-a-service (BM-09). Detailed waiver-approval chain and DMU thresholds are OPEN in intent (EXP-31/32/35/36) — not built as rules.",
+          "ref": "BM-08/BM-09/BM-10 (05_decision_log.md §2e; new-from-standard)"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Detect breach & notify",
+          "actor": "System",
+          "system": "notify",
+          "in": "Payment/schedule state",
+          "out": "Reminder / demand notice",
+          "rules": [
+            { "type": "policy", "text": "Multi-channel reminders/demand notices (BM-09); NO interest rate applied (BR-4 deferred).", "ref": "BM-09/BR-4" }
+          ]
+        },
+        {
+          "name": "Manage arrears case",
+          "actor": "Contributions Officer",
+          "system": "casemgmt",
+          "in": "Arrears case",
+          "out": "Resolution / escalation",
+          "rules": [
+            { "type": "policy", "text": "Case-managed with SLA/audit (BM-10); fairness screen before escalation (BM-08); interest model NOT configured (BR-4).", "ref": "BM-10/BM-08/BR-4" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P_PARAM_GOV",
+      "name": "Govern effective-dated rate/ceiling/penalty parameters",
+      "capability": "C_PARAM",
+      "kind": "independent",
+      "trigger": "Scheduled / governance — parameter change-control event",
+      "system": "rulesengine",
+      "trace": "DE-11/DE-14/BR-7/BR-9'; CEILING-4WAY (OPEN)",
+      "mode": "to-be",
+      "desc": "Maintain the effective-dated contribution parameters (TB_CONTRIB structure DE-11; 56-row historical values DE-14) with versioned, auditable change-control (BM-07 — mechanism only, NO ceiling-value position). Carries BR-9' (56 distinct periods; ceiling moves far more often than standard rates) and the certified as-is ceiling BR-7. OPEN — NOT resolved: the CEILING 4-way value confusion is the Weaver's job.",
+      "prov": [
+        { "decision": "carry DE-11 (§1) + DE-14/BR-7 (§2a) + BR-9' (§2b); informational carry XREF-1/C-2/CEILING-4WAY (§2d, Weaver); new-from-standard BM-07", "file": "05_decision_log.md", "locator": "§1 DE-11; §2a DE-14/BR-7; §2b BR-9'; §2d XREF-1/C-2/CEILING-4WAY; §2e BM-07" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-11 TB_CONTRIB structure (D4); DE-14 56-row table (D3); BR-7 (D3 rows from 01-JAN-2020)" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "con_parameter", "ops": "CRU" }
+      ],
+      "rules": [
+        {
+          "type": "threshold",
+          "text": "[NEEDS SME CERTIFICATION] Insurable-earnings/contribution ceiling carried as this capability's certified as-is value ONLY: $280,000/month, $64,615/week, effective 01-JAN-2020 (D3). This is the SOLE ceiling value built. OPEN (cross-capability, Weaver — NOT resolved here): three other figures are in play — $220,000 (Benefits Payable Booklet, benefits.C-1), $220,000 'Confirmed' (intent EXP-49, NIS User Guide v6.3), $256,800 (public FAQ, SIG-01). The 4-way reconciliation is the Weaver's job (XREF-1/C-2/CEILING-4WAY); do NOT treat the dispute as resolved.",
+          "ref": "BR-7 (05_decision_log.md §2a carry; §2d CEILING-4WAY informational)",
+          "cert": "NEEDS SME CERTIFICATION",
+          "open": "CEILING-4WAY — $280k(as-is)/$220k(booklet)/$220k(intent)/$256.8k(FAQ) unreconciled, Weaver"
+        },
+        {
+          "type": "policy",
+          "text": "[NEEDS SME CERTIFICATION] Historical rate/ceiling/penalty table = 56 distinct effective-dated periods (01-JAN-1978 → open row 01-JUL-2021–31-DEC-2026), values verified verbatim row-by-row. The ceiling changes far more frequently than the standard employer/employee rates (which moved only a handful of times); penalty % and the special-age 'Employer Percent Spec' move on their own independent dates. (Corrected residual BR-9' replacing quarantined BR-9's unsupported '52 rows / move together' claims.)",
+          "ref": "DE-14 / BR-9' (05_decision_log.md §2a DE-14 carry; §2b BR-9' change)",
+          "cert": "NEEDS SME CERTIFICATION"
+        },
+        {
+          "type": "policy",
+          "text": "Versioned, effective-dated master-data governance (audit trail per period, defined change-control, single system of record) for the parameter table (BM-07). Explicitly a GOVERNANCE MECHANISM ONLY — takes NO position on which ceiling figure is correct; cites/implies no value.",
+          "ref": "BM-07 (05_decision_log.md §2e; new-from-standard)"
+        },
+        {
+          "type": "open",
+          "text": "[OPEN — intent] The NIS User Guide v6.3 references a possible second, lower rate band (7.8%/5.2% = 13% for earnings below GYD 50,000/month) alongside the current 8.4%/5.6% band (EXP-48, CRITICAL per the discovery Gap Register). NOT built — Finance/Records must confirm whether the lower band is still active.",
+          "ref": "EXP-48 (intent; surfaced, not composed — no new-from-intent disposition)",
+          "open": "EXP-48 — possible second rate band UNCONFIRMED"
+        }
+      ]
+    },
+    {
+      "id": "P_DATA_GOV",
+      "name": "Govern data interfaces, access & service quality",
+      "capability": "C_DATA",
+      "kind": "independent",
+      "trigger": "Scheduled / governance — data & access governance",
+      "system": "interop",
+      "trace": "DE-17/S-1; GAP-2-D7 (OPEN); BM-04/14/15/17",
+      "mode": "to-be",
+      "desc": "Govern contribution data interfaces, identity/access and service quality. Carries the electronic-submission data file (DE-17, field boundaries inferred — GAP-2-D7 known gap, no data dictionary) and the legacy contribution-records system (S-1, name 'NIMS' inferred/unverified — NOT upgraded to attested). Enhanced with a canonical versioned field-level data dictionary as a standalone deliverable (BM-17), unified Keycloak identity & access reuse (BM-04), WCAG 2.2 AA (BM-14) and a published reliability/SLA standard (BM-15).",
+      "prov": [
+        { "decision": "carry S-1/DE-17 (§2a); new-from-standard BM-04/BM-14/BM-15/BM-17; GAP-2-D7 deferred (§2c)", "file": "05_decision_log.md", "locator": "§2a S-1/DE-17; §2c GAP-2-D7; §2e BM-04/BM-14/BM-15/BM-17" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-17 (D7 CS3 CSV file, layout inferred); S-1 (D4 structure; name 'NIMS' absent from D4)" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "con_schedulefile", "ops": "RU" },
+        { "e": "con_parameter", "ops": "R" }
+      ],
+      "rules": [
+        {
+          "type": "open",
+          "text": "[OPEN — DEFERRED, needs source] The CS3 electronic-submission file (DE-17) has field boundaries INFERRED from sample rows only; no data dictionary exists in the corpus (GAP-2-D7). BM-17 proposes publishing a canonical versioned field-level data dictionary as a standalone deliverable ahead of UI work — this produces the missing artifact but does not retroactively certify the inferred layout.",
+          "ref": "DE-17 / GAP-2-D7 (05_decision_log.md §2a carry; §2c defer — needs source); BM-17 (§2e)",
+          "open": "GAP-2-D7 — CS3 CSV field-level dictionary missing, needs source"
+        },
+        {
+          "type": "policy",
+          "text": "Legacy contribution-records system (S-1) retained as the source-of-record structure; its name 'NIMS' is INFERRED/unverified (absent from D4) and NOT upgraded to attested. Target integration via a governed integration bus (BM-12, see C_RECON).",
+          "ref": "S-1 (05_decision_log.md §2a; carry — name stays inferred)"
+        },
+        {
+          "type": "policy",
+          "text": "Access reuses the unified Guyana-wide Keycloak identity (BM-04). Every digitised touchpoint meets WCAG 2.2 AA (BM-14). A published reliability standard — uptime, incident response, batch-latency SLA (BM-15) — answers the undefined end-of-day latency (EXP-44) without prescribing a number.",
+          "ref": "BM-04/BM-14/BM-15 (05_decision_log.md §2e; new-from-standard)"
+        }
+      ]
+    }
+  ],
+  "systems": {
+    "portal": { "name": "NIS contributions self-service portal (BM-01/BM-16 digital submission — enhancement)", "abbr": "PORTAL", "type": "channel" },
+    "esched": { "name": "Legacy Electronic Schedule Submission channel (esched — as-is; aging stack per SIG-02; fixed-width DE-17)", "abbr": "ESCHED", "type": "legacy" },
+    "contriblegacy": { "name": "Legacy contribution-records system (S-1; name 'NIMS' inferred/unverified) — source of DE-1..DE-13", "abbr": "LEGACY", "type": "legacy" },
+    "core": { "name": "NIS target contributions core domain services", "abbr": "CORE", "type": "core" },
+    "rulesengine": { "name": "Rate/ceiling/penalty parameter engine (BM-07) — candidate reuse of a shared cross-cutting rules engine, resolved by the Weaver", "abbr": "RULES", "type": "core" },
+    "interop": { "name": "Governed data-exchange layer / integration bus (BM-12) across legacy system, ODS and finance; publishes the field-level data dictionary (BM-17)", "abbr": "INTEROP", "type": "core" },
+    "casemgmt": { "name": "Arrears & compliance case management + SLA/audit (BM-10)", "abbr": "CASE", "type": "core" },
+    "notify": { "name": "Notification hub (email/SMS/in-app) — reminders & demand notices (BM-09)", "abbr": "NOTIFY", "type": "core" },
+    "payments": { "name": "Contribution payment & digital-receipt gateway (BM-13 real-time confirmation)", "abbr": "PAY", "type": "core" },
+    "authgw": { "name": "Unified Guyana Keycloak identity & staff access (BM-04) — reuse of the whole-of-government identity, resolved by the Weaver", "abbr": "AUTH", "type": "external" },
+    "finance": { "name": "Finance / Sage ACCPAC general ledger (API feed BM-03; interface file unlocatable — GAP-1)", "abbr": "SAGE", "type": "external" },
+    "mdm": { "name": "Master data (employer / contributor reference) — canonical entities resolved by the Weaver", "abbr": "MDM", "type": "core" }
+  },
+  "dataEntities": [
+    {
+      "id": "con_schedule",
+      "name": "Contribution schedule (CS3)",
+      "master": "core",
+      "desc": "Aggregate of the certified CS3 schedule tables — CN_SCHED_DETL (DE-1), CN_SCHED_ERRORS (DE-2), CN_SCHED_FORTNIGHT/MTH/WK_DETAIL (DE-3), CN_SCHED_FORTNIGHT/MTH/WK_HEAD (DE-4). Holds the submitted employer schedule and per-line detail/errors. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-1/DE-2/DE-3/DE-4 (§1 batch), folded into one aggregate entity", "file": "05_decision_log.md", "locator": "§1 DE-1/DE-2/DE-3/DE-4" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-1..DE-4 (D4 CONTRIBUTION_DATABASE_SCHEMAS)" }
+      ]
+    },
+    {
+      "id": "con_wageequiv",
+      "name": "Wage equivalence reference",
+      "master": "core",
+      "desc": "Aggregate of CN_WAGE_EQUIV (DE-5) and TB_WAGE_EQUIV (DE-13) — wage-equivalence reference used in contribution computation. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-5/DE-13 (§1 batch), folded", "file": "05_decision_log.md", "locator": "§1 DE-5/DE-13" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-5/DE-13 (D4)" }
+      ]
+    },
+    {
+      "id": "con_payment",
+      "name": "Contribution payment history",
+      "master": "payments",
+      "desc": "Aggregate of ER_PMT_HIST (DE-6) and OTH_PMT_HIST (DE-10) — employer and other payment history. Today batch/history only; BM-13 adds real-time confirmation. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-6/DE-10 (§1 batch), folded; BM-13 real-time layer", "file": "05_decision_log.md", "locator": "§1 DE-6/DE-10; §2e BM-13" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-6/DE-10 (D4)" }
+      ]
+    },
+    {
+      "id": "con_recon",
+      "name": "Employer reconciliation",
+      "master": "core",
+      "desc": "Aggregate of ER_RECON_STAT (DE-7) and ER_RECON_SUM (DE-8) — reconciliation status and summary. BM-11 adds maker-checker/approver-ID control fields absent in the as-is schema. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-7/DE-8 (§1 batch), folded; BM-11 control fields", "file": "05_decision_log.md", "locator": "§1 DE-7/DE-8; §2e BM-11" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-7/DE-8 (D4)" }
+      ]
+    },
+    {
+      "id": "con_account",
+      "name": "Individual contribution account summary",
+      "master": "mdm",
+      "desc": "IP_CONT_SUM (DE-9) — the insured person's individual contribution summary, posted to during reconciliation. Cross-capability: the insured-person identity corresponds to the registration/cross-cutting canonical person; the Weaver resolves it by NIS number. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-9 (§1 batch); Weaver resolves against registration/cross-cutting person", "file": "05_decision_log.md", "locator": "§1 DE-9" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-9 IP_CONT_SUM (D4)" }
+      ]
+    },
+    {
+      "id": "con_calendar",
+      "name": "Contribution calendar reference",
+      "master": "core",
+      "desc": "Aggregate of TB_MONTH_WEEKS / TB_WEEKS_IN_MONTH / TB_WEEK_DATES (DE-12) — the calendar reference for weekly/monthly/fortnightly period computation. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-12 (§1 batch), folded", "file": "05_decision_log.md", "locator": "§1 DE-12" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-12 (D4)" }
+      ]
+    },
+    {
+      "id": "con_parameter",
+      "name": "Rate/ceiling/penalty parameter table",
+      "master": "rulesengine",
+      "desc": "TB_CONTRIB table structure (DE-11) + the 56-row historical rate/ceiling/penalty values (DE-14). NEEDS SME CERTIFICATION on the values. Carries the certified as-is ceiling ($280,000/mth eff. 01-JAN-2020, BR-7) as the SOLE built value. OPEN (Weaver): the 4-way ceiling confusion ($280k/$220k/$220k/$256.8k, XREF-1/C-2/CEILING-4WAY) is NOT resolved. Governed under versioned effective-dating (BM-07). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-11 (§1) + DE-14/BR-7 (§2a, NEEDS SME); BR-9' (§2b); CEILING-4WAY OPEN — Weaver (§2d); BM-07 governance", "file": "05_decision_log.md", "locator": "§1 DE-11; §2a DE-14/BR-7; §2b BR-9'; §2d XREF-1/C-2/CEILING-4WAY; §2e BM-07" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-11 (D4 TB_CONTRIB structure); DE-14/BR-7 (D3 56-row table)" }
+      ]
+    },
+    {
+      "id": "con_schedulefile",
+      "name": "Contribution-schedule electronic-submission file",
+      "master": "interop",
+      "desc": "DE-17 — the CS3 electronic-submission data file (D7). Existence and structure verified; field boundaries INFERRED (no data dictionary — GAP-2-D7, defer — needs source). BM-17 proposes publishing a canonical field-level data dictionary; BM-01 replaces the fixed-width file with a structured interface. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-17 (§2a; layout inferred); GAP-2-D7 deferred (§2c); BM-01/BM-17", "file": "05_decision_log.md", "locator": "§2a DE-17; §2c GAP-2-D7; §2e BM-01/BM-17" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "DE-17 (D7 contribution schedule CSV sample)" }
+      ]
+    },
+    {
+      "id": "con_employer",
+      "name": "Employer reference",
+      "master": "mdm",
+      "desc": "Reference to the employer/business (A-1) a contribution schedule is filed by. Cross-capability: corresponds to the registration/cross-cutting canonical Employer — the Weaver resolves the shared entity by official code. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-1 (§1 batch); Weaver resolves canonical Employer", "file": "05_decision_log.md", "locator": "§1 A-1" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-1 (D1 field 1)" }
+      ]
+    },
+    {
+      "id": "con_contributor",
+      "name": "Self-employed / insured contributor reference",
+      "master": "mdm",
+      "desc": "Reference to the self-employed person / insured contributor (A-2) filing an income declaration and contribution. Cross-capability: corresponds to the registration/cross-cutting canonical person; the Weaver resolves by NIS number. Note the C100F1A CS R0 form is a cross-capability duplicate (GAP-5). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-2 (§1 batch); GAP-5 duplicate flagged Weaver (§2c)", "file": "05_decision_log.md", "locator": "§1 A-2; §2c GAP-5" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-2 (D2 C100F1A CS R0)" }
+      ]
+    }
+  ],
+  "deferred": [
+    { "id": "BR-4", "item": "Late-payment interest/penalty MODEL (flat 1.63% vs. '1% above Bank of Guyana overdraft rate')", "disposition": "defer — needs SME", "represented": "OPEN item on P_ARREARS / C_ARREARS; NO rate or model built; BM-08 engine left un-parameterised", "reenters": "scoped SME re-run (rule on the model before any value is certified)" },
+    { "id": "GAP-7", "item": "CS3 box-8 'Amount Payable' roll-up formula (not stated on the form)", "disposition": "defer — needs SME", "represented": "OPEN item on P_EMP_SCHED / T-EMP2; NOT built as a rule", "reenters": "scoped SME re-run" },
+    { "id": "GAP-1", "item": "Sage Accpac GL-interface CSV sample file — unlocatable", "disposition": "defer — needs source", "represented": "known-gap flag on P_RECON / T-OFF2 / BM-03; API contract cannot be fully specified", "reenters": "Librarian direct folder browse / re-run" },
+    { "id": "GAP-2-D7", "item": "CS3 electronic-submission file field-level data dictionary — inferred layout", "disposition": "defer — needs source", "represented": "known-gap flag on con_schedulefile / P_DATA_GOV; BM-17 proposes producing it", "reenters": "Librarian/Excavator or SME field-spec" },
+    { "id": "GAP-2-D6", "item": "Bank lodgement file field boundaries — inferred layout", "disposition": "defer — needs source", "represented": "NOT in this capability — travels with DE-16 to Benefits", "reenters": "Benefits (follows DE-16 re-tag)" },
+    { "id": "GAP-6", "item": "R-1/R-2 statutory clause text (NIS & Social Security / Self-employed Regulations)", "disposition": "defer — needs source", "represented": "flag on C_EMP / C_SE desc; deadlines/penalties attested from forms, not cross-verified to statute", "reenters": "cross-cutting D12 during SME certification" },
+    { "id": "A-5", "item": "Bank (lodgement recipient)", "disposition": "drop — capability-boundary", "represented": "NOT built — Benefits-disbursement source, not contribution collection", "reenters": "Benefits (Librarian re-tag)" },
+    { "id": "DE-15", "item": "TB_NEXT_NEWNO (next-employee-number control)", "disposition": "drop — capability-boundary", "represented": "NOT built — Registration numbering", "reenters": "Registration (Librarian re-tag, GAP-4-DE15)" },
+    { "id": "DE-16", "item": "Electronic bank lodgement file (O/I/R)", "disposition": "drop — capability-boundary", "represented": "NOT built — Benefits-disbursement file; field-spec gap (GAP-2-D6) travels with it", "reenters": "Benefits (Librarian re-tag, GAP-4-DE16)" },
+    { "id": "P-3", "item": "Bank lodgement of pension payments (O/I/R file)", "disposition": "drop — capability-boundary", "represented": "NOT built — Benefits-disbursement process (money out)", "reenters": "Benefits (Librarian re-tag)" },
+    { "id": "BM-02", "item": "ISO 20022-style tagged fields for the bank-lodgement O/I/R file", "disposition": "drop from contributions", "represented": "NOT built — travels with DE-16's re-tag to Benefits", "reenters": "re-propose as a Benefits enhancement once DE-16 re-enters Benefits" },
+    { "id": "GAP-5", "item": "Cross-capability duplicate form C100F1A CS R0 (contributions D2 + registration)", "disposition": "carry (contributions fact) — flag Weaver", "represented": "contributions-side fact carried on con_contributor / C_SE; NOT merged", "reenters": "Weaver global reconciliation (canonical entity by official code)" },
+    { "id": "XREF-1 / C-2 / CEILING-4WAY", "item": "Insurable-earnings ceiling 4-way value confusion ($280,000 as-is / $220,000 booklet / $220,000 intent EXP-49 / $256,800 FAQ SIG-01)", "disposition": "carry (BR-7 as-is value) — informational, flag Weaver", "represented": "OPEN item on con_parameter / P_PARAM_GOV; only $280,000 (eff. 01-JAN-2020) built; dispute NOT resolved", "reenters": "Weaver global reconciliation gate" },
+    { "id": "EXP-48", "item": "Possible second, lower rate band (7.8%/5.2% below GYD 50,000/month) per NIS User Guide v6.3", "disposition": "surfaced (intent; not composed — no new-from-intent disposition)", "represented": "OPEN item on P_PARAM_GOV; NOT built", "reenters": "Finance/Records confirmation (intent → scoped re-run if adopted)" }
+  ]
+}

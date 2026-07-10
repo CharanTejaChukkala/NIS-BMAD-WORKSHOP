@@ -12,6 +12,10 @@
 - Given account creation, then a bot challenge (CAPTCHA/risk) must pass on both forms.
 - Given excessive attempts, then submissions beyond a configured rate are challenged/blocked.
 *States:* FErr, SysErr.
+*Technical Context:*
+- **Forms in scope:** Insured Person create-account (legacy `REG-FRM-6` — distorted-text CAPTCHA already present) and Employer create-account (legacy `REG-FRM-8` — no CAPTCHA step observed in the legacy portal); both must carry the challenge going forward.
+- **Call path:** account creation submits via the React signup screen to the Mule-fronted Keycloak registration/Admin API (AD-18) — the bot challenge/rate gate sits in front of that call on both forms; never a direct browser→Admin-API path.
+- **Error states:** on challenge failure or rate-block, surface `FErr`/`SysErr` using the canonical error envelope `{ error: { code, message, field?, traceId } }`.
 *Coverage (traceability):* FR-01 (account-creation bot mitigation).
 *Blockers:* rate/challenge thresholds TBD.
 ```

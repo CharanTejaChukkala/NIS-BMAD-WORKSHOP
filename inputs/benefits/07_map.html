@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ============================================================================
+     REQUIREMENTS STRUCTURE MAP — REUSABLE TEMPLATE v1
+     ----------------------------------------------------------------------------
+     PURPOSE
+       A structural representation of business requirements in which every
+       element is a connected node:
+
+         L1 PERSONAS      who the requirement serves
+         L2 JOURNEYS      persona-anchored paths, each containing its ordered
+                          DIGITAL TOUCHPOINTS (user- or system-initiated)
+         L3 PROCESSES     business logic — journey-linked (triggered by a
+                          touchpoint) or independent (scheduled / event-driven);
+                          each process carries its detailed BUSINESS RULES,
+                          trigger, SLA and traceability reference
+         L4 SYSTEMS       where processes run
+         L5 DATA SOURCES  the entities processes read/write, and where each
+                          is mastered
+
+       RELATIONSHIP WEB (all rendered as connectors):
+         persona ─owns→ journey ─contains→ touchpoint ─triggers→ process
+         process ─runs on→ system     process ─reads/writes→ data entity
+         data entity ─mastered in→ system
+         independent process ─emits→ system-initiated touchpoint (back into
+         a journey — how batch jobs surface to users as notifications)
+
+     INTERACTION
+       Click any node: its whole connected thread lights up, everything else
+       dims, connectors are drawn, and the right-side inspector shows the
+       node's description, attributes, SLA, trace ID, detailed rules and
+       clickable connections. Click the background to reset.
+
+     AUTO-DERIVED APPENDICES (computed from the data, zero extra authoring):
+       - Business rules register (every rule, typed, with process/system/ref)
+       - Data × Process CRUD matrix
+       - System integration list (implied interfaces where a process on one
+         system touches data mastered in another)
+
+     HOW TO REUSE
+       Edit only the constants in the "EDIT BELOW" block:
+         META, PERSONAS, JOURNEYS, TOUCHPOINTS, PROCESSES, SYSTEMS, DATA
+       Layout, tracing, connectors and all appendices regenerate from data.
+
+     EXAMPLE CONTENT
+       Generic illustrative flow: "NimbusBank — Personal lending, lead to sale"
+       (5 personas, 5 journeys, 16 touchpoints, 14 processes, 9 systems,
+       10 data entities, 30+ rules). Replace with your own requirements.
+============================================================================ -->
+<title>Requirements Structure Map — Template v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#F5F8FA; --surface:#FFFFFF; --ink:#15293B; --ink-2:#4A5E70; --muted:#8195A4; --line:#E4EAEF;
+    --user:#235C97;  --user-bg:#E8F0F9;  --user-bd:#BBD3EE;   /* user-initiated / journeys */
+    --sys:#127C5A;   --sys-2:#0E634A;    --sys-bg:#E6F4EC; --sys-bd:#BFE3D4; /* system-initiated */
+    --proc:#6250A5;  --proc-bg:#EEEBF8;  --proc-bd:#CFC7EC;   /* processes */
+    --cap:#0F766E;   --cap-bg:#DEF3F0;   --cap-bg2:rgba(222,243,240,.32); --cap-bd:#B5E0D9; /* capabilities */
+    --ret:#0E7490;   --ret-bg:#E3F3F7;   --ret-bd:#B8DFE9;    /* data / retrieval */
+    --per:#9A5A12;   --per-bg:#FBE9D9;   --per-bd:#ECC79B;    /* persistence / writes */
+    --hand:#A15C0F;  --hand-bg:#FBF3E3;                        /* emits / independent strip */
+    --radius:14px; --radius-sm:10px;
+    --shadow:0 1px 2px rgba(21,41,59,.05),0 6px 18px rgba(21,41,59,.06);
+  }
+  body{font-family:'Inter',-apple-system,'Segoe UI',sans-serif;color:var(--ink);line-height:1.45;
+    background:radial-gradient(900px 360px at 90% -10%,#E2F2EC,transparent 60%),var(--bg)}
+  .page{max-width:1780px;margin:0 auto;padding:34px 22px 54px}
+  svg{display:block}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sys);margin-bottom:11px}
+  h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(25px,3.4vw,38px);letter-spacing:-.01em;line-height:1.1;max-width:30ch}
+  .lede{margin-top:13px;font-size:15.5px;color:var(--ink-2);max-width:96ch}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:22px 0 8px;padding:11px 15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow)}
+  .leg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2)}
+  .sw{width:12px;height:12px;border-radius:4px;flex-shrink:0;border:1px solid}
+  .sw.u{background:var(--user-bg);border-color:var(--user-bd)} .sw.s{background:var(--sys-bg);border-color:var(--sys-bd)}
+  .sw.p{background:var(--proc-bg);border-color:var(--proc-bd)} .sw.d{background:var(--ret-bg);border-color:var(--ret-bd)}
+  .sw.y{background:var(--ink);border-color:var(--ink)}
+  .ldash{width:24px;border-top:2px dashed var(--hand);flex-shrink:0}
+  .clickhint{font-size:12px;color:var(--muted);margin:0 0 16px 2px;display:flex;align-items:center;gap:7px}
+  .clickhint svg{width:14px;height:14px;color:var(--user)} .clickhint b{color:var(--user)}
+
+  .layout{display:flex;gap:16px;align-items:flex-start}
+  .mapwrap{flex:1;min-width:0;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 22px}
+  svg.flow{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+
+  .layer{margin-bottom:22px;position:relative}
+  .layer:last-child{margin-bottom:0}
+  .layer-h{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+  .layer-h .ltag{font-size:9px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--ink);border-radius:6px;padding:2px 7px}
+  .layer-h .lnm{font-family:'Fraunces',serif;font-size:14px;font-weight:600}
+  .layer-h .lsub{font-size:10px;color:var(--muted)}
+  .nodes{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch}
+
+  .node{position:relative;z-index:2;cursor:pointer;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;
+    box-shadow:0 3px 8px rgba(0,0,0,.04);transition:box-shadow .15s,opacity .2s,transform .1s;padding:8px 10px}
+  .node:hover{box-shadow:0 7px 16px rgba(0,0,0,.11)}
+  .node.dim{opacity:.16;filter:grayscale(.7)}
+  .node.lit{box-shadow:0 0 0 2px currentColor,0 8px 18px rgba(0,0,0,.13)}
+  .node.sel{transform:translateY(-1px)}
+
+  .node.persona{border-color:#C9D4DE;color:var(--ink);display:flex;gap:8px;align-items:center;min-width:180px}
+  .node.persona .pi{width:26px;height:26px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-2);flex-shrink:0}
+  .node.persona .pi svg{width:14px;height:14px}
+  .node.persona.ext .pi{background:var(--sys-bg);border-color:var(--sys-bd);color:var(--sys)}
+  .node.persona .pn{font-family:'Fraunces',serif;font-size:12.5px;font-weight:600;line-height:1.1}
+  .node.persona .pr{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:2px}
+
+  .jgroup{border:1.5px dashed var(--user-bd);border-radius:12px;padding:9px;background:rgba(232,240,249,.28);flex:1 1 300px;min-width:280px}
+  .node.journey{border-color:var(--user-bd);color:var(--user);margin-bottom:8px}
+  .node.journey .jn{font-size:11px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.journey .jo{font-size:8.5px;color:var(--ink-2);margin-top:2px;line-height:1.25}
+  .jtps{display:flex;flex-wrap:wrap;gap:7px}
+
+  .node.tp{color:var(--user);flex:1 1 118px;min-width:116px;max-width:180px;padding:7px 8px}
+  .node.tp.u{border-color:var(--user-bd)} .node.tp.s{border-color:var(--sys-bd);color:var(--sys)}
+  .tp .toprow{display:flex;align-items:center;gap:4px;margin-bottom:4px;flex-wrap:wrap}
+  .tp .seq{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;font-size:8px;font-weight:800;color:#fff;flex-shrink:0}
+  .tp.u .seq{background:var(--user)} .tp.s .seq{background:var(--sys)}
+  .tp .init{display:inline-flex;align-items:center;gap:2px;font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;padding:1px 5px;border-radius:8px;border:1px solid}
+  .tp .init svg{width:7px;height:7px}
+  .tp.u .init{background:var(--user-bg);color:var(--user);border-color:var(--user-bd)}
+  .tp.s .init{background:var(--sys-bg);color:var(--sys);border-color:var(--sys-bd)}
+  .tp .tn{font-size:9.5px;font-weight:600;color:var(--ink);line-height:1.22}
+  .tp .meta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .mini{font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;padding:1px 5px;border-radius:8px;border:1px solid}
+  .mini.ch{background:var(--bg);color:var(--ink-2);border-color:var(--line)}
+  .mini.exp{background:var(--proc-bg);color:var(--proc);border-color:var(--proc-bd)}
+  .mini.ret{background:var(--ret-bg);color:var(--ret);border-color:var(--ret-bd)}
+  .mini.per{background:var(--per-bg);color:var(--per);border-color:var(--per-bd)}
+  .mini.sla{background:var(--hand-bg);color:var(--hand);border-color:#ECD9AE}
+
+  .pstrips{display:flex;flex-direction:column;gap:10px}
+  .pstrip{border-radius:12px;padding:9px;border:1.5px dashed var(--proc-bd);background:rgba(238,235,248,.3)}
+  .pstrip.ind{border-color:#ECD9AE;background:rgba(251,243,227,.4)}
+  .pstrip .sh{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+  .pstrip .sh{color:var(--proc)} .pstrip.ind .sh{color:var(--hand)}
+  .pstrip .sh svg{width:11px;height:11px}
+  .node.proc{color:var(--proc);border-color:var(--proc-bd);flex:1 1 150px;min-width:148px;max-width:225px;padding:7px 9px}
+  .pstrip.ind .node.proc{color:var(--hand);border-color:#ECD9AE}
+  .proc .pn{font-size:9.5px;font-weight:700;color:var(--ink);line-height:1.22}
+  .proc .ptr{font-size:7.5px;color:var(--ink-2);margin-top:3px;display:flex;align-items:center;gap:3px;line-height:1.25}
+  .proc .ptr svg{width:8px;height:8px;flex-shrink:0;color:var(--muted)}
+  .proc .meta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .mini.rules{background:var(--proc-bg);color:var(--proc);border-color:var(--proc-bd)}
+  .mini.sysb{background:var(--ink);color:#fff;border-color:var(--ink);letter-spacing:.05em}
+
+  .node.system{color:var(--ink);background:var(--ink);border-color:var(--ink);padding:7px 12px;display:flex;flex-direction:column;gap:2px;min-width:120px}
+  .node.system .sa{font-size:9px;font-weight:800;letter-spacing:.07em;color:#fff}
+  .node.system .sn{font-size:8px;color:#B9C6D2;line-height:1.2}
+  .node.system .sk{font-size:6.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8FDBBE;margin-top:1px}
+  .node.system.external .sk{color:#F3C98B}
+  .node.system.dim{opacity:.14}
+  .node.system.lit{box-shadow:0 0 0 2px var(--sys),0 8px 18px rgba(0,0,0,.2)}
+
+  .node.data{color:var(--ret);border-color:var(--ret-bd);background:var(--ret-bg);padding:7px 10px;min-width:130px}
+  .node.data .dn{font-size:9.5px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.data .dm{font-size:7px;font-weight:700;letter-spacing:.05em;color:var(--ret);margin-top:3px;text-transform:uppercase}
+
+  .trace{font-size:6.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+
+  /* capabilities (L3) */
+  .capdoms{display:flex;flex-wrap:wrap;gap:10px}
+  .capdom{border:1.5px dashed var(--cap-bd);border-radius:12px;padding:9px;background:var(--cap-bg2);flex:1 1 220px;min-width:210px}
+  .capdom .dh{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--cap);margin-bottom:7px}
+  .node.cap{color:var(--cap);border-color:var(--cap-bd);background:#fff;margin-bottom:7px;min-width:190px}
+  .node.cap:last-child{margin-bottom:0}
+  .node.cap .cn{font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.2}
+  .node.cap .cmeta{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px;align-items:center}
+  .reuse{font-size:6.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:8px;border:1px solid}
+  .reuse.core{background:var(--sys-bg);color:var(--sys);border-color:var(--sys-bd)}
+  .reuse.client{background:var(--per-bg);color:var(--per);border-color:var(--per-bd)}
+  .reuse.country{background:var(--user-bg);color:var(--user);border-color:var(--user-bd)}
+  .mini.capb{background:var(--cap-bg);color:var(--cap);border-color:var(--cap-bd)}
+  .node.cap.lit{box-shadow:0 0 0 2px var(--cap),0 8px 18px rgba(0,0,0,.13)}
+
+  /* steps (inside process inspector) */
+  .step{border:1px solid var(--line);border-left-width:3px;border-left-color:var(--cap);border-radius:8px;padding:7px 9px;margin-bottom:6px;background:#fff}
+  .step .sh2{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+  .step .snum{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;font-size:8px;font-weight:800;color:#fff;background:var(--cap);flex-shrink:0}
+  .step .sname{font-size:10px;font-weight:700;color:var(--ink);line-height:1.2}
+  .step .sattr{font-size:8px;color:var(--ink-2);margin-top:2px;line-height:1.4}
+  .step .sattr b{color:var(--ink)}
+  .step .srules{margin-top:5px;display:flex;flex-direction:column;gap:4px}
+  .step .srule{font-size:9px;color:var(--ink-2);line-height:1.4;padding-left:8px;border-left:2px solid var(--line)}
+  .step .srule .rt{font-size:6px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:0 5px;border-radius:7px;border:1px solid;margin-right:4px}
+
+  /* guided start */
+  .start .lens{margin:12px 0 6px;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--cap)}
+  .start .startchips{display:flex;flex-wrap:wrap;gap:5px}
+
+  /* inspector */
+  .insp{width:352px;flex-shrink:0;position:sticky;top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 17px;max-height:calc(100vh - 28px);overflow-y:auto}
+  .insp .empty{color:var(--ink-2);font-size:12.5px;line-height:1.6}
+  .insp .empty .counts{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .insp .empty .cnt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .insp .empty .cnt b{font-family:'Fraunces',serif;font-size:17px;display:block;color:var(--ink)}
+  .insp .empty .cnt span{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .insp .typ{display:inline-flex;align-items:center;gap:5px;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:9px;border:1px solid;margin-bottom:9px}
+  .insp h3{font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.2;margin-bottom:6px}
+  .insp .desc{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-bottom:11px}
+  .insp .attrs{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+  .insp .attr{display:flex;gap:8px;font-size:10.5px;line-height:1.4}
+  .insp .attr .k{width:88px;flex-shrink:0;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:2px}
+  .insp .attr .v{color:var(--ink);flex:1}
+  .insp .sect{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);margin:12px 0 7px;padding-top:11px;border-top:1px dashed var(--line)}
+  .rule{border:1px solid var(--line);border-left-width:3px;border-radius:8px;padding:7px 9px;margin-bottom:6px;background:#fff}
+  .rule .rh{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+  .rule .rid{font-size:7px;font-weight:700;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .rule .rt{font-size:6.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:8px;border:1px solid}
+  .rule .rx{font-size:10px;color:var(--ink);line-height:1.45}
+  .rule .rref{font-size:7px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;margin-top:3px}
+  .conns .grp{margin-bottom:8px}
+  .conns .gl{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+  .conns .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chip{cursor:pointer;font-size:8.5px;font-weight:600;padding:3px 8px;border-radius:9px;border:1px solid;background:#fff;transition:box-shadow .12s}
+  .chip:hover{box-shadow:0 3px 8px rgba(0,0,0,.12)}
+  .chip .ops{font-size:7px;font-weight:800;opacity:.75;margin-left:3px;font-family:ui-monospace,Menlo,monospace}
+
+  /* appendices */
+  .apx{margin-top:28px}
+  .apx h2{font-family:'Fraunces',serif;font-weight:600;font-size:19px;margin-bottom:4px}
+  .apx .sub{font-size:12.5px;color:var(--ink-2);margin-bottom:13px;max-width:100ch}
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:10.5px}
+  th{background:var(--bg);text-align:left;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid #EEF1F4;vertical-align:top;color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+  td .mono{font-family:ui-monospace,Menlo,monospace;font-size:9px;color:var(--muted);white-space:nowrap}
+  .crud td.c{text-align:center;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:10px;white-space:nowrap}
+  .crud th.p{text-align:center;cursor:default}
+  .intcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .intcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;box-shadow:var(--shadow)}
+  .intcard .route{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+  .intcard .sb{font-size:8px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:9px;background:var(--ink);color:#fff}
+  .intcard .arr{color:var(--hand);flex-shrink:0}.intcard .arr svg{width:15px;height:15px}
+  .intcard .kind{font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--hand)}
+  .intcard ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+  .intcard li{font-size:9.5px;color:var(--ink-2);line-height:1.4}
+  .intcard li b{color:var(--ink);font-weight:600}
+
+  .takeaway{margin-top:26px;display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sys);border-radius:var(--radius);padding:17px 21px;box-shadow:var(--shadow)}
+  .takeaway .ti{flex-shrink:0;color:var(--sys);margin-top:1px}.takeaway .ti svg{width:22px;height:22px}
+  .takeaway p{font-size:14px;color:var(--ink-2);line-height:1.6}.takeaway b{color:var(--ink)}
+  .foot{margin-top:18px;text-align:center;font-size:11px;color:var(--muted)}
+
+  @media (max-width:1150px){
+    .layout{flex-direction:column}
+    .insp{position:static;width:100%;max-height:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="eyebrow" id="m-eyebrow"></div>
+  <h1 id="m-title"></h1>
+  <p class="lede" id="m-lede"></p>
+
+  <div class="legend">
+    <strong style="font-size:12px;color:var(--ink)">Legend:</strong>
+    <span class="leg"><span class="sw u"></span>User-initiated touchpoint / journey</span>
+    <span class="leg"><span class="sw s"></span>System-initiated touchpoint</span>
+    <span class="leg"><span class="sw p"></span>Process (rules & steps inside)</span>
+    <span class="leg"><span class="sw" style="background:var(--cap-bg);border-color:var(--cap-bd)"></span>Capability (cross-cutting)</span>
+    <span class="leg"><span class="sw y"></span>System</span>
+    <span class="leg"><span class="sw d"></span>Data entity</span>
+    <span class="leg"><span class="ldash"></span>process <b style="color:var(--hand)">emits</b> notification into a journey</span>
+  </div>
+  <p class="clickhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v6m0-1.5a1.6 1.6 0 0 1 3.2 0v1.5m0-1a1.6 1.6 0 0 1 3.2 0v3.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-4.3-2.5L5 16"/></svg><b>Click any node</b> to light up its entire connected thread and open its details — description, rules, SLA, trace ID and connections — in the panel on the right. Click the background to reset.</p>
+
+  <div class="layout">
+    <div class="mapwrap" id="mapwrap">
+      <svg class="flow" id="flow"></svg>
+      <div class="layer" id="L1"><div class="layer-h"><span class="ltag">L1</span><span class="lnm">Personas</span><span class="lsub">who the requirements serve</span></div><div class="nodes" id="n-personas"></div></div>
+      <div class="layer" id="L2"><div class="layer-h"><span class="ltag">L2</span><span class="lnm">Journeys & digital touchpoints</span><span class="lsub">persona-anchored, ordered left to right inside each journey</span></div><div class="nodes" id="n-journeys"></div></div>
+      <div class="layer" id="L3"><div class="layer-h"><span class="ltag">L3</span><span class="lnm">Capabilities</span><span class="lsub">cross-cutting business abilities — invoked by touchpoints, realized by processes, grouped by domain</span></div><div class="capdoms" id="n-caps"></div></div>
+      <div class="layer" id="L4"><div class="layer-h"><span class="ltag">L4</span><span class="lnm">Processes & rules</span><span class="lsub">journey-linked and independent business logic; open a process to see its ordered steps</span></div><div class="pstrips" id="n-procs"></div></div>
+      <div class="layer" id="L5"><div class="layer-h"><span class="ltag">L5</span><span class="lnm">Systems</span><span class="lsub">where processes run</span></div><div class="nodes" id="n-systems"></div></div>
+      <div class="layer" id="L6"><div class="layer-h"><span class="ltag">L6</span><span class="lnm">Data sources & entities</span><span class="lsub">what is read/written, and where it is mastered</span></div><div class="nodes" id="n-data"></div></div>
+    </div>
+    <aside class="insp" id="insp"></aside>
+  </div>
+
+  <div class="apx">
+    <h2>Business rules register</h2>
+    <p class="sub">Every rule declared on a process, typed and traced — the requirements analyst's single list, auto-derived from the map above.</p>
+    <div class="tblwrap"><table id="rules-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Capability map</h2>
+    <p class="sub">The cross-cutting, reusable spine — grouped by domain, tagged by reuse (core product vs client/country-specific), with the processes that realize each. This is the exportable catalogue: the part that stays stable when the same product is redeployed for a new client or country.</p>
+    <div class="intcards" id="cap-cards"></div>
+  </div>
+
+  <div class="apx">
+    <h2>Capability × persona coverage</h2>
+    <p class="sub">Which personas exercise each capability, derived from journeys and touchpoints — the reach of every ability across the people it serves.</p>
+    <div class="tblwrap"><table class="crud" id="cov-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Data × process CRUD matrix</h2>
+    <p class="sub">Which process Creates, Reads, Updates or Deletes each data entity — the data architect's contract, auto-derived. Hover a column header for the full process name.</p>
+    <div class="tblwrap"><table class="crud" id="crud-tbl"></table></div>
+  </div>
+
+  <div class="apx">
+    <h2>Implied system integrations</h2>
+    <p class="sub">Auto-derived interfaces: wherever a process on one system reads or writes data mastered in another, an integration exists. This is the solution architect's starting interface catalogue.</p>
+    <div class="intcards" id="int-cards"></div>
+  </div>
+
+  <div class="takeaway">
+    <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg></span>
+    <p id="m-takeaway"></p>
+  </div>
+
+  <div class="foot" id="m-foot"></div>
+</div>
+
+<script>
+/* ===========================================================================
+   ============================  EDIT BELOW  =================================
+   Everything that describes YOUR requirements lives in this block.
+   =========================================================================== */
+
+/* __MODEL_START__  (generated by build.py — do not edit by hand) */
+const META = {
+  "eyebrow": "NIS Guyana — benefits (line-of-business slice)",
+  "title": "The benefits to-be structure: how an insured person, survivor, self-employed person, pensioner or care provider claims and is paid a benefit across the three NIS branches (Long-Term, Short-Term, Industrial) plus CARICOM totalisation — with the certified as-is eligibility/calculation/deadline rules carried forward and the 14 approved enhancements composed as genuinely new capability.",
+  "lede": "A composed to-be graph for the benefits capability. Content is APPLIED from the human-approved decision log (05_decision_log.md, GATE: APPROVED 2026-07-09, all 174 rows disposed; 90-item auto-carry batch approved at a 20% sample; 84 item-by-item rows filled): the 90 tier:auto nodes are carried; the 40 tier:review as-is high-stakes rules are carried, each preserving its NEEDS SME CERTIFICATION flag; the 14 approved enhancements (BM-01,02,05,06,07,08,09,11,13,14,15,16,17,18) are added as mode=enhancement with dual provenance (as-is/corpus-silence citation + sourced benchmark). Deliberately NOT built as resolved rules: BR-14 (Survivors' widower age, defer — needs SME, Contradiction C-3) and the open Contradictions C-1 (insurable-earnings ceiling) and C-2 (OAP rate floor) — each is represented as an explicit open item flagged unresolved, never a guessed value; BR-3 carries only its calc STRUCTURE with the floor value flagged unresolved pending SME (C-2). Not composed: the 4 review-for-source items (B-26, F-4, BR-41, P-11) and 18 gap-ledger rows (defer — needs source) appear as known-gap flags, not fully-specified nodes; GAP-19/BR-55 is dropped; enhancements BM-03/04/10/12 are dropped entirely. BR-50 is de-duplicated against BR-29 (single node). Every node's rule/content traces to a decision-log id and a source {file, locator} (dual provenance, mode=to-be) in each node's prov block. The STRUCTURE — claim journeys by benefit branch, touchpoint ordering, capability boundaries, how branch claims share the eligibility/medical/adjudication/payment/governance spine — is the Composer's PROPOSAL, disposed at the architect gate (06_structure_proposal.md).",
+  "takeaway": "Benefits is modelled as <b>eight journeys<\/b>: five claimant/survivor-facing <b>claim journeys by benefit branch<\/b> — <b>Long-Term<\/b> (Old Age, Invalidity), <b>Survivors/Death/Funeral<\/b>, <b>Short-Term<\/b> (Sickness, Maternity, Medical/Dental/Spectacle Care), <b>Industrial<\/b> (Injury, Injury Medical Care, Disablement, Constant Attendance, Provisional Assessment) and <b>CARICOM totalisation<\/b> — plus <b>Receive &amp; manage payment<\/b> (pensioner), <b>Provider onboarding &amp; medical evidence<\/b>, and the internal <b>Adjudicate, approve &amp; authorize payment<\/b> journey. Each branch claim reuses a shared spine of <b>Eligibility &amp; benefit calculation<\/b>, <b>Medical evidence &amp; provider management<\/b>, <b>Adjudication / appeals / status<\/b>, <b>Disbursement<\/b>, and <b>data / parameter / access governance<\/b> rather than re-modelling them per branch. The certified as-is rules are carried as process rules (38 flagged NEEDS SME CERTIFICATION — the 40 certified SME rows minus BR-14 [not built, deferred] and BR-50 [de-duplicated into BR-29] — incl. the human-corrected BR-26 disablement rounding = multiple of 10). Load-bearing open items surfaced, not resolved: <b>C-1<\/b> ceiling, <b>C-2<\/b> OAP floor (feeds BR-3), <b>C-3<\/b>/BR-14 widower age. The 14 enhancements are woven in: digital-first claim submission (BM-01), status tracking/notifications (BM-02), automated eligibility/contribution checks (BM-07), electronic medical-evidence exchange (BM-08), CARICOM data exchange (BM-09), EFT/mobile disbursement default (BM-13), practitioner verification (BM-14), provider onboarding (BM-15), rules-as-code parameter engine (BM-16, explicitly NOT resolving C-1/C-2), function-based staff access (BM-17), longitudinal claim history (BM-18), unified Keycloak claimant auth (BM-05), appeals path (BM-06) and accessibility remediation (BM-11).",
+  "foot": "NIS benefits to-be · composed from 05_decision_log.md (GATE: APPROVED 2026-07-09) · as-is carried from 02_certified.md / 01_asis.md · enhancements from 04_enhancements.md (14 approved, 4 dropped) · open contradictions C-1/C-2/C-3 surfaced not merged · STRUCTURE is the Composer's proposal · NOT validated for projection until a human architect signs off 06_structure_proposal.md"
+};
+const PERSONAS = [
+  {
+    "id": "claimant",
+    "name": "Insured Person / Claimant",
+    "role": "External · Claimant",
+    "goal": "Claim the benefit I am entitled to (Old Age, Invalidity, Sickness, Maternity, Injury, etc.) without carrying paper between offices, and see where my claim stands",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch A-1 Insured Person/Claimant)",
+        "file": "02_certified.md",
+        "locator": "A-1 (D4 p.3)"
+      },
+      {
+        "decision": "new-from-intent BM-01 digital claim channel (§2G, APPROVED)",
+        "file": "04_enhancements.md",
+        "locator": "BM-01 (GOV.UK Service Standard pts 3-4)"
+      }
+    ]
+  },
+  {
+    "id": "employer",
+    "name": "Employer",
+    "role": "External · Claim contributor",
+    "goal": "Complete my part of an employee's claim (Statement of Earnings SB1, Notice of Accident IB1) electronically instead of on paper",
+    "icon": "briefcase",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch A-2 Employer)",
+        "file": "02_certified.md",
+        "locator": "A-2 (D4 p.20-22)"
+      },
+      {
+        "decision": "new-from-intent BM-08 electronic medical/employer evidence exchange (§2G, APPROVED)",
+        "file": "04_enhancements.md",
+        "locator": "BM-08 (UK digital fit note)"
+      }
+    ]
+  },
+  {
+    "id": "selfemployed",
+    "name": "Self-Employed Person",
+    "role": "External · Claimant",
+    "goal": "Claim short-term / medical-care benefits with my declared income and contribution record verified against the ledger rather than manually against receipts",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch A-3 Self-Employed Person; BR-52 self-employed vetting)",
+        "file": "02_certified.md",
+        "locator": "A-3 (D10); BR-52 (D10)"
+      },
+      {
+        "decision": "new-from-intent BM-07 automated eligibility/contribution check (§2G, APPROVED)",
+        "file": "04_enhancements.md",
+        "locator": "BM-07 (GovStack/OpenSPP DPI)"
+      }
+    ]
+  },
+  {
+    "id": "survivor",
+    "name": "Survivor / Dependant",
+    "role": "External · Claimant (death-triggered)",
+    "goal": "Claim the Survivors' Pension/Grant, Industrial Death Benefit or Funeral Benefit I am entitled to after the death of an insured person",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch A-12 Survivor/Dependant)",
+        "file": "02_certified.md",
+        "locator": "A-12 (D4 p.11-13)"
+      },
+      {
+        "decision": "carry §2A/2B Survivors + Industrial-Death + Funeral rules (BR-12..24)",
+        "file": "05_decision_log.md",
+        "locator": "2A BR-12/13/15/17/22; 2B BR-16/18/19/20/21"
+      }
+    ]
+  },
+  {
+    "id": "pensioner",
+    "name": "Pensioner / Nominee",
+    "role": "External · Payee",
+    "goal": "Receive my pension by bank/mobile transfer by default, renew my Life Certificate without an unnecessary office visit, and nominate someone to act when I cannot attend",
+    "icon": "person",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch A-9 Pensioner, A-10 Person Nominated to Act; BR-7/BR-53; P-7/P-8)",
+        "file": "02_certified.md",
+        "locator": "A-9/A-10 (D8); BR-7 (D4 p.5); BR-53 (D8)"
+      },
+      {
+        "decision": "new-from-intent BM-13 EFT/mobile disbursement default (§2G, APPROVED)",
+        "file": "04_enhancements.md",
+        "locator": "BM-13 (ISSA ICT Guidelines; UNDP DPI)"
+      }
+    ]
+  },
+  {
+    "id": "provider",
+    "name": "Medical Practitioner / Care Provider",
+    "role": "External · Evidence & institutional provider",
+    "goal": "Submit medical certificates electronically, have my registration verified automatically, and onboard/renew my institution as a group-claim provider without undocumented manual paperwork",
+    "icon": "clipboard",
+    "ext": true,
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch A-6 Medical Adviser/Board/Referee)",
+        "file": "02_certified.md",
+        "locator": "A-6 (D9)"
+      },
+      {
+        "decision": "new-from-intent BM-08 e-medical-evidence, BM-14 practitioner verification, BM-15 provider onboarding (§2G, APPROVED)",
+        "file": "04_enhancements.md",
+        "locator": "BM-08 (UK fit note); BM-14 (UK GMC register); BM-15 (CAQH ProView)"
+      }
+    ]
+  },
+  {
+    "id": "benefitsofficer",
+    "name": "Benefits Officer / Medical Board / General Manager",
+    "role": "Internal · Adjudication & approval hierarchy",
+    "goal": "Adjudicate, verify eligibility, assess medical evidence, approve and authorize benefit payments with case visibility and a defined appeals path",
+    "icon": "clipboard",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry (§1 batch A-5 Benefits Officer, A-7 General Manager, A-8 NI Clerk; A-6 Medical Board)",
+        "file": "02_certified.md",
+        "locator": "A-5 (D1); A-7 (D4 p.15,51-53); A-8 (D10); A-6 (D9)"
+      },
+      {
+        "decision": "new-from-standard BM-06 appeals path, BM-17 function-based access (§2G, APPROVED)",
+        "file": "04_enhancements.md",
+        "locator": "BM-06 (US SSA appeals); BM-17 (NIST RBAC)"
+      }
+    ]
+  }
+];
+const JOURNEYS = [
+  {
+    "id": "J-LTB",
+    "persona": "claimant",
+    "name": "Claim a Long-Term benefit (Old Age / Invalidity)",
+    "outcome": "Old Age (OAP/OAG) or Invalidity (INP/ING) claim submitted, eligibility and rate determined against certified rules, decision and pension/grant payment issued with status visibility",
+    "trace": "P-1/P-2; BR-1..11; BM-01/BM-07",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry P-1/P-2, B-1..4, BR-1..11 (§1 + §2A/2B); new-from-intent BM-01/BM-07",
+        "file": "05_decision_log.md",
+        "locator": "§1 P-1/P-2/B-1..4; 2A BR-1/2/8/9/11; 2B BR-3/4/5/10; 2G BM-01/BM-07"
+      }
+    ]
+  },
+  {
+    "id": "J-SURV",
+    "persona": "survivor",
+    "name": "Claim a death-triggered benefit (Survivors / Industrial Death / Funeral)",
+    "outcome": "Survivors' Pension/Grant (B-5/B-6), Industrial Death Benefit (B-7) and/or Funeral Benefit (B-8) claim submitted and decided, with the Survivors vs Industrial-Death rule attribution kept distinct",
+    "trace": "B-5/B-6/B-7/B-8; BR-12..24",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-5..8, BR-12/13/15/16/17/18/19/22/23/24 (§1 + §2A/2B); BR-20/21 re-attributed to B-7 per §2B corrected edges; BR-14 NOT built (defer — needs SME, C-3)",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-5..8; 2A BR-12/13/15/17/22; 2B BR-16/18/19/20/21; 2A BR-14 defer; 2E C-3"
+      }
+    ]
+  },
+  {
+    "id": "J-STB",
+    "persona": "claimant",
+    "name": "Claim a Short-Term benefit (Sickness / Maternity / Care)",
+    "outcome": "Sickness (SIB), Sickness Medical Care, Maternity (MAB/MAG) or grouped Medical/Dental/Spectacle Care claim submitted with electronic medical certificate and employer statement, decided and paid",
+    "trace": "P-3/P-11; BR-29..33/41/42/43/47/48/49/50; BM-01/BM-08",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry P-3, B-11/12/16..23, BR-29..33/42/43/47/48/49; BR-50 de-duped into BR-29; BR-41/P-11 NOT built (defer — needs source)",
+        "file": "05_decision_log.md",
+        "locator": "§1 P-3/B-11/12/16-23; 2A BR-29/33/34/42/43/47/49/50; 2B BR-30/31; 2C BR-48; 2D BR-41/P-11 defer"
+      }
+    ]
+  },
+  {
+    "id": "J-IND",
+    "persona": "claimant",
+    "name": "Claim an Industrial benefit (Injury / Med Care / Disablement / Constant Attendance)",
+    "outcome": "Injury (INB), Injury Medical Care (IMC), Disablement (DSP/DSG), Constant Attendance (CAB) or Provisional Assessment claim submitted, Medical Board assessment obtained where required, decided and paid",
+    "trace": "P-4/P-5/P-6; BR-25..27/34..40/44..46/51; BM-01/BM-08",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry P-4/P-5/P-6, B-9/10/13/14/15/24, BR-25/26/27/34/35/36/38/40/44/45/46/51 (§1 + §2A/2B/2C)",
+        "file": "05_decision_log.md",
+        "locator": "§1 P-4/5/6/B-9/10/13/14/15/24; 2A BR-25/34/38/40; 2B BR-26/27/35/36; 2C BR-46; §1 BR-37/39/44/45/51"
+      }
+    ]
+  },
+  {
+    "id": "J-CARICOM",
+    "persona": "claimant",
+    "name": "Claim under the CARICOM totalisation agreement (Disablement)",
+    "outcome": "CARICOM Partial Pension (Disablement) claim decided via the Action Sheet calculation, with data exchanged electronically with the partner scheme instead of on paper",
+    "trace": "P-9; B-25; BR-28; F-10; BM-09",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry P-9, B-25, BR-28, F-10 (§1 + §2B); new-from-intent BM-09 digitize CARICOM exchange",
+        "file": "05_decision_log.md",
+        "locator": "§1 P-9/B-25/F-10; 2B BR-28; 2G BM-09"
+      }
+    ]
+  },
+  {
+    "id": "J-PAY",
+    "persona": "pensioner",
+    "name": "Receive & manage my benefit payment",
+    "outcome": "Benefit disbursed by EFT/bank/mobile as the default method, Life Certificate renewed, and a Person Nominated to Act appointed where the pensioner cannot attend",
+    "trace": "BR-7/BR-53/BR-54; P-7/P-8/P-12; DE-14; BM-13",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-7/BR-53/BR-54, P-7/P-8/P-12, DE-14 (§1); new-from-intent BM-13 EFT/mobile default; B-26 undrawn NOT built (defer — needs source)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-7/53/54/P-7/8/12/DE-14; 2G BM-13; 2D B-26 defer"
+      }
+    ]
+  },
+  {
+    "id": "J-PROV",
+    "persona": "provider",
+    "name": "Onboard as a provider & submit medical evidence",
+    "outcome": "Medical practitioner/institution onboarded with a system-issued code and periodic compliance renewal, and medical evidence submitted electronically with practitioner registration verified in real time",
+    "trace": "F-4/F-7/F-8; BM-08/BM-14/BM-15",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-39/F-7/F-8 medical-cert forms (§1); F-4 SB6 NOT field-built (defer — needs source); new-from-intent BM-08/BM-14/BM-15",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-39/F-7/F-8; 2D F-4 defer; 2G BM-08/BM-14/BM-15"
+      }
+    ]
+  },
+  {
+    "id": "J-OFF",
+    "persona": "benefitsofficer",
+    "name": "Adjudicate, approve & authorize benefit payment",
+    "outcome": "Claims routed through the approval hierarchy, eligibility/contribution counts verified, medical evidence and disablement percentage assessed, payments approved and authorized, and appeals handled",
+    "trace": "P-10; BR-52; A-5/A-7/A-8; BM-02/BM-06/BM-07",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry P-10, BR-52 (§1); new-from-intent BM-07; new-from-standard BM-02 status, BM-06 appeals",
+        "file": "05_decision_log.md",
+        "locator": "§1 P-10/BR-52; 2G BM-02/BM-06/BM-07"
+      }
+    ]
+  }
+];
+const TOUCHPOINTS = [
+  {
+    "id": "T-LTB1",
+    "journey": "J-LTB",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Sign in & start an Old-Age / Invalidity claim",
+    "desc": "Claimant authenticates via the unified Guyana-wide identity (BM-05, Keycloak — never a bespoke NIS login per the standing engagement decision) and starts a Long-Term claim online (BM-01), an enhancement over today's paper OAB1 (F-1) / Inv.B1 (F-2) submitted in person at a local office (P-1/P-2). Paper/in-office intake remains available (officeapp) and forms are reviewed for accessibility (BM-11).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_LTB_CLAIM"
+    ],
+    "trace": "F-1/F-2/P-1/P-2/BM-01/BM-05/BM-11",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry P-1/P-2, F-1/F-2 (§1); new-from-intent BM-01; new-from-standard BM-05/BM-11",
+        "file": "05_decision_log.md",
+        "locator": "§1 P-1/P-2/F-1/F-2; 2G BM-01/BM-05/BM-11"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "P-1 (D4 p.5-6); P-2 (D4 p.10); F-1 (D4 p.6); F-2 (D4 p.10)"
+      }
+    ]
+  },
+  {
+    "id": "T-LTB2",
+    "journey": "J-LTB",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit claim, documents & run eligibility check",
+    "desc": "Claimant submits the Old-Age/Invalidity claim with supporting documents (Birth Certificate, Social Security Card, National ID per BR-6; Invalidity claim + 'Invalid' definition per BR-11). The system runs an automated eligibility/contribution-count check against the contribution ledger (BM-07) instead of a manual NI-Clerk lookup, applying the certified eligibility thresholds (BR-1/BR-2/BR-8/BR-9) and rate calculations (BR-3/BR-4/BR-5/BR-10) — all NEEDS SME CERTIFICATION; BR-3's OAP floor is flagged UNRESOLVED pending SME (C-2).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_LTB_CLAIM",
+      "P_ELIG_CALC"
+    ],
+    "trace": "BR-1..11/BM-07",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-1/2/4/5/6/8/9/10/11 (SME-cert); BR-3 structure-only (floor UNRESOLVED, C-2); new-from-intent BM-07",
+        "file": "05_decision_log.md",
+        "locator": "2A BR-1/2/8/9/11; 2B BR-3(defer floor)/4/5/10; 2G BM-07; 2E C-2"
+      }
+    ]
+  },
+  {
+    "id": "T-LTB3",
+    "journey": "J-LTB",
+    "seq": 3,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Track claim status",
+    "desc": "Claimant sees where the submitted claim currently sits and any outstanding documents (BM-02) — the missing claimant-visible half of the claim lifecycle that the certified as-is has no node for.",
+    "ful": [
+      "exp",
+      "ret"
+    ],
+    "triggers": [
+      "P_ADJUDICATE"
+    ],
+    "trace": "BM-02",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-standard BM-02 status tracking",
+        "file": "04_enhancements.md",
+        "locator": "BM-02 (US SSA check-application-status); 05_decision_log.md 2G BM-02 APPROVED"
+      }
+    ]
+  },
+  {
+    "id": "T-LTB4",
+    "journey": "J-LTB",
+    "seq": 4,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "Decision & pension/grant payment notification",
+    "desc": "System-initiated notification of the decision and payment (BM-02). Emitted by the adjudication process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-02",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-standard BM-02 notifications",
+        "file": "04_enhancements.md",
+        "locator": "BM-02; 05_decision_log.md 2G BM-02 APPROVED"
+      }
+    ]
+  },
+  {
+    "id": "T-SURV1",
+    "journey": "J-SURV",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Report a death & start a survivors/death/funeral claim",
+    "desc": "Survivor/dependant starts a death-triggered claim (BM-01). The qualifying event (BR-12) determines which benefit(s) apply: Survivors' Pension/Grant (B-5/B-6), Industrial Death Benefit (B-7, if death from a relevant workplace injury), and/or Funeral Benefit (B-8). Paper/in-office intake remains available.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_SURV_CLAIM"
+    ],
+    "trace": "B-5/6/7/8/BR-12/BM-01",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-5..8, BR-12 (SME-cert); new-from-intent BM-01",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-5..8; 2A BR-12; 2G BM-01"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "B-5/6/7/8 (D4 p.11-16, p.49-53 + D2); BR-12 (D4 p.11)"
+      }
+    ]
+  },
+  {
+    "id": "T-SURV2",
+    "journey": "J-SURV",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit survivor/death/funeral documents & evidence",
+    "desc": "Survivor submits entitlement evidence. Distinct rule sets are applied and MUST NOT be conflated: Survivors' Pension entitlement (widow BR-13, orphan BR-15), rate schedule BR-16, duration BR-18, and remarriage/gratuity BR-19 all attach to Survivors' Pension (B-5); the Industrial Death Benefit rates (BR-20) and lump-sum cap (BR-21) attach to Industrial Death Benefit (B-7, not Survivors); Funeral Benefit eligibility (BR-22), payee (BR-23) and amount (BR-24) attach to Funeral Benefit (B-8). BR-14 (widower minimum age) is UNRESOLVED and NOT built — see the open item on P_SURV_CLAIM (Contradiction C-3).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_SURV_CLAIM",
+      "P_ELIG_CALC"
+    ],
+    "trace": "BR-13..24/BM-07",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-13/15/16/17/18/19/22/23/24 (SME-cert); BR-20/21 attached to B-7 per §2B corrected edges; BR-14 NOT built (defer — needs SME, C-3)",
+        "file": "05_decision_log.md",
+        "locator": "2A BR-13/15/17/22; 2B BR-16/18/19/20/21; §1 BR-23/24; 2A BR-14 defer; 2E C-3"
+      }
+    ]
+  },
+  {
+    "id": "T-SURV3",
+    "journey": "J-SURV",
+    "seq": 3,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "Decision & payment notification",
+    "desc": "System-initiated decision/payment notification (BM-02), emitted by the adjudication process. Note the GM may substitute an annuity for the Industrial Death lump sum (BR-21, A-7 approves).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-02/BR-21",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-standard BM-02; carry BR-21 GM-approval edge (A-7 approves)",
+        "file": "05_decision_log.md",
+        "locator": "2G BM-02; 2B BR-21 (A-7 GM approves)"
+      }
+    ]
+  },
+  {
+    "id": "T-STB1",
+    "journey": "J-STB",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Start a Sickness / Maternity / Care claim",
+    "desc": "Claimant starts a Short-Term claim online (BM-01) — Sickness (SIB, B-11), Sickness Medical Care (B-12), Maternity (MAB/MAG, B-16/B-17), or grouped Medical/Dental/Spectacle Care (MCC/MCP/SCC/SCP/DCC/DCP, B-18..B-23). Today these are paper SB1/SB6 (P-3) processes. The regrouped/batch handling (BR-41/P-11) is NOT built — deferred needs source (D3 unrelocatable).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_STB_CLAIM"
+    ],
+    "trace": "B-11/12/16..23/P-3/BM-01",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-11/12/16..23, P-3 (§1); new-from-intent BM-01; BR-41/P-11 NOT built (defer — needs source)",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-11/12/16-23/P-3; 2G BM-01; 2D BR-41/P-11 defer"
+      }
+    ]
+  },
+  {
+    "id": "T-STB2",
+    "journey": "J-STB",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit medical certificate & employer statement",
+    "desc": "Claimant/employer/self-employed person submit the medical certificate and earnings statement electronically (BM-08) instead of carrying paper (SB6/SB6A1 F-4, SB1 F-3, self-employed B700F1 F-11). Eligibility applies certified rules: SIB (BR-29/BR-50 — single de-duplicated rule), SIB rate/duration (BR-30/BR-31), claim manner (BR-32), Sickness Medical Care (BR-33), Maternity (BR-47), Maternity docs/deadline (BR-48), Maternity Grant (BR-49), Care Contributor/Pensioner (BR-42/BR-43). F-4 (SB6) field body is NOT built (defer — needs source).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_STB_CLAIM",
+      "P_MED_EVIDENCE"
+    ],
+    "trace": "BR-29..33/42/43/47..50/BM-08",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-29/30/31/33/42/43/47/48/49 (SME-cert); BR-32 claim-manner + BR-50 de-duped into BR-29 (§1/§2A); new-from-intent BM-08; F-4 deferred",
+        "file": "05_decision_log.md",
+        "locator": "2A BR-29/33/34/42/43/47/49/50; 2B BR-30/31; 2C BR-48; §1 BR-32/F-3/F-11; 2G BM-08; 2D F-4 defer"
+      }
+    ]
+  },
+  {
+    "id": "T-STB3",
+    "journey": "J-STB",
+    "seq": 3,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "Decision & payment notification",
+    "desc": "System-initiated decision/payment notification (BM-02), emitted by the adjudication process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-02",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-standard BM-02",
+        "file": "04_enhancements.md",
+        "locator": "BM-02; 05_decision_log.md 2G BM-02 APPROVED"
+      }
+    ]
+  },
+  {
+    "id": "T-IND1",
+    "journey": "J-IND",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Report an industrial accident / start an Industrial claim",
+    "desc": "Claimant (with the employer completing the Notice of Accident IB1, F-6) starts an Industrial claim online (BM-01): Injury (INB, B-13), Injury Medical Care (IMC, B-14), Disablement (DSP/DSG, B-9/B-10), Constant Attendance (CAB, B-15), or Provisional Assessment (PAS, B-24). Self-employed persons are excluded from the Industrial branch (BR-34).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_IND_CLAIM"
+    ],
+    "trace": "B-9/10/13/14/15/24/F-6/BR-34/BM-01",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-9/10/13/14/15/24, F-6, BR-34 (§1/§2A); new-from-intent BM-01",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-9/10/13/14/15/24/F-6; 2A BR-34; 2G BM-01"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "B-9/10 (D2+D4 p.46-47); B-13/14/15 (D4 p.37-42); F-6 IB1 (D4 p.41-45); BR-34 (D4 p.39)"
+      }
+    ]
+  },
+  {
+    "id": "T-IND2",
+    "journey": "J-IND",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit accident, medical & injury documents",
+    "desc": "Claimant/employer submit the Notice of Accident, medical certificate and injury documents electronically (BM-08). Certified rules apply: INB rate (BR-35), INB duration (BR-36), INB claim manner (BR-37), injury docs (BR-45), injury lateness deadline (BR-46 — 1 month / 6-month disqualification), IMC eligibility (BR-38), IMC claim manner (BR-39), IMC docs (BR-44), Constant Attendance eligibility (BR-40), Provisional Assessment doc (BR-51).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_IND_CLAIM",
+      "P_MED_EVIDENCE"
+    ],
+    "trace": "BR-35..40/44..46/51/BM-08",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-35/36/38/40/46 (SME-cert) + BR-37/39/44/45/51 (§1 process/doc); new-from-intent BM-08",
+        "file": "05_decision_log.md",
+        "locator": "2A BR-38/40; 2B BR-35/36; 2C BR-46; §1 BR-37/39/44/45/51; 2G BM-08"
+      }
+    ]
+  },
+  {
+    "id": "T-IND3",
+    "journey": "J-IND",
+    "seq": 3,
+    "init": "user",
+    "channel": "Office / medical board",
+    "name": "Attend Medical Board disablement assessment",
+    "desc": "For Disablement claims the Medical Board assesses percentage disability (BR-25 — no contribution requirement, must be registered, not self-employed). The assessed percentage is rounded to the nearest multiple of 10 (BR-26, human-corrected value 2026-07-09) and determines benefit type: Grant 1-14%, Pension 15-100% (BR-27). All NEEDS SME CERTIFICATION.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_MED_EVIDENCE"
+    ],
+    "trace": "BR-25/26/27",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-25/26/27 (SME-cert); BR-26 human-corrected to multiple of 10",
+        "file": "05_decision_log.md",
+        "locator": "2A BR-25; 2B BR-26(human-corrected)/27"
+      }
+    ]
+  },
+  {
+    "id": "T-IND4",
+    "journey": "J-IND",
+    "seq": 4,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "Decision & payment notification",
+    "desc": "System-initiated decision/payment notification (BM-02), emitted by the adjudication process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-02",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-standard BM-02",
+        "file": "04_enhancements.md",
+        "locator": "BM-02; 05_decision_log.md 2G BM-02 APPROVED"
+      }
+    ]
+  },
+  {
+    "id": "T-CAR1",
+    "journey": "J-CARICOM",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Start a CARICOM totalisation (Disablement) claim",
+    "desc": "Claimant starts a CARICOM Partial Pension (Disablement) claim (B-25) using the CA1400F5 Action Sheet (F-10). The decision is Allowed (Pension or Grant) or Disallowed, with pension = assessment% x weekly injury benefit and grant = 260 x assessment(decimal) x weekly injury benefit (BR-28, NEEDS SME CERTIFICATION).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_CARICOM"
+    ],
+    "trace": "B-25/F-10/BR-28",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-25/F-10 (§1); carry BR-28 (SME-cert)",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-25/F-10; 2B BR-28"
+      },
+      {
+        "decision": "as-is source",
+        "file": "01_asis.md",
+        "locator": "B-25/F-10/BR-28 (D9)"
+      }
+    ]
+  },
+  {
+    "id": "T-CAR2",
+    "journey": "J-CARICOM",
+    "seq": 2,
+    "init": "system",
+    "channel": "Interoperability layer",
+    "name": "Electronic data exchange with the partner CARICOM scheme",
+    "desc": "The CARICOM Disablement data exchange is digitized (BM-09) — a structured electronic exchange with reciprocating CARICOM social-security schemes, replacing the manual paper Action Sheet and the un-integrated CARICOM desk (EXP-50).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_CARICOM"
+    ],
+    "trace": "BM-09",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent BM-09 digitize CARICOM data exchange",
+        "file": "04_enhancements.md",
+        "locator": "BM-09 (ISSA intl-agreements data-exchange; EXP-50); 05_decision_log.md 2G BM-09 APPROVED"
+      }
+    ]
+  },
+  {
+    "id": "T-CAR3",
+    "journey": "J-CARICOM",
+    "seq": 3,
+    "init": "system",
+    "channel": "Email + SMS",
+    "name": "CARICOM decision notification",
+    "desc": "System-initiated notification of the CARICOM Action Sheet decision (BM-02), emitted by the adjudication process.",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [],
+    "trace": "BM-02",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-standard BM-02",
+        "file": "04_enhancements.md",
+        "locator": "BM-02; 05_decision_log.md 2G BM-02 APPROVED"
+      }
+    ]
+  },
+  {
+    "id": "T-PAY1",
+    "journey": "J-PAY",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Choose & receive benefit payment (EFT/bank/mobile default)",
+    "desc": "Direct bank/mobile disbursement is the default offered payout method (BM-13), extending the EFT Bulk Import channel (S-3/P-12/DE-14; sequence types OOFF/YEAR/MNTH/QURT, -1 open-ended per BR-54) and reducing reliance on the physical Pension Order Book (BR-7) and paper voucher encashment (P-7).",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_PAY"
+    ],
+    "trace": "BR-7/BR-54/P-7/P-12/DE-14/BM-13",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-7/BR-54, P-7/P-12, DE-14 (§1); new-from-intent BM-13 EFT/mobile default",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-7/BR-54/P-7/P-12/DE-14; 2G BM-13"
+      }
+    ]
+  },
+  {
+    "id": "T-PAY2",
+    "journey": "J-PAY",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit annual Life Certificate / renew pension order",
+    "desc": "Pensioner submits the annual Life Certificate that gates issuance of a new Pension Order Book (BR-7). Carried as-is; the underlying life-certificate pain point is noted but the biometric-renewal enhancement (BM-03) was dropped (ignored for now, product lead).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_PAY"
+    ],
+    "trace": "BR-7",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-7 (§1); BM-03 biometric life-cert DROPPED (§2G ignored for now)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-7; 2G BM-03 drop"
+      }
+    ]
+  },
+  {
+    "id": "T-PAY3",
+    "journey": "J-PAY",
+    "seq": 3,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Nominate a person to act (P300F3)",
+    "desc": "A pensioner unable to attend in person nominates another individual to collect/encash vouchers (BR-53, Form P300F3 / F-9, process P-8). Undrawn Benefit voucher re-issue (B-26) is NOT built — deferred needs source (the real source Application_for_Undrawn_Benefit.pdf was not read; D8 states no undrawn-benefit rule).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_PAY"
+    ],
+    "trace": "BR-53/F-9/P-8",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-53/F-9/P-8 (§1); B-26 NOT built (defer — needs source)",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-53/F-9/P-8; 2D B-26 defer"
+      }
+    ]
+  },
+  {
+    "id": "T-PROV1",
+    "journey": "J-PROV",
+    "seq": 1,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Onboard as an institutional group-claim provider",
+    "desc": "Self-service digital onboarding for institutional group-claim providers (hospitals, optometrists, employers) with a system-generated unique institution code and automated uniqueness check (BM-15) — replacing the current undocumented/manual assignment. The certified as-is corpus is entirely silent on this sub-process (corpus-silence gap; relates to GAP-07/GAP-15, deferred needs source).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_PROVIDER_ONBOARD"
+    ],
+    "trace": "BM-15",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent BM-15 provider onboarding (corpus-silence gap)",
+        "file": "04_enhancements.md",
+        "locator": "BM-15 (CAQH ProView; EXP-24/57/58); 05_decision_log.md 2G BM-15 APPROVED"
+      }
+    ]
+  },
+  {
+    "id": "T-PROV2",
+    "journey": "J-PROV",
+    "seq": 2,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit electronic medical evidence & verify practitioner",
+    "desc": "Practitioner submits medical evidence electronically (BM-08 — digital SB6/SB6A1, MED.11/MED.12) and their registration/speciality/active-status is verified in real time against an authoritative medical-practitioner register at upload (BM-14), replacing today's manual Medical-Council website lookup (EXP-20). Corpus-silent on practitioner verification.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_MED_EVIDENCE"
+    ],
+    "trace": "F-7/F-8/BM-08/BM-14",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry F-7/F-8, BR-39 (§1); new-from-intent BM-08/BM-14",
+        "file": "05_decision_log.md",
+        "locator": "§1 F-7/F-8/BR-39; 2G BM-08/BM-14"
+      }
+    ]
+  },
+  {
+    "id": "T-PROV3",
+    "journey": "J-PROV",
+    "seq": 3,
+    "init": "user",
+    "channel": "Self-service portal",
+    "name": "Submit periodic compliance renewal",
+    "desc": "Provider submits periodic compliance-document re-attestation and de-registration handling (BM-15) — undefined in the certified as-is (EXP-57).",
+    "ful": [
+      "exp"
+    ],
+    "triggers": [
+      "P_PROVIDER_ONBOARD"
+    ],
+    "trace": "BM-15",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent BM-15 compliance renewal",
+        "file": "04_enhancements.md",
+        "locator": "BM-15 (EXP-57); 05_decision_log.md 2G BM-15 APPROVED"
+      }
+    ]
+  },
+  {
+    "id": "T-OFF1",
+    "journey": "J-OFF",
+    "seq": 1,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Work claim queue & route through approval hierarchy",
+    "desc": "Benefits Officer (A-5) / NI Clerk (A-8) / General Manager (A-7) work the claim case queue with end-to-end status/SLA visibility (BM-02) and route each claim through the internal adjudication hierarchy. Staff access is function-based (operator/verifier/approver), decoupled from named titles (BM-17).",
+    "ful": [
+      "exp",
+      "ret"
+    ],
+    "triggers": [
+      "P_ADJUDICATE"
+    ],
+    "trace": "A-5/A-7/A-8/BM-02/BM-17",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry A-5/A-7/A-8 (§1); new-from-standard BM-02 status, BM-17 function-based access",
+        "file": "05_decision_log.md",
+        "locator": "§1 A-5/A-7/A-8; 2G BM-02/BM-17"
+      }
+    ]
+  },
+  {
+    "id": "T-OFF2",
+    "journey": "J-OFF",
+    "seq": 2,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Verify eligibility & contribution counts",
+    "desc": "Officer verifies eligibility and contribution counts. The manual NI-Clerk certification against receipts for self-employed claims (BR-52 / P-10) is replaced by an automated real-time check against the contribution ledger (BM-07). The contribution/wage-history basis (ben_contribution) is a cross-capability boundary with the contributions slice, carried forward for the Weaver — not resolved here.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_ELIG_CALC"
+    ],
+    "trace": "BR-52/P-10/BM-07",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-52/P-10 (§1); new-from-intent BM-07",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-52/P-10; 2G BM-07"
+      }
+    ]
+  },
+  {
+    "id": "T-OFF3",
+    "journey": "J-OFF",
+    "seq": 3,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Assess medical evidence / disablement percentage",
+    "desc": "Medical Board/Adviser (A-6) assesses medical evidence and, for Disablement, the percentage disability (BR-25/BR-26/BR-27). Provisional Assessment (BR-51, Med 4) is handled here.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_MED_EVIDENCE"
+    ],
+    "trace": "BR-25/26/27/51",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-25/26/27 (SME-cert) + BR-51 (§1)",
+        "file": "05_decision_log.md",
+        "locator": "2A BR-25; 2B BR-26/27; §1 BR-51"
+      }
+    ]
+  },
+  {
+    "id": "T-OFF4",
+    "journey": "J-OFF",
+    "seq": 4,
+    "init": "user",
+    "channel": "Office application",
+    "name": "Approve, authorize payment & handle appeals",
+    "desc": "Officer/GM approves and authorizes payment (GM may substitute an annuity for the Industrial Death lump sum, BR-21). Contested decisions (discretionary Medical Board/Provisional-Assessment/Invalidity determinations, BR-25/BR-27/BR-51/BR-11) follow a documented grievance/appeal path with a trackable reference and defined stages (BM-06). Emits the claimant/survivor notifications.",
+    "ful": [
+      "exp",
+      "per"
+    ],
+    "triggers": [
+      "P_ADJUDICATE",
+      "P_APPEAL"
+    ],
+    "trace": "BR-21/BM-06",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-21 GM-annuity approval (§2B); new-from-standard BM-06 appeals path",
+        "file": "05_decision_log.md",
+        "locator": "2B BR-21 (A-7 approves); 2G BM-06 APPROVED (implement)"
+      }
+    ]
+  }
+];
+const CAPABILITIES = [
+  {
+    "id": "C_LTB",
+    "name": "Long-Term benefit adjudication (Old Age, Invalidity)",
+    "domain": "Benefit branch (line of business)",
+    "reuse": "core",
+    "desc": "Determine and pay Old Age Pension/Grant (B-1/B-2) and Invalidity Pension/Grant (B-3/B-4) under Cap. 36:01 (R-1) and the Benefit Regulations 1969 (R-2). Carries certified eligibility (BR-1/2/8/9/11) and calculation (BR-3/4/5/10) rules; BR-3's OAP floor is flagged UNRESOLVED (Contradiction C-2). All calc/eligibility rules NEEDS SME CERTIFICATION.",
+    "trace": "B-1..4/R-1/R-2/BR-1..11",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-1..4, R-1/R-2, BR-1/2/4/5/6/7/8/9/10/11 (§1 + §2A/2B); BR-3 structure-only (floor UNRESOLVED, C-2)",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-1..4/R-1/R-2/BR-6/BR-7; 2A BR-1/2/8/9/11; 2B BR-3(defer floor)/4/5/10; 2E C-2"
+      }
+    ]
+  },
+  {
+    "id": "C_SURV",
+    "name": "Survivors, Death & Funeral benefit adjudication",
+    "domain": "Benefit branch (line of business)",
+    "reuse": "core",
+    "desc": "Determine and pay Survivors' Pension/Grant (B-5/B-6), Industrial Death Benefit (B-7) and Funeral Benefit (B-8). Keeps the Survivors (B-5) vs Industrial-Death (B-7) rule attribution distinct: remarriage/gratuity BR-19 → B-5; Industrial-Death rates BR-20 and lump-sum cap BR-21 → B-7 (GM annuity approval, A-7). BR-14 (widower minimum age) is UNRESOLVED and NOT built (Contradiction C-3).",
+    "trace": "B-5..8/BR-12..24",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-5..8, BR-12/13/15/16/17/18/19/22/23/24 (§1 + §2A/2B); BR-20/21 → B-7 per §2B corrected edges; BR-14 NOT built (defer — needs SME)",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-5..8/BR-23/24; 2A BR-12/13/15/17/22/BR-14(defer); 2B BR-16/18/19/20/21; 2E C-3"
+      }
+    ]
+  },
+  {
+    "id": "C_STB",
+    "name": "Short-Term benefit adjudication (Sickness, Maternity, Care)",
+    "domain": "Benefit branch (line of business)",
+    "reuse": "core",
+    "desc": "Determine and pay Sickness Benefit (B-11), Sickness Medical Care (B-12), Maternity Benefit/Grant (B-16/B-17) and grouped Medical/Dental/Spectacle Care (B-18..B-23). Carries certified eligibility/rate/duration/deadline rules (BR-29..33, BR-42/43, BR-47/48/49); BR-50 is de-duplicated into BR-29. The regrouped/batch process (BR-41/P-11) is NOT built (defer — needs source).",
+    "trace": "B-11/12/16..23/BR-29..50",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-11/12/16..23, BR-29/30/31/32/33/42/43/47/48/49 (§1 + §2A/2B/2C); BR-50 de-duped into BR-29; BR-41/P-11 deferred",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-11/12/16-23/BR-32; 2A BR-29/33/42/43/47/49/BR-50(dedupe); 2B BR-30/31; 2C BR-48; 2D BR-41/P-11 defer"
+      }
+    ]
+  },
+  {
+    "id": "C_IND",
+    "name": "Industrial benefit adjudication (Injury, Med Care, Disablement, Constant Attendance)",
+    "domain": "Benefit branch (line of business)",
+    "reuse": "core",
+    "desc": "Determine and pay Injury Benefit (B-13), Injury Medical Care (B-14), Disablement Pension/Grant (B-9/B-10), Constant Attendance (B-15) and Provisional Assessment (B-24). Self-employed persons excluded (BR-34). Carries BR-34..40/44/45/46/51 and the Disablement rules BR-25/26/27 (BR-26 rounding = multiple of 10, human-corrected). All eligibility/calc rules NEEDS SME CERTIFICATION.",
+    "trace": "B-9/10/13/14/15/24/BR-25..51",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-9/10/13/14/15/24, BR-25/26/27/34/35/36/38/40/46 (SME-cert) + BR-37/39/44/45/51 (§1)",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-9/10/13/14/15/24/BR-37/39/44/45/51; 2A BR-25/34/38/40; 2B BR-26/27/35/36; 2C BR-46"
+      }
+    ]
+  },
+  {
+    "id": "C_CARICOM",
+    "name": "CARICOM totalisation benefit adjudication",
+    "domain": "Benefit branch (line of business)",
+    "reuse": "core",
+    "desc": "Decide CARICOM Partial Pension (Disablement) claims (B-25) via the CA1400F5 Action Sheet (F-10) calculation (BR-28), with electronic data exchange with reciprocating CARICOM schemes (BM-09) replacing the manual paper exchange and un-integrated CARICOM desk.",
+    "trace": "B-25/F-10/BR-28/BM-09",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-25/F-10 (§1), BR-28 (SME-cert); new-from-intent BM-09",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-25/F-10; 2B BR-28; 2G BM-09"
+      }
+    ]
+  },
+  {
+    "id": "C_ELIG",
+    "name": "Eligibility determination & benefit calculation",
+    "domain": "Shared benefit spine",
+    "reuse": "core",
+    "desc": "The shared, automated eligibility/contribution-count check (BM-07) and benefit-calculation engine invoked by every branch claim, in place of manual NI-Clerk verification (BR-52/P-10). Rate/threshold/ceiling values are read from the governed parameter register (BM-16), NOT hard-coded — and BM-16 explicitly does not resolve Contradictions C-1 (ceiling) or C-2 (OAP floor).",
+    "trace": "BM-07/BM-16/BR-52",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent BM-07 automated eligibility; BM-16 parameter engine (does NOT resolve C-1/C-2); carry BR-52/P-10 as the replaced manual step",
+        "file": "05_decision_log.md",
+        "locator": "2G BM-07/BM-16; §1 BR-52/P-10; 2E C-1/C-2"
+      }
+    ]
+  },
+  {
+    "id": "C_MEDEVID",
+    "name": "Medical evidence & provider management",
+    "domain": "Shared benefit spine",
+    "reuse": "core",
+    "desc": "Electronic exchange of medical evidence (BM-08 — digital SB6/SB6A1, MED.11/MED.12, F-4/F-7/F-8), real-time practitioner-registration verification at upload (BM-14), Medical Board disablement assessment (BR-25/26/27), and self-service institutional group-claim provider onboarding + periodic compliance renewal (BM-15).",
+    "trace": "F-7/F-8/BR-25..27/BM-08/BM-14/BM-15",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-25/26/27, F-7/F-8, BR-39 (§1/§2); new-from-intent BM-08/BM-14/BM-15; F-4 deferred",
+        "file": "05_decision_log.md",
+        "locator": "§1 F-7/F-8/BR-39; 2A BR-25; 2B BR-26/27; 2G BM-08/BM-14/BM-15; 2D F-4 defer"
+      }
+    ]
+  },
+  {
+    "id": "C_ADJUD",
+    "name": "Claim adjudication, approval, appeals & status",
+    "domain": "Shared benefit spine",
+    "reuse": "core",
+    "desc": "Route claims through the internal approval hierarchy (Benefits Officer A-5, NI Clerk A-8, Medical Board A-6, General Manager A-7), approve and authorize payment, expose claimant-visible status/notifications (BM-02), and provide a documented grievance/appeal path for contested discretionary decisions (BM-06).",
+    "trace": "A-5/A-6/A-7/A-8/BM-02/BM-06",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry A-5/A-6/A-7/A-8 (§1); new-from-standard BM-02 status/notifications, BM-06 appeals",
+        "file": "05_decision_log.md",
+        "locator": "§1 A-5/A-6/A-7/A-8; 2G BM-02/BM-06"
+      }
+    ]
+  },
+  {
+    "id": "C_PAY",
+    "name": "Benefit disbursement & payment management",
+    "domain": "Shared benefit spine",
+    "reuse": "core",
+    "desc": "Disburse benefits with direct bank/mobile transfer as the default (BM-13), extending the EFT Bulk Import channel (S-3/P-12/DE-14, BR-54), while carrying the certified Pension Order Book / Life Certificate (BR-7), voucher encashment (P-7) and Nomination of Person to Act (BR-53/P-8) mechanisms. Undrawn Benefit (B-26) is NOT built (defer — needs source).",
+    "trace": "BR-7/BR-53/BR-54/P-7/P-8/P-12/DE-14/BM-13",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry BR-7/BR-53/BR-54, P-7/P-8/P-12, DE-14 (§1); new-from-intent BM-13; B-26 deferred",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-7/BR-53/BR-54/P-7/P-8/P-12/DE-14; 2G BM-13; 2D B-26 defer"
+      }
+    ]
+  },
+  {
+    "id": "C_GOV",
+    "name": "Benefit data, parameters, case history & staff access",
+    "domain": "Benefit data & governance",
+    "reuse": "core",
+    "desc": "Govern the benefit data model (the legacy BN_* schema DE-1..DE-13 and EFT file DE-14), the versioned/effective-dated rate/threshold/ceiling parameter register (BM-16), diagnosis/case-linked longitudinal claim history across claim instances (BM-18), and function/attribute-based staff access control (BM-17) with claimant auth via unified Keycloak (BM-05). The open ceiling (C-1) and OAP-floor (C-2) values are held UNRESOLVED as parameters pending SME, never guessed.",
+    "trace": "DE-1..14/BM-16/BM-17/BM-18/BM-05",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-1..14 (§1); new-from-intent BM-16/BM-18; new-from-standard BM-05/BM-17; C-1/C-2 held UNRESOLVED",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-1..14; 2G BM-05/BM-16/BM-17/BM-18; 2E C-1/C-2"
+      }
+    ]
+  }
+];
+const PROCESSES = [
+  {
+    "id": "P_LTB_CLAIM",
+    "name": "Claim & determine a Long-Term benefit (Old Age / Invalidity)",
+    "capability": "C_LTB",
+    "kind": "journey",
+    "trigger": "User action — submit Old-Age/Invalidity claim",
+    "system": "core",
+    "trace": "B-1..4/BR-1..11",
+    "mode": "to-be",
+    "desc": "Submit and determine Old Age Pension/Grant (B-1/B-2) and Invalidity Pension/Grant (B-3/B-4) claims. Extends the certified paper OAB1/Inv.B1 flows (P-1/P-2) to a digital-first channel (BM-01). Applies certified eligibility, calculation, claim-manner and payment rules; delegates the automated eligibility/contribution check to C_ELIG (BM-07). Governed by Cap. 36:01 (R-1) and Benefit Regulations 1969 Reg. 2(4) (R-2).",
+    "prov": [
+      {
+        "decision": "carry P-1/P-2, B-1..4, BR-1..11, R-1/R-2 (§1 + §2A/2B); new-from-intent BM-01; BR-3 structure-only (floor UNRESOLVED)",
+        "file": "05_decision_log.md",
+        "locator": "§1 P-1/P-2/B-1..4/R-1/R-2/BR-6/BR-7; 2A BR-1/2/8/9/11; 2B BR-3/4/5/10; 2G BM-01; 2E C-2"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_claim",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_benefit",
+        "ops": "R"
+      },
+      {
+        "e": "ben_person",
+        "ops": "R"
+      },
+      {
+        "e": "ben_contribution",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] OAP eligibility: age >=60, >=150 paid contributions, >=750 total (paid+credited) contributions. OAG eligibility: age >=60, >=50 paid (below the OAP threshold).",
+        "ref": "BR-1/BR-2 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] OAP rate STRUCTURE: 40% of relevant wage + 1% per 50 contributions above 750; ceiling 60% of Average Weekly Insurable Earnings. FLOOR VALUE UNRESOLVED — the '50% of Public Service Minimum Wage' floor is Contradiction C-2 (D4-only after D6 exclusion, marked 'subject to change'); it is NOT built as an operative value and must be confirmed by SME before this calc is used.",
+        "ref": "BR-3 (02_certified.md 2B; defer — needs SME on floor)",
+        "cert": "NEEDS SME CERTIFICATION",
+        "open": "C-2 — OAP rate floor UNRESOLVED, pending SME"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] OAP calc method: best 3 of last 5 contribution years (>=13 weeks each), average weekly insurable earnings = total earnings / total contribution weeks. OAG calc: 1/12 x Average Annual Insurable Earnings x number of 50-contribution groups.",
+        "ref": "BR-4/BR-5 (02_certified.md 2B; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] INP eligibility: deemed invalid; >=150 paid; >=250 total; age <60; not concurrently on Sickness Benefit. ING eligibility: deemed invalid; >=50 paid; age <60.",
+        "ref": "BR-8/BR-9 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] INP rate: 30% of relevant wage + 1% per 50 contributions above 250; ceiling 60% / floor 40% of Minimum Wage; Invalidity Credits = (60 - age at invalidity) x 25 (x25 factor confirmed verbatim at D4 p.8).",
+        "ref": "BR-10 (02_certified.md 2B; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Invalidity claim manner (Form Inv.B1) + 'Invalid' definition per Benefit Regulations 1969 Reg. 2(4): incapable of work (not injury-related), >=26 continuous weeks, likely permanent.",
+        "ref": "BR-11 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "Old Age claim manner: Form OAB1 + Birth Certificate + Social Security Card + National ID, submitted at nearest NIS office (or online, BM-01). OAP payment: Pension Order Book with 6 vouchers, monthly encashment; new book on Life Certificate. OAG = single voucher.",
+        "ref": "BR-6/BR-7 (02_certified.md §1 auto; carry)"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Authenticate via unified Guyana identity",
+        "actor": "Claimant",
+        "system": "authgw",
+        "in": "Credentials",
+        "out": "SSO token",
+        "rules": [
+          {
+            "type": "policy",
+            "text": "Claimant authentication reuses the unified Guyana-wide Keycloak identity (BM-05), never a bespoke NIS login (standing engagement decision, see MEMORY).",
+            "ref": "BM-05"
+          }
+        ]
+      },
+      {
+        "name": "Run automated eligibility & rate calculation",
+        "actor": "System",
+        "system": "rulesengine",
+        "in": "Claim + contribution history",
+        "out": "Eligibility + rate result",
+        "rules": [
+          {
+            "type": "eligibility",
+            "text": "Delegates to C_ELIG / P_ELIG_CALC (BM-07) using parameter values from the governed parameter register (BM-16). The OAP floor value remains UNRESOLVED (C-2).",
+            "ref": "BM-07/BM-16"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P_SURV_CLAIM",
+    "name": "Claim & determine a death-triggered benefit",
+    "capability": "C_SURV",
+    "kind": "journey",
+    "trigger": "User action — report death / submit survivors, death or funeral claim",
+    "system": "core",
+    "trace": "B-5..8/BR-12..24",
+    "mode": "to-be",
+    "desc": "Determine Survivors' Pension/Grant (B-5/B-6), Industrial Death Benefit (B-7) and Funeral Benefit (B-8). The rule attribution is kept strictly distinct per the §2B decision-log corrections: BR-19 (remarriage/gratuity) belongs to Survivors' Pension (B-5); BR-20 (rates) and BR-21 (lump-sum cap, GM annuity) belong to Industrial Death Benefit (B-7); Funeral rules BR-22/23/24 belong to Funeral Benefit (B-8). BR-14 (widower age) is NOT built — see the open item.",
+    "prov": [
+      {
+        "decision": "carry B-5..8, BR-12/13/15/16/17/18/19/22/23/24 (§1 + §2A/2B); BR-20/21 attached to B-7 (A-7 approves BR-21) per §2B corrected edges; BR-14 NOT built (defer — needs SME, C-3)",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-5..8/BR-23/24; 2A BR-12/13/15/17/22/BR-14(defer); 2B BR-16/18/19/20/21; 2E C-3"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_claim",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_beneficiary",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_benefit",
+        "ops": "R"
+      },
+      {
+        "e": "ben_person",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Survivors' Pension qualifying event: deceased was on OAP/INP, met INP contribution conditions, or was >=60 and would have qualified for OAP.",
+        "ref": "BR-12 (02_certified.md 2A; carry) — B-5",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Survivors' Pension — Widow entitlement (>=45 / incapable / pregnant by late husband / caring for child <16 with >=$5/wk maintenance); excluded if married <6 months before death for benefit-seeking (exclusion clause verified in D2). Orphan entitlement: no surviving parent, <18, wholly/partly maintained by deceased.",
+        "ref": "BR-13/BR-15 (02_certified.md 2A; carry, BR-13 citation corrected to D2) — B-5",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] Survivors' Pension rate schedule: Widow/Widower 50% of deceased's pension +16 2/3% per dependant (max 3), cap 100%; Orphan 33 1/3%, cap 100%. Duration: Widow/Widower for life; Orphan to 16 (extendable to 18).",
+        "ref": "BR-16/BR-18 (02_certified.md 2B; carry) — B-5",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] Survivors' remarriage rule (B-5): basic pension ceases on remarriage/cohabitation (dependant increases unaffected); gratuity = 52 x basic pension. CITATION CORRECTED to D2 (Survivors slide) — do NOT conflate with the identical-looking Industrial-Death rule at D4 p.51.",
+        "ref": "BR-19 (02_certified.md 2B; carry, citation corrected D2) — B-5",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Survivors' Grant (B-6): paid if deceased had <250 contributions but >=50 paid, and would have qualified for OAG/ING.",
+        "ref": "BR-17 (02_certified.md 2A; carry) — B-6",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] Industrial Death Benefit (B-7, NOT Survivors): rates Widow/Widower 35%, Child 11.6%, Orphan 23%/one-third. RE-ATTRIBUTED to B-7 per §2B (as-is mis-cited to Survivors D4 p.14; content is Industrial Death at D4 p.50 + D2). SME to confirm the base ('relevant wage' per D4 vs 'deceased's pension' per D2).",
+        "ref": "BR-20 (02_certified.md 2B; carry, edge B-7--hasRule-->BR-20) — B-7",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] Industrial Death Benefit lump-sum cap (B-7): <=100 x relevant wage, or 60 monthly minimum-pension payments; floor $2,700 (D4 p.52); General Manager (A-7) may substitute an annuity. RE-ATTRIBUTED to B-7 per §2B (edge B-7--hasRule-->BR-21, A-7--approves-->BR-21).",
+        "ref": "BR-21 (02_certified.md 2B; carry, edges corrected) — B-7",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Funeral Benefit (B-8): deceased insured person paid >=50 contributions, or deceased spouse of an insured person who paid >=50 (locator corrected p.15->p.16). Payee: whoever met/is liable for the funeral cost (not necessarily a relative). Amount: a Grant, sum determined by the Board (no fixed statutory formula).",
+        "ref": "BR-22 (2A, carry, locator corrected) / BR-23/BR-24 (§1 auto) — B-8",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "OPEN — NOT BUILT: Survivors' Pension Widower minimum age. Contradiction C-3 / BR-14: D4 p.12 says 'over 45', D2 says 'over 55'. Human reviewer 2026-07-09 could not resolve from the two sources; disposition defer — needs SME. NO value is asserted here; re-enters at a scoped Excavator/SME re-run. EXP-45's '45+' is intent-only and does not resolve it.",
+        "ref": "BR-14 / C-3 (05_decision_log.md 2A/2E; defer — needs SME)",
+        "open": "C-3 — widower age UNRESOLVED, pending SME; not built as a value"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_STB_CLAIM",
+    "name": "Claim & determine a Short-Term benefit (Sickness / Maternity / Care)",
+    "capability": "C_STB",
+    "kind": "journey",
+    "trigger": "User action — submit Sickness/Maternity/Care claim",
+    "system": "core",
+    "trace": "B-11/12/16..23/BR-29..50",
+    "mode": "to-be",
+    "desc": "Determine Sickness Benefit (B-11), Sickness Medical Care (B-12), Maternity Benefit/Grant (B-16/B-17) and grouped Medical/Dental/Spectacle Care (B-18..B-23). Extends the certified paper SB1/SB6 flow (P-3) to digital-first (BM-01) with electronic medical evidence (BM-08). BR-50 is de-duplicated into BR-29 (single node). The regrouped/batch process (BR-41/P-11) is NOT built (defer — needs source; D3 unrelocatable).",
+    "prov": [
+      {
+        "decision": "carry B-11/12/16..23, BR-29/30/31/32/33/42/43/47/48/49 (§1 + §2A/2B/2C); BR-50 de-duped into BR-29; new-from-intent BM-01/BM-08; BR-41/P-11 deferred",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-11/12/16-23/BR-32; 2A BR-29/33/42/43/47/49/BR-50(dedupe); 2B BR-30/31; 2C BR-48; 2G BM-01/BM-08; 2D BR-41/P-11 defer"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_claim",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_benefit",
+        "ops": "R"
+      },
+      {
+        "e": "ben_person",
+        "ops": "R"
+      },
+      {
+        "e": "ben_carecoupon",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_contribution",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] SIB eligibility: engaged in insurable employment immediately before incapacity; >=50 total contributions since entry; >=8 of preceding 13 contribution weeks paid. (BR-50 was an identical D1 restatement — DE-DUPLICATED into this single rule per §2A decision.)",
+        "ref": "BR-29 (=BR-50 de-duped) (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] SIB rate: 70% of Average Weekly Insurable Earnings / 6 = daily (weekly-paid); 70% of avg last 2 months / 26 = daily (monthly-paid). Duration: no pay first 3 days; max 26 weeks; two periods <=8 weeks apart treated as one.",
+        "ref": "BR-30/BR-31 (02_certified.md 2B; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Sickness Benefit Medical Care mirrors SIB, except no incapacity-day requirement for orthopedic/prosthetic appliance claims; age 16-<60, exception for Invalidity/Old-Age recipients showing pre-existing history.",
+        "ref": "BR-33 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Maternity Benefit eligibility: >=15 paid contributions since entry; >=7 of preceding 26 contribution weeks (or 2 of 6 months). Maternity Grant: insured woman meeting the test, OR uninsured woman whose insured spouse meets the conditions.",
+        "ref": "BR-47/BR-49 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] Maternity claim: 1-month submission deadline, 6-month disqualification cutoff, plus Medical Certificate of Confinement/Expected Confinement, Statement of Earnings, Self-Employed Certificate.",
+        "ref": "BR-48 (02_certified.md 2C; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Medical/Dental/Spectacle Care Contributor (MCC/SCC/DCC): employed or self-employed; >=8 of 13 weeks paid; >=50 total paid. Pensioner (MCP/SCP/DCP): >=50 paid; must be a pensioner.",
+        "ref": "BR-42/BR-43 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "SIB claim manner: Insured Person completes Claim for Sickness Benefit (reverse of SB6) after doctor completes Medical Certificate (SB6); employed persons add Employer's SB1; self-employed add SB6A1.",
+        "ref": "BR-32 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "eligibility",
+        "text": "OPEN — NOT BUILT: Regrouped/batch short-term claim processing (SCC/SCP/DCC/DCP/MCC/MCP/IMC). BR-41/P-11 rest solely on D3, unrelocatable this pass; disposition defer — needs source. Grouping concept indirectly corroborated by DE-7 (BN_GROUP_CLAIM) but NOT built as a rule.",
+        "ref": "BR-41/P-11 (05_decision_log.md 2D; defer — needs source)",
+        "open": "gap §6 — D3 unrelocatable; not built"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_IND_CLAIM",
+    "name": "Claim & determine an Industrial benefit",
+    "capability": "C_IND",
+    "kind": "journey",
+    "trigger": "User action — report accident / submit Industrial claim",
+    "system": "core",
+    "trace": "B-9/10/13/14/15/24/BR-25..51",
+    "mode": "to-be",
+    "desc": "Determine Injury (B-13), Injury Medical Care (B-14), Disablement (B-9/B-10), Constant Attendance (B-15) and Provisional Assessment (B-24) claims. Extends the certified paper IB1 flow (P-4/P-5/P-6) to digital-first (BM-01). Self-employed persons are excluded from the Industrial branch (BR-34). Disablement percentage assessment (BR-25/26/27) is delegated to the Medical Board via C_MEDEVID.",
+    "prov": [
+      {
+        "decision": "carry B-9/10/13/14/15/24, BR-25/26/27/34/35/36/38/40/46 (SME-cert) + BR-37/39/44/45/51 (§1); new-from-intent BM-01",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-9/10/13/14/15/24/BR-37/39/44/45/51; 2A BR-25/34/38/40; 2B BR-26/27/35/36; 2C BR-46; 2G BM-01"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_claim",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_disablement",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_benefit",
+        "ops": "R"
+      },
+      {
+        "e": "ben_person",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Injury Benefit (INB) eligibility: no contribution requirement; claimant must be employed (self-employed excluded from the Industrial branch). Injury Medical Care (IMC) mirrors INB; no age restriction once employed.",
+        "ref": "BR-34/BR-38 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] INB rate: 70% of Average Weekly/Monthly Insurable Earnings /6 (weekly) or /26 (monthly); first-week accident convention. Duration: excludes Sundays, max 26 weeks per continuous incapacity, periods <=8 weeks apart = one, not paid unless incapacity >3 days.",
+        "ref": "BR-35/BR-36 (02_certified.md 2B; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Constant Attendance Benefit: claimant must be an Invalidity or Disablement pensioner, with NIS number (Form CAB1).",
+        "ref": "BR-40 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "[NEEDS SME CERTIFICATION] Injury Benefit lateness: 1 month to submit else lateness letter; disqualified after 6 months (D1 adds detail D4 omits — additive, not a conflict).",
+        "ref": "BR-46 (02_certified.md 2C; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Disablement qualifying (B-9/B-10): no contribution requirement; must be registered, not self-employed; requires Medical Board assessment of percentage disability and fit-for-work date.",
+        "ref": "BR-25 (02_certified.md 2A; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] Disablement percentage rounding: to the nearest multiple of 10 (HUMAN-CORRECTED 2026-07-09 from an erroneous 'multiple of 5'; both D2 and D4 p.46 agree on 10). Benefit type by assessed %: Grant 1-14%, Pension 15-100%.",
+        "ref": "BR-26/BR-27 (02_certified.md 2B; carry, BR-26 human-corrected value)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "Injury/IMC claim manner & documents: Employer Form IB1 (Notice of Accident); MED.11 (fees) ± MED.12 (travel/subsistence); IMC docs MD800F12/MD800F11; injury docs Notice of Accident + Employer's Statement + Witness Statement + Medical Certificate. Provisional Assessment: Med 4 form; claimant must be employed.",
+        "ref": "BR-37/BR-39/BR-44/BR-45/BR-51 (02_certified.md §1 auto; carry)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_CARICOM",
+    "name": "Decide a CARICOM totalisation (Disablement) claim",
+    "capability": "C_CARICOM",
+    "kind": "journey",
+    "trigger": "User action — submit CARICOM Disablement claim",
+    "system": "core",
+    "trace": "B-25/F-10/BR-28/BM-09",
+    "mode": "to-be",
+    "desc": "Decide the CARICOM Partial Pension (Disablement) claim (B-25) via the CA1400F5 Action Sheet (F-10): Allowed (Pension or Grant) or Disallowed. Digitizes the data exchange with reciprocating CARICOM schemes (BM-09), replacing the paper Action Sheet and the un-integrated CARICOM desk.",
+    "prov": [
+      {
+        "decision": "carry B-25/F-10 (§1), BR-28 (SME-cert); new-from-intent BM-09",
+        "file": "05_decision_log.md",
+        "locator": "§1 B-25/F-10; 2B BR-28; 2G BM-09"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_claim",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_disablement",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_person",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "calculation",
+        "text": "[NEEDS SME CERTIFICATION] CARICOM Disablement decision: pension = assessment% x weekly injury benefit; grant = 260 x assessment(decimal) x weekly injury benefit. Assessment % is a multiple of 10.",
+        "ref": "BR-28 (02_certified.md 2B; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Exchange claim data with partner CARICOM scheme",
+        "actor": "System",
+        "system": "interop",
+        "in": "Totalisation request/response",
+        "out": "Structured CARICOM data exchange",
+        "rules": [
+          {
+            "type": "policy",
+            "text": "Digitize the CARICOM Disablement data exchange (BM-09) using a structured electronic format with reciprocating schemes, replacing today's manual paper Action Sheet.",
+            "ref": "BM-09"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "P_ELIG_CALC",
+    "name": "Automated eligibility & benefit calculation",
+    "capability": "C_ELIG",
+    "kind": "journey",
+    "trigger": "System / user action — evaluate eligibility & rate",
+    "system": "rulesengine",
+    "trace": "BM-07/BM-16/BR-52",
+    "mode": "to-be",
+    "desc": "Shared automated eligibility/contribution-count check and benefit-calculation service invoked by all branch claims (BM-07), replacing manual NI-Clerk verification (BR-52/P-10). Rate/threshold/ceiling values are read from the governed parameter register (BM-16), never hard-coded. This process does NOT resolve Contradiction C-1 (ceiling) or C-2 (OAP floor) — it evaluates whichever SME-certified values are stored.",
+    "prov": [
+      {
+        "decision": "new-from-intent BM-07; reads BM-16 parameters; carry BR-52/P-10 as replaced manual step",
+        "file": "05_decision_log.md",
+        "locator": "2G BM-07/BM-16; §1 BR-52/P-10; 2E C-1/C-2"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_claim",
+        "ops": "RU"
+      },
+      {
+        "e": "ben_contribution",
+        "ops": "R"
+      },
+      {
+        "e": "ben_parameter",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "eligibility",
+        "text": "Automated real-time eligibility/contribution-count check linking claim vetting directly to the contribution ledger, replacing manual NI-Clerk verification against receipts/records (BR-52/P-10) for high-volume threshold rules.",
+        "ref": "BM-07 (04_enhancements.md; new-from-intent, EXP-12/14/32/39/41/47/48)"
+      },
+      {
+        "type": "policy",
+        "text": "All rate/threshold/ceiling values are resolved from the governed, versioned, effective-dated parameter register (BM-16); this service takes NO position on the open ceiling (C-1) or OAP-floor (C-2) values.",
+        "ref": "BM-16",
+        "open": "C-1/C-2 — resolved as parameters only when SME-certified"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Query contribution ledger",
+        "actor": "System",
+        "system": "interop",
+        "in": "NIS number",
+        "out": "Paid/total contribution counts",
+        "rules": []
+      },
+      {
+        "name": "Evaluate rules against parameters",
+        "actor": "System",
+        "system": "rulesengine",
+        "in": "Claim + counts + parameters",
+        "out": "Eligibility + rate",
+        "rules": []
+      }
+    ]
+  },
+  {
+    "id": "P_MED_EVIDENCE",
+    "name": "Submit & assess medical evidence; verify practitioners",
+    "capability": "C_MEDEVID",
+    "kind": "journey",
+    "trigger": "User action — submit/assess medical evidence",
+    "system": "core",
+    "trace": "BR-25..27/F-7/F-8/BM-08/BM-14",
+    "mode": "to-be",
+    "desc": "Electronic exchange of medical evidence (BM-08 — digital SB6/SB6A1, MED.11 F-7 / MED.12 F-8) between certifying physicians/boards and NIS, with real-time practitioner-registration verification at upload (BM-14). Hosts the Medical Board disablement assessment (BR-25/26/27) and provisional assessment (BR-51). F-4 (SB6) field body is NOT built (defer — needs source).",
+    "prov": [
+      {
+        "decision": "carry BR-25/26/27/BR-39/F-7/F-8/BR-51 (§1/§2); new-from-intent BM-08/BM-14; F-4 deferred",
+        "file": "05_decision_log.md",
+        "locator": "§1 F-7/F-8/BR-39/BR-51; 2A BR-25; 2B BR-26/27; 2G BM-08/BM-14; 2D F-4 defer"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_medevidence",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_disablement",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_provider",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Electronic exchange of medical evidence (digital SB6/SB6A1, MED.11/MED.12) between certifying physicians/medical boards and NIS, instead of paper carried/mailed by the claimant.",
+        "ref": "BM-08 (04_enhancements.md; new-from-intent, EXP-01/20/49)"
+      },
+      {
+        "type": "validation",
+        "text": "Real-time verification of a certifying doctor's registration/speciality/active-status against an authoritative medical-practitioner register at certificate upload, replacing the manual Medical-Council website lookup.",
+        "ref": "BM-14 (04_enhancements.md; new-from-intent, EXP-20)"
+      },
+      {
+        "type": "eligibility",
+        "text": "[NEEDS SME CERTIFICATION] Medical Board disablement assessment: percentage disability (rounded to nearest multiple of 10, BR-26 human-corrected), fit-for-work date; type by % (Grant 1-14%, Pension 15-100%, BR-27); no contribution requirement, registered, not self-employed (BR-25).",
+        "ref": "BR-25/26/27 (02_certified.md 2A/2B; carry)",
+        "cert": "NEEDS SME CERTIFICATION"
+      },
+      {
+        "type": "policy",
+        "text": "OPEN — NOT field-built: SB6/SB6A1 Medical Certificate (F-4). Form named and role described (D4 p.19-21) but field body never transcribed; disposition defer — needs source. Its role is referenced but no field content is asserted.",
+        "ref": "F-4 (05_decision_log.md 2D; defer — needs source)",
+        "open": "gap §1 — SB6 fields not transcribed"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Verify practitioner registration",
+        "actor": "System",
+        "system": "interop",
+        "in": "Practitioner ID",
+        "out": "Registration status",
+        "rules": []
+      }
+    ]
+  },
+  {
+    "id": "P_PROVIDER_ONBOARD",
+    "name": "Onboard & renew institutional group-claim providers",
+    "capability": "C_MEDEVID",
+    "kind": "journey",
+    "trigger": "User action — provider onboarding / compliance renewal",
+    "system": "core",
+    "trace": "BM-15",
+    "mode": "to-be",
+    "desc": "Self-service digital onboarding and periodic compliance-renewal workflow for institutional group-claim providers (hospitals, optometrists, employers), with system-generated unique institution codes and an automated uniqueness check (BM-15), replacing the current undocumented/manual assignment. The certified as-is corpus is entirely silent on this sub-process (corpus-silence gap; relates to deferred GAP-07/GAP-15).",
+    "prov": [
+      {
+        "decision": "new-from-intent BM-15 (corpus-silence gap; relates to GAP-07/15)",
+        "file": "05_decision_log.md",
+        "locator": "2G BM-15 APPROVED; 04_enhancements BM-15 (CAQH ProView, EXP-24/57/58)"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_provider",
+        "ops": "CRU"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Self-service digital onboarding + periodic compliance re-attestation for institutional group-claim providers, with system-generated unique institution codes and automated uniqueness check. Corpus-silent today (no standard application form; codes manually assigned, EXP-24).",
+        "ref": "BM-15 (04_enhancements.md; new-from-intent)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_ADJUDICATE",
+    "name": "Adjudicate, approve & authorize benefit payment",
+    "capability": "C_ADJUD",
+    "kind": "journey",
+    "trigger": "User action — officer adjudicates/approves",
+    "system": "casemgmt",
+    "trace": "A-5/A-7/A-8/BR-52/BR-21/BM-02",
+    "mode": "to-be",
+    "desc": "Route claims through the internal approval hierarchy (Benefits Officer A-5, NI Clerk A-8, Medical Board A-6, General Manager A-7), approve and authorize payment. Self-employed claim vetting (BR-52) is done here (now backed by the automated check, BM-07). The GM may substitute an annuity for the Industrial Death lump sum (BR-21). Exposes claimant-visible status and emits per-stage notifications (BM-02).",
+    "prov": [
+      {
+        "decision": "carry A-5/A-6/A-7/A-8, BR-52 (§1); carry BR-21 GM-approval (§2B); new-from-standard BM-02 status/notifications",
+        "file": "05_decision_log.md",
+        "locator": "§1 A-5/A-6/A-7/A-8/BR-52; 2B BR-21; 2G BM-02"
+      }
+    ],
+    "emits": [
+      "T-LTB4",
+      "T-SURV3",
+      "T-STB3",
+      "T-IND4",
+      "T-CAR3"
+    ],
+    "data": [
+      {
+        "e": "ben_claim",
+        "ops": "RU"
+      },
+      {
+        "e": "ben_payment",
+        "ops": "C"
+      }
+    ],
+    "rules": [
+      {
+        "type": "routing",
+        "text": "Claims are routed through the internal adjudication hierarchy (Benefits Officer -> Medical Board where required -> General Manager approval/authorization). The GM (A-7) may substitute an annuity for the Industrial Death lump sum (BR-21).",
+        "ref": "A-5/A-6/A-7/BR-21 (02_certified.md; carry)"
+      },
+      {
+        "type": "validation",
+        "text": "Self-Employed sickness/medical-care claim vetting: declared prior-year income + contribution record for last 2 months/8 weeks certified against receipts before payment — now backed by the automated ledger check (BM-07), not a manual NI-Clerk lookup.",
+        "ref": "BR-52 (02_certified.md §1 auto; carry) + BM-07"
+      },
+      {
+        "type": "policy",
+        "text": "Online claim-status tracking and automated notifications (submission received, documents outstanding, decision made) for any claim in flight, surfaced through the channel the claimant used.",
+        "ref": "BM-02 (04_enhancements.md; new-from-standard, APPROVED as low-risk pairing with BM-01)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_APPEAL",
+    "name": "Handle a benefit-decision grievance / appeal",
+    "capability": "C_ADJUD",
+    "kind": "journey",
+    "trigger": "User action — claimant lodges appeal",
+    "system": "casemgmt",
+    "trace": "BM-06",
+    "mode": "to-be",
+    "desc": "Documented grievance/appeal path for claimants contesting a benefit decision (e.g. a Medical Board disablement % under BR-27, an Invalidity determination under BR-11, or a Provisional Assessment under BR-51), with a trackable reference and defined stages (BM-06). No appeals process exists in the certified as-is despite discretionary Board/medical judgment; the product lead decided to close this gap regardless of stakeholder corroboration.",
+    "prov": [
+      {
+        "decision": "new-from-standard BM-06, decided implement (product lead 2026-07-09)",
+        "file": "05_decision_log.md",
+        "locator": "2G BM-06 APPROVED — implement; 04_enhancements BM-06 (US SSA appeals)"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_appeal",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_claim",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Documented, staged grievance/appeal path (reconsideration -> hearing -> appeals council pattern) with a trackable reference, for the class of discretionary medical/board decisions the as-is shows NIS makes (BR-11/BR-25/BR-27/BR-51). Backed by the legacy BN_APPEAL structure (DE-10).",
+        "ref": "BM-06 (04_enhancements.md; new-from-standard, implement)"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_PAY",
+    "name": "Disburse benefit & manage payment",
+    "capability": "C_PAY",
+    "kind": "journey",
+    "trigger": "User action / system — disburse & manage payment",
+    "system": "payments",
+    "trace": "BR-7/BR-53/BR-54/P-7/P-12/DE-14/BM-13",
+    "mode": "to-be",
+    "desc": "Disburse benefits with direct bank/mobile transfer as the default (BM-13), extending the EFT Bulk Import channel (S-3/P-12/DE-14; sequence types OOFF/YEAR/MNTH/QURT, -1 open-ended per BR-54), while carrying the certified Pension Order Book / Life Certificate (BR-7), voucher encashment (P-7) and Nomination of Person to Act (BR-53/P-8, Form P300F3). Undrawn Benefit voucher re-issue (B-26) is NOT built (defer — needs source).",
+    "prov": [
+      {
+        "decision": "carry BR-7/BR-53/BR-54, P-7/P-8/P-12, DE-14 (§1); new-from-intent BM-13; B-26 deferred; BM-03 dropped",
+        "file": "05_decision_log.md",
+        "locator": "§1 BR-7/BR-53/BR-54/P-7/P-8/P-12/DE-14; 2G BM-13; 2D B-26 defer; 2G BM-03 drop"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_payment",
+        "ops": "CRU"
+      },
+      {
+        "e": "ben_person",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Direct bank/mobile disbursement is the default offered payout method (BM-13), extending the EFT Bulk Import channel (BR-54: OOFF/YEAR/MNTH/QURT sequence types, -1 open-ended), reducing reliance on the physical Pension Order Book and paper voucher encashment.",
+        "ref": "BM-13 (04_enhancements.md; new-from-intent, EXP-05/06/15) + BR-54 (§1 auto)"
+      },
+      {
+        "type": "policy",
+        "text": "Carried as-is payment mechanisms: Pension Order Book + annual Life Certificate (BR-7); voucher encashment at NIS office/Post Office/bank (P-7); Nomination of Person to Act to collect/encash vouchers (BR-53, Form P300F3, P-8).",
+        "ref": "BR-7/BR-53/P-7/P-8 (02_certified.md §1 auto; carry)"
+      },
+      {
+        "type": "policy",
+        "text": "OPEN — NOT BUILT: Undrawn Benefit (voucher re-issue to nominee, B-26). Inferred from D8 which states no undrawn-benefit rule; real source Application_for_Undrawn_Benefit.pdf not read; disposition defer — needs source.",
+        "ref": "B-26 (05_decision_log.md 2D; defer — needs source)",
+        "open": "gap §1 — undrawn-benefit rule not sourced"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_DATA_GOV",
+    "name": "Govern benefit data, parameters & case history",
+    "capability": "C_GOV",
+    "kind": "independent",
+    "trigger": "Scheduled / governance action",
+    "system": "mdm",
+    "trace": "DE-1..14/BM-16/BM-18",
+    "mode": "to-be",
+    "desc": "Govern the benefit data model (the legacy BN_* schema DE-1..DE-13 and EFT file DE-14), a versioned/effective-dated rate/threshold/ceiling parameter register (BM-16), and diagnosis/case-linked longitudinal claim history across claim instances (BM-18). The open ceiling (C-1) and OAP-floor (C-2) values are held UNRESOLVED as parameters pending SME — BM-16 stores whichever value an SME certifies but takes NO position on either contradiction. GAP-16/GAP-17 (unextracted D4 Disablement/Industrial-Death sections; ~20 further BN_* tables) remain deferred needs source.",
+    "prov": [
+      {
+        "decision": "carry DE-1..14 (§1); new-from-intent BM-16 parameter engine, BM-18 longitudinal history; C-1/C-2 held UNRESOLVED; GAP-16/17 deferred",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-1..14; 2G BM-16/BM-18; 2E C-1/C-2; 2F GAP-16/GAP-17"
+      }
+    ],
+    "emits": [],
+    "data": [
+      {
+        "e": "ben_parameter",
+        "ops": "CRUD"
+      },
+      {
+        "e": "ben_claim",
+        "ops": "R"
+      },
+      {
+        "e": "ben_contribution",
+        "ops": "R"
+      }
+    ],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Rules-as-code parameter/configuration engine for benefit rates, thresholds, grant amounts and ceilings — versioned, effective-dated, with a governance/change workflow — instead of values hard-coded in legacy code (DE-*/S-1) or policy documents. ARCHITECTURE-ONLY: does not propose or assume a value for the open insurable-earnings-ceiling (C-1) or OAP-floor (C-2) questions.",
+        "ref": "BM-16 (04_enhancements.md; new-from-intent, EXP-17/19/22/31/40/43/56)",
+        "open": "C-1/C-2 — stored as governed parameters only when SME-certified; not resolved here"
+      },
+      {
+        "type": "policy",
+        "text": "Diagnosis/case-linked longitudinal claim history retrievable across related claim instances (chronic-condition recurrence, dialysis-advance renewal, invalidity reassessment cycles) instead of standalone per-claim records.",
+        "ref": "BM-18 (04_enhancements.md; new-from-intent, EXP-18/30/53)"
+      },
+      {
+        "type": "policy",
+        "text": "Carried legacy benefit data model: BN_MASTER/BN_DETAIL_L/G, BN_SURVIVOR, BN_DISABLEMENT, BN_SPECTACLE_CARE_DETAILS, BN_GROUP_CLAIM, BN_LTB/STB wage history, BN_APPEAL, BN_CHEQUES family, BN_BANK/BN_LODG_INFO and the EFT Bulk Import file (DE-1..DE-14). ~20 further BN_* tables (GAP-17) and the unextracted D4 Disablement/Industrial-Death sections (GAP-16) are deferred needs source — NOT field-built.",
+        "ref": "DE-1..14 (02_certified.md §1 auto; carry) + GAP-16/17 (deferred)",
+        "open": "gap §2 — GAP-16/17 not field-transcribed"
+      }
+    ],
+    "steps": []
+  },
+  {
+    "id": "P_ACCESS_GOV",
+    "name": "Govern staff access & claimant identity",
+    "capability": "C_GOV",
+    "kind": "independent",
+    "trigger": "Scheduled / governance action",
+    "system": "authgw",
+    "trace": "BM-05/BM-17",
+    "mode": "to-be",
+    "desc": "Function/attribute-based access control for benefits staff (operator/verifier/approver roles), decoupled from named job titles so staff are interchangeable, particularly at smaller local offices (BM-17). Claimant authentication reuses the unified Guyana-wide Keycloak identity, never a bespoke NIS login (BM-05, standing engagement decision per MEMORY). The certified as-is names titled positions (A-5/A-7/A-8) but no permission model.",
+    "prov": [
+      {
+        "decision": "new-from-standard BM-17 function-based access, BM-05 unified Keycloak identity",
+        "file": "05_decision_log.md",
+        "locator": "2G BM-17/BM-05 APPROVED; 04_enhancements BM-17 (NIST RBAC), BM-05 (GOV.UK One Login pattern)"
+      }
+    ],
+    "emits": [],
+    "data": [],
+    "rules": [
+      {
+        "type": "policy",
+        "text": "Function/attribute-based access control (operator/verifier/approver) decoupled from individual job titles or named positions, so staff can interchange roles — replacing the as-is naming of titled positions (A-5 Benefits Officer, A-7 GM, A-8 NI Clerk) with no permission model.",
+        "ref": "BM-17 (04_enhancements.md; new-from-standard, EXP-21)"
+      },
+      {
+        "type": "policy",
+        "text": "Any benefits-claim portal authenticates claimants via the Guyana-wide unified identity (Keycloak), not a bespoke NIS credential — SSO reuse per the standing engagement decision (MEMORY: unified Keycloak identity).",
+        "ref": "BM-05 (04_enhancements.md; new-from-standard)"
+      }
+    ],
+    "steps": []
+  }
+];
+const SYSTEMS = {
+  "portal": {
+    "name": "NIS benefits self-service portal (BM-01 digital claim channel — enhancement)",
+    "abbr": "PORTAL",
+    "type": "channel"
+  },
+  "officeapp": {
+    "name": "NIS local-office / branch claim application (as-is in-person intake)",
+    "abbr": "OFFICE",
+    "type": "channel"
+  },
+  "benefitslegacy": {
+    "name": "NIS legacy Benefits Division system (Progress/4GL, BN_* tables) — source of DE-1..DE-13",
+    "abbr": "LEGACY",
+    "type": "legacy"
+  },
+  "core": {
+    "name": "NIS target benefits core domain services",
+    "abbr": "CORE",
+    "type": "core"
+  },
+  "rulesengine": {
+    "name": "Rules-as-code eligibility & parameter engine (BM-07/BM-16) — candidate reuse of a shared cross-cutting rules engine, resolved by the Weaver",
+    "abbr": "RULES",
+    "type": "core"
+  },
+  "interop": {
+    "name": "Interoperability / data-exchange layer (contribution ledger, CARICOM schemes BM-09, medical-practitioner register BM-14)",
+    "abbr": "INTEROP",
+    "type": "external"
+  },
+  "casemgmt": {
+    "name": "Claim & appeal case management + status tracking (BM-02/BM-06)",
+    "abbr": "CASE",
+    "type": "core"
+  },
+  "notify": {
+    "name": "Notification hub (SMS/mobile + email) — claim-status notifications (BM-02)",
+    "abbr": "NOTIFY",
+    "type": "core"
+  },
+  "payments": {
+    "name": "Benefit disbursement / EFT & bank-lodgement gateway (S-3 EFT channel, BM-13)",
+    "abbr": "PAY",
+    "type": "core"
+  },
+  "authgw": {
+    "name": "Unified Guyana Keycloak identity & staff RBAC (BM-05/BM-17) — reuse of the whole-of-government identity, resolved by the Weaver",
+    "abbr": "AUTH",
+    "type": "external"
+  },
+  "mdm": {
+    "name": "Master data management (insured person, employer, beneficiary, benefit register) — candidate reuse of the cross-cutting MDM, resolved by the Weaver",
+    "abbr": "MDM",
+    "type": "core"
+  }
+};
+const DATA = [
+  {
+    "id": "ben_person",
+    "name": "Insured person / claimant reference",
+    "master": "mdm",
+    "desc": "Reference to the insured person / claimant (A-1) a benefit claim is filed by/for. Corresponds to the cross-cutting/registration canonical `insured` person — the Weaver resolves the shared entity by official code (NIS number). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry A-1 (§1 batch); Weaver resolves against registration/cross-cutting insured",
+        "file": "02_certified.md",
+        "locator": "A-1 (D4 p.3)"
+      }
+    ]
+  },
+  {
+    "id": "ben_benefit",
+    "name": "Benefit-type definition & code register",
+    "master": "mdm",
+    "desc": "Register of the 25 certified benefit types and codes: OAP/OAG (B-1/B-2), INP/ING (B-3/B-4), SUP/SUG (B-5/B-6), DTP (B-7), FUG (B-8), DSP/DSG (B-9/B-10), SIB (B-11), Sickness Med Care (B-12), INB (B-13), IMC (B-14), CAB (B-15), MAB/MAG (B-16/B-17), MCC/MCP/SCC/SCP/DCC/DCP (B-18..B-23), PAS (B-24), CARICOM Partial Pension (B-25). Governed by Cap. 36:01 (R-1) / Benefit Regulations 1969 (R-2). B-26 (Undrawn Benefit) is NOT included (deferred needs source). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry B-1..B-25, R-1/R-2 (§1 batch); B-26 excluded (defer — needs source)",
+        "file": "02_certified.md",
+        "locator": "B-1..B-25 (D4/D2/D1/D9); R-1/R-2 (D4 p.6/p.10); B-26 2D defer"
+      }
+    ]
+  },
+  {
+    "id": "ben_claim",
+    "name": "Benefit claim / case record",
+    "master": "casemgmt",
+    "desc": "The benefit claim tracked as a case through intake, eligibility, adjudication, approval and payment. Folds the legacy BN_MASTER (DE-1), BN_DETAIL_L (DE-2), BN_DETAIL_G (DE-3), BN_GROUP_CLAIM/BN_CLAIM (DE-7), BN_LTB/BN_STB (DE-8/DE-9) and tracking tables. Extended with diagnosis/case-linked longitudinal history across claim instances (BM-18). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-1/2/3/7/8/9 (§1 batch); new-from-intent BM-18 longitudinal history",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-1..DE-9; 2G BM-18"
+      }
+    ]
+  },
+  {
+    "id": "ben_beneficiary",
+    "name": "Beneficiary / survivor / dependant record",
+    "master": "mdm",
+    "desc": "Survivor/dependant beneficiary record (widow, widower, orphan, child) — folds legacy BN_SURVIVOR (DE-4: SURV_PERCENT, RELATIONSHIP_CODE, DATE_START/END_EFFECTIVE, INVALID_FLAG, CONTINUE_EDUCATION). Supports Survivors' (B-5/B-6) and Industrial Death (B-7) entitlement determination. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-4 (§1 batch); supports BR-13/15/16/18 (§2)",
+        "file": "01_asis.md",
+        "locator": "DE-4 BN_SURVIVOR (D5)"
+      }
+    ]
+  },
+  {
+    "id": "ben_disablement",
+    "name": "Disablement & Medical-Board assessment record",
+    "master": "core",
+    "desc": "Disablement claim & assessment-period record — folds legacy BN_DISABLEMENT / BN_DISABLEMENT_PERIOD (DE-5: DATE_OF_ACCIDENT, WEEKLY_INJURY_RATE, ASSESSMENT_PERCENT, ACTUAL_REVIEW_DATE). Holds the Medical-Board percentage assessment (BR-25/26/27) and CARICOM assessment (BR-28). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-5 (§1 batch); supports BR-25/26/27/28 (§2)",
+        "file": "01_asis.md",
+        "locator": "DE-5 BN_DISABLEMENT (D5)"
+      }
+    ]
+  },
+  {
+    "id": "ben_carecoupon",
+    "name": "Medical / Spectacle / Dental care claim & coupon detail",
+    "master": "core",
+    "desc": "Grouped-care claim and coupon detail — folds legacy BN_SPECTACLE_CARE_DETAILS (DE-6: COUPON_NUMBER, DIAGNOSIS_CODE, CONSULTATION/LENSES/FRAMES cost, ALLOWED/OVERRIDE amount). Supports MCC/MCP/SCC/SCP/DCC/DCP (B-18..B-23) claims. Reimbursement rate tables remain deferred needs source (GAP-11). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-6 (§1 batch); supports BR-42/43; rate tables GAP-11 deferred",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-6; 2A BR-42/43; 2F GAP-11 defer"
+      }
+    ]
+  },
+  {
+    "id": "ben_medevidence",
+    "name": "Medical evidence, certificate & practitioner record",
+    "master": "core",
+    "desc": "Electronic medical evidence — digital SB6/SB6A1 (F-4, deferred field body), MED.11 (F-7), MED.12 (F-8) — plus the certifying-practitioner record verified against an authoritative register (BM-14). Folds legacy BN_DOCTOR / BN_MED_BOARD_N / BN_MED_NOTES (within DE-13, existence-only). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry F-7/F-8, BR-39 (§1); new-from-intent BM-08/BM-14; F-4 deferred",
+        "file": "05_decision_log.md",
+        "locator": "§1 F-7/F-8/BR-39; 2G BM-08/BM-14; 2D F-4 defer"
+      }
+    ]
+  },
+  {
+    "id": "ben_provider",
+    "name": "Institutional group-claim provider register",
+    "master": "core",
+    "desc": "Register of institutional group-claim providers (hospitals, optometrists, employers) with system-generated unique institution codes, onboarding status and periodic compliance-renewal state (BM-15). Corpus-silent in the as-is (no legacy schema); a genuinely new entity. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent BM-15 (corpus-silence gap)",
+        "file": "04_enhancements.md",
+        "locator": "BM-15 (CAQH ProView, EXP-24/57/58); 05_decision_log.md 2G BM-15"
+      }
+    ]
+  },
+  {
+    "id": "ben_payment",
+    "name": "Benefit payment: voucher / cheque / EFT lifecycle",
+    "master": "payments",
+    "desc": "Benefit payment lifecycle — folds legacy BN_CHEQUES family (DE-11: issue, encashment, reissue, reconciliation), BN_BANK / BN_LODG_INFO (DE-12: bank/branch/account) and the EFT Bulk Import file (DE-14, 3 record types; BR-54 sequence types). Direct bank/mobile transfer is the default (BM-13). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-11/DE-12/DE-14, BR-54 (§1 batch); new-from-intent BM-13",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-11/12/14/BR-54; 2G BM-13"
+      }
+    ]
+  },
+  {
+    "id": "ben_appeal",
+    "name": "Appeal / grievance record",
+    "master": "casemgmt",
+    "desc": "Appeal/grievance record for contested benefit decisions — folds legacy BN_APPEAL (DE-10: DATE_OF_APPEAL, STATUS, APPEAL_CODE, APPEAL_NUMBER, DATE_OF_DISPATCH). Instrumented as the documented, staged, trackable appeal path (BM-06). mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-10 (§1 batch); new-from-standard BM-06 (implement)",
+        "file": "05_decision_log.md",
+        "locator": "§1 DE-10; 2G BM-06 APPROVED — implement"
+      }
+    ]
+  },
+  {
+    "id": "ben_parameter",
+    "name": "Benefit rate / threshold / ceiling parameter register",
+    "master": "rulesengine",
+    "desc": "Versioned, effective-dated register of benefit rates, thresholds, grant amounts and ceilings (BM-16), read by the eligibility/calculation engine instead of hard-coded values. HOLDS AS UNRESOLVED, pending SME: the insurable-earnings ceiling (Contradiction C-1) and the OAP rate floor (Contradiction C-2) — the register stores whichever value an SME certifies and asserts neither today. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "new-from-intent BM-16 parameter engine; C-1/C-2 held UNRESOLVED (defer — needs SME)",
+        "file": "05_decision_log.md",
+        "locator": "2G BM-16; 2E C-1/C-2 defer"
+      }
+    ]
+  },
+  {
+    "id": "ben_contribution",
+    "name": "Contribution / wage-history basis (cross-capability boundary)",
+    "master": "mdm",
+    "desc": "Contribution and wage history used as the basis for eligibility/rate calculation — folds legacy BN_LTB_WAGES / BN_STB_WAGES (within DE-8/DE-9). This is a CROSS-CAPABILITY BOUNDARY with the contributions slice: it is carried forward for the Weaver to resolve against the canonical contributions ledger, NOT resolved within benefits. mode=to-be.",
+    "mode": "to-be",
+    "prov": [
+      {
+        "decision": "carry DE-8/DE-9 wage-history (§1 batch); cross-capability boundary → Weaver (like registration G-7)",
+        "file": "01_asis.md",
+        "locator": "DE-8 BN_LTB_WAGES / DE-9 BN_STB_WAGES (D5)"
+      }
+    ]
+  }
+];
+/* __MODEL_END__ */
+
+/* ===========================================================================
+   =========================  RENDERING ENGINE  ==============================
+   No requirement-specific content below this line.
+   =========================================================================== */
+
+const ICONS = {
+  person   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>',
+  briefcase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg>',
+  shield   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>',
+  scales   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M6 7l6-2 6 2M6 7l-2.5 6a3 3 0 0 0 5 0L6 7Zm12 0-2.5 6a3 3 0 0 0 5 0L18 7Z"/></svg>',
+  clipboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6H9V4.5ZM9 11h6M9 15h4"/></svg>',
+  tap      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v6m0-1.5a1.6 1.6 0 0 1 3.2 0v1.5m0-1a1.6 1.6 0 0 1 3.2 0v3.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-4.3-2.5L5 16"/></svg>',
+  bolt     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h5L11 21l8-10.5h-5L13 3Z"/></svg>',
+  clock    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>',
+  gear     :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 4v2m0 12v2M4 12h2m12 0h2M6.3 6.3l1.4 1.4m8.6 8.6 1.4 1.4m0-11.4-1.4 1.4M7.7 16.3l-1.4 1.4"/></svg>',
+  arrow    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>',
+};
+const RULE_STYLE = {
+  validation :{c:'#9A5A12', bg:'#FBE9D9', bd:'#ECC79B'},
+  eligibility:{c:'#127C5A', bg:'#E6F4EC', bd:'#BFE3D4'},
+  routing    :{c:'#235C97', bg:'#E8F0F9', bd:'#BBD3EE'},
+  derivation :{c:'#0E7490', bg:'#E3F3F7', bd:'#B8DFE9'},
+  calculation:{c:'#0E7490', bg:'#E3F3F7', bd:'#B8DFE9'},
+  policy     :{c:'#6250A5', bg:'#EEEBF8', bd:'#CFC7EC'},
+};
+const FUL_LABEL = {exp:'Experience', ret:'Retrieve', per:'Persist'};
+
+/* ---------- lookups & graph ---------- */
+const byId = (arr)=>Object.fromEntries(arr.map(x=>[x.id,x]));
+const CAPS = (typeof CAPABILITIES!=='undefined'&&CAPABILITIES)?CAPABILITIES:[];
+const P = byId(PERSONAS), J = byId(JOURNEYS), T = byId(TOUCHPOINTS), PR = byId(PROCESSES), D = byId(DATA), C = byId(CAPS);
+
+/* Normalize: capability + steps may arrive inline (generated data) or via the
+   bundled example's side-maps. After this, every process has p.capability and
+   p.steps, and every step has a rules array. */
+PROCESSES.forEach(p=>{
+  if(!p.capability && typeof PROC_CAPABILITY!=='undefined') p.capability = PROC_CAPABILITY[p.id];
+  if(!p.steps && typeof PROC_STEPS!=='undefined') p.steps = PROC_STEPS[p.id];
+  p.steps = p.steps || [];
+  p.steps.forEach(s=>{ s.rules = s.rules || []; });
+});
+
+const K = (type,id)=>type+':'+id;
+
+const EDGES = []; // {from,to,rel,ops?} — direction = downstream
+JOURNEYS.forEach(j=>EDGES.push({from:K('persona',j.persona), to:K('journey',j.id), rel:'pj'}));
+TOUCHPOINTS.forEach(t=>{
+  EDGES.push({from:K('journey',t.journey), to:K('tp',t.id), rel:'jt'});
+  (t.triggers||[]).forEach(p=>EDGES.push({from:K('tp',t.id), to:K('proc',p), rel:'tp'}));
+  /* touchpoint -invokes-> capability, derived from the processes it triggers */
+  const caps=new Set((t.triggers||[]).map(pid=>PR[pid]&&PR[pid].capability).filter(Boolean));
+  caps.forEach(cid=>{ if(C[cid]) EDGES.push({from:K('tp',t.id), to:K('cap',cid), rel:'tc'}); });
+});
+PROCESSES.forEach(p=>{
+  if(p.capability && C[p.capability]) EDGES.push({from:K('cap',p.capability), to:K('proc',p.id), rel:'cp'});
+  EDGES.push({from:K('proc',p.id), to:K('system',p.system), rel:'ps'});
+  /* optional d.journeys scopes a shared process's data edge to the journeys
+     that actually touch that entity (see data-contract.md) */
+  (p.data||[]).forEach(d=>EDGES.push({from:K('proc',p.id), to:K('data',d.e), rel:'pd', ops:d.ops, journeys:d.journeys||null}));
+  (p.emits||[]).forEach(t=>EDGES.push({from:K('proc',p.id), to:K('tp',t), rel:'emit'}));
+});
+DATA.forEach(d=>EDGES.push({from:K('data',d.id), to:K('system',d.master), rel:'ds'}));
+
+const OUT = {}, IN = {};
+EDGES.forEach(e=>{(OUT[e.from]=OUT[e.from]||[]).push(e);(IN[e.to]=IN[e.to]||[]).push(e);});
+
+function closure(k){
+  /* A capability can be realized by several processes (e.g. a shared
+     approve/issue process alongside a per-journey case-tracking process).
+     Without special-casing, highlighting one journey's touchpoint would
+     cascade THROUGH that shared capability into every OTHER process
+     realizing it — including processes triggered by unrelated personas —
+     lighting up other journeys' cards that have nothing to do with the
+     selection. A capability node is only allowed to cascade to its
+     realizing processes (forward) or invoking touchpoints (backward) when
+     the capability itself is the thing selected; reached along the way,
+     it lights up (so "this touchpoint invokes this capability" still
+     shows) but does not fan out further. */
+  const isCapRoot = k.startsWith('cap:');
+
+  /* Journey-scoped data edges (edge.journeys, from a data item's optional
+     `journeys` list) are the same idea for shared PROCESSES: one process
+     serving several journeys (e.g. a common account-creation process) whose
+     data touch depends on which journey invoked it. A selection rooted in a
+     journey, touchpoint or persona only follows a scoped edge if its journey
+     context intersects the edge's list; selecting the process itself still
+     shows every edge. */
+  let ctx = null; // Set of journey ids the selection implies; null = unscoped
+  if(k.startsWith('journey:')) ctx = new Set([k.slice(8)]);
+  else if(k.startsWith('tp:')){ const t=T[k.slice(3)]; if(t) ctx = new Set([t.journey]); }
+  else if(k.startsWith('persona:')) ctx = new Set(JOURNEYS.filter(j=>j.persona===k.slice(8)).map(j=>j.id));
+  const inCtx = js => !ctx || js.some(j=>ctx.has(j));
+
+  const lit = new Set([k]);
+  let q=[k];
+  while(q.length){
+    const n=q.pop();
+    (OUT[n]||[]).forEach(e=>{
+      if(e.journeys && !inCtx(e.journeys))return;
+      if(lit.has(e.to))return;
+      lit.add(e.to);
+      if(e.to.startsWith('cap:')&&!isCapRoot)return;
+      q.push(e.to);
+    });
+  }
+  /* Backward walk carries a journey constraint: crossing a scoped data edge
+     (entity ← process) restricts the rest of that path to the edge's
+     journeys, so selecting a data entity lights only the journeys that
+     actually touch it. null = unconstrained; a node revisited on a wider
+     path is re-expanded (constraints only ever widen, so this terminates). */
+  /* Note: the backward walk starts UNCONSTRAINED even when ctx is set — the
+     journey context governs which data edges the selection reaches forward;
+     it must not stop a reached node (e.g. an emitted notification) from
+     showing the other journeys that legitimately produce it. */
+  const anc=new Map([[k,null]]);
+  q=[{n:k,c:null}];
+  while(q.length){
+    const {n,c}=q.pop();
+    (IN[n]||[]).forEach(e=>{
+      let nc;
+      if(e.journeys){
+        nc = c ? new Set(e.journeys.filter(j=>c.has(j))) : new Set(e.journeys);
+        if(!nc.size)return;
+      }else nc = c;
+      if(e.rel==='tp' && nc){ const t=T[e.from.slice(3)]; if(t && !nc.has(t.journey))return; }
+      if(e.rel==='jt' && nc && !nc.has(e.from.slice(8)))return;
+      if(anc.has(e.from)){
+        const prev=anc.get(e.from);
+        if(prev===null)return;                       // already fully expanded
+        if(nc!==null && [...nc].every(j=>prev.has(j)))return; // nothing new
+        nc = nc===null ? null : new Set([...prev,...nc]);
+      }
+      anc.set(e.from,nc); lit.add(e.from);
+      if(e.from.startsWith('cap:')&&!isCapRoot)return;
+      q.push({n:e.from,c:nc});
+    });
+  }
+  return lit;
+}
+
+/* ---------- meta copy ---------- */
+document.getElementById('m-eyebrow').textContent=META.eyebrow;
+document.getElementById('m-title').textContent=META.title;
+document.getElementById('m-lede').textContent=META.lede;
+document.getElementById('m-takeaway').innerHTML=META.takeaway;
+document.getElementById('m-foot').textContent=META.foot;
+
+/* ---------- render map ---------- */
+const esc = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+document.getElementById('n-personas').innerHTML = PERSONAS.map(p=>
+  `<div class="node persona${p.ext?' ext':''}" data-k="${K('persona',p.id)}" style="color:var(--ink)">
+     <span class="pi">${ICONS[p.icon]||ICONS.person}</span>
+     <span><span class="pn">${esc(p.name)}</span><span class="pr">${esc(p.role)}</span></span>
+   </div>`).join('');
+
+document.getElementById('n-journeys').innerHTML = JOURNEYS.map(j=>{
+  const tps = TOUCHPOINTS.filter(t=>t.journey===j.id).sort((a,b)=>a.seq-b.seq).map(t=>{
+    const fuls=(t.ful||[]).map(f=>`<span class="mini ${f}">${f==='exp'?'E':f==='ret'?'R':'P'}</span>`).join('');
+    return `<div class="node tp ${t.init==='user'?'u':'s'}" data-k="${K('tp',t.id)}">
+      <div class="toprow"><span class="seq">${t.seq}</span><span class="init">${t.init==='user'?ICONS.tap+' User':ICONS.bolt+' System'}</span></div>
+      <div class="tn">${esc(t.name)}</div>
+      <div class="meta"><span class="mini ch">${esc(t.channel)}</span>${fuls}${t.sla?'<span class="mini sla">SLA</span>':''}</div>
+    </div>`;
+  }).join('');
+  return `<div class="jgroup">
+    <div class="node journey" data-k="${K('journey',j.id)}">
+      <div class="jn">${esc(j.name)} <span class="trace">· ${esc(j.trace||'')}</span></div>
+      <div class="jo">Persona: <b>${esc(P[j.persona].name)}</b> · Outcome: ${esc(j.outcome)}</div>
+    </div>
+    <div class="jtps">${tps}</div>
+  </div>`;
+}).join('');
+
+const REUSE_LABEL={core:'Core product', client:'Client-specific', country:'Country-specific'};
+(function(){
+  if(!CAPS.length){document.getElementById('L3').style.display='none';return;}
+  const doms=[];
+  CAPS.forEach(c=>{ if(!doms.includes(c.domain)) doms.push(c.domain); });
+  document.getElementById('n-caps').innerHTML = doms.map(dom=>{
+    const cards=CAPS.filter(c=>c.domain===dom).map(c=>{
+      const n=PROCESSES.filter(p=>p.capability===c.id).length;
+      return `<div class="node cap" data-k="${K('cap',c.id)}">
+        <div class="cn">${esc(c.name)}</div>
+        <div class="cmeta"><span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span><span class="mini capb">${n} process${n===1?'':'es'}</span><span class="trace">${esc(c.trace||'')}</span></div>
+      </div>`;
+    }).join('');
+    return `<div class="capdom"><div class="dh">${esc(dom)}</div>${cards}</div>`;
+  }).join('');
+})();
+
+function procCard(p){
+  return `<div class="node proc" data-k="${K('proc',p.id)}">
+    <div class="pn">${esc(p.name)}</div>
+    <div class="ptr">${p.kind==='independent'?ICONS.clock:ICONS.bolt}<span>${esc(p.trigger)}</span></div>
+    <div class="meta"><span class="mini sysb">${esc(SYSTEMS[p.system].abbr)}</span><span class="mini rules">${p.rules.length} rule${p.rules.length===1?'':'s'}</span>${p.sla?'<span class="mini sla">SLA</span>':''}<span class="trace">${esc(p.trace||'')}</span></div>
+  </div>`;
+}
+document.getElementById('n-procs').innerHTML =
+  `<div class="pstrip"><div class="sh">${ICONS.gear} Journey-linked processes — triggered by touchpoints</div><div class="nodes">${PROCESSES.filter(p=>p.kind!=='independent').map(procCard).join('')}</div></div>
+   <div class="pstrip ind"><div class="sh">${ICONS.clock} Independent processes — scheduled / event-driven; dashed arrows show the notifications they emit into journeys</div><div class="nodes">${PROCESSES.filter(p=>p.kind==='independent').map(procCard).join('')}</div></div>`;
+
+document.getElementById('n-systems').innerHTML = Object.entries(SYSTEMS).map(([id,s])=>
+  `<div class="node system${s.type==='external'?' external':''}" data-k="${K('system',id)}">
+     <span class="sa">${esc(s.abbr)}</span><span class="sn">${esc(s.name)}</span><span class="sk">${esc(s.type)}</span>
+   </div>`).join('');
+
+document.getElementById('n-data').innerHTML = DATA.map(d=>
+  `<div class="node data" data-k="${K('data',d.id)}">
+     <div class="dn">${esc(d.name)}</div><div class="dm">Master: ${esc(SYSTEMS[d.master].abbr)}</div>
+   </div>`).join('');
+
+/* ---------- selection & tracing ---------- */
+const mapwrap=document.getElementById('mapwrap'), flow=document.getElementById('flow'), insp=document.getElementById('insp');
+const allNodes=()=>mapwrap.querySelectorAll('.node');
+let selected=null;
+
+function clearSel(){
+  selected=null;
+  allNodes().forEach(n=>n.classList.remove('lit','dim','sel'));
+  flow.innerHTML=''; renderInspEmpty();
+}
+function select(k){
+  selected=k;
+  const lit=closure(k);
+  allNodes().forEach(n=>{
+    const nk=n.dataset.k;
+    n.classList.toggle('lit',lit.has(nk));
+    n.classList.toggle('dim',!lit.has(nk));
+    n.classList.toggle('sel',nk===k);
+  });
+  drawEdges(lit); renderInsp(k);
+}
+mapwrap.addEventListener('click',e=>{
+  const n=e.target.closest('.node');
+  if(!n){clearSel();return;}
+  e.stopPropagation();
+  const k=n.dataset.k;
+  (selected===k)?clearSel():select(k);
+});
+insp.addEventListener('click',e=>{
+  const c=e.target.closest('[data-k]');
+  if(c){select(c.dataset.k); document.querySelector(`.mapwrap .node[data-k="${CSS.escape(c.dataset.k)}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});}
+});
+
+/* ---------- edge drawing ---------- */
+const EDGE_STYLE={
+  pj  :{c:'#8195A4',w:1.5,dash:''},
+  tp  :{c:'#235C97',w:1.8,dash:''},
+  tc  :{c:'#0F766E',w:1.7,dash:''},
+  cp  :{c:'#0F766E',w:1.8,dash:''},
+  ps  :{c:'#127C5A',w:1.8,dash:''},
+  pdR :{c:'#0E7490',w:1.6,dash:''},
+  pdW :{c:'#9A5A12',w:1.8,dash:''},
+  ds  :{c:'#8195A4',w:1.3,dash:'3 3'},
+  emit:{c:'#A15C0F',w:1.9,dash:'5 4'},
+};
+function anchor(el,which){
+  const r=el.getBoundingClientRect(), c=mapwrap.getBoundingClientRect();
+  return which==='top' ? {x:r.left-c.left+r.width/2, y:r.top-c.top}
+                       : {x:r.left-c.left+r.width/2, y:r.bottom-c.top};
+}
+function drawEdges(lit){
+  const W=mapwrap.scrollWidth,H=mapwrap.scrollHeight;
+  flow.setAttribute('width',W);flow.setAttribute('height',H);flow.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s='<defs>';
+  const cols={};
+  Object.entries(EDGE_STYLE).forEach(([k,st])=>{
+    if(cols[st.c])return;cols[st.c]=1;
+    s+=`<marker id="ah-${st.c.slice(1)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${st.c}"/></marker>`;
+  });
+  s+='</defs>';
+  EDGES.forEach(e=>{
+    if(e.rel==='jt')return; // containment shown by grouping
+    if(e.rel==='tp'){ const pid=e.to.split(':')[1]; if(PR[pid]&&PR[pid].capability&&C[PR[pid].capability])return; } // routed via capability
+    if(!lit.has(e.from)||!lit.has(e.to))return;
+    const a=mapwrap.querySelector(`.node[data-k="${CSS.escape(e.from)}"]`);
+    const b=mapwrap.querySelector(`.node[data-k="${CSS.escape(e.to)}"]`);
+    if(!a||!b)return;
+    let key=e.rel;
+    if(e.rel==='pd') key=/[CUD]/.test(e.ops||'')?'pdW':'pdR';
+    const st=EDGE_STYLE[key];
+    const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    const downward = rb.top >= ra.top;
+    const p1=anchor(a,downward?'bottom':'top'), p2=anchor(b,downward?'top':'bottom');
+    const dy=Math.max(26,Math.abs(p2.y-p1.y)/2.2)*(downward?1:-1);
+    s+=`<path d="M ${p1.x} ${p1.y} C ${p1.x} ${p1.y+dy}, ${p2.x} ${p2.y-dy}, ${p2.x} ${p2.y}" fill="none" stroke="${st.c}" stroke-width="${st.w}" ${st.dash?`stroke-dasharray="${st.dash}"`:''} marker-end="url(#ah-${st.c.slice(1)})" opacity=".9"/>`;
+  });
+  flow.innerHTML=s;
+}
+window.addEventListener('resize',()=>{ if(selected) requestAnimationFrame(()=>select(selected)); });
+
+/* ---------- inspector ---------- */
+const TYPE_META={
+  persona:{lbl:'Persona',      c:'var(--ink)',  bg:'var(--bg)',      bd:'var(--line)'},
+  journey:{lbl:'Journey',      c:'var(--user)', bg:'var(--user-bg)', bd:'var(--user-bd)'},
+  tp:     {lbl:'Touchpoint',   c:'var(--user)', bg:'var(--user-bg)', bd:'var(--user-bd)'},
+  cap:    {lbl:'Capability',   c:'var(--cap)',  bg:'var(--cap-bg)',  bd:'var(--cap-bd)'},
+  proc:   {lbl:'Process',      c:'var(--proc)', bg:'var(--proc-bg)', bd:'var(--proc-bd)'},
+  system: {lbl:'System',       c:'#fff',        bg:'var(--ink)',     bd:'var(--ink)'},
+  data:   {lbl:'Data entity',  c:'var(--ret)',  bg:'var(--ret-bg)',  bd:'var(--ret-bd)'},
+};
+const REL_LABELS={
+  pj:['Owns journey','Owned by persona'], jt:['Contains touchpoint','Belongs to journey'],
+  tp:['Triggers process','Triggered by touchpoint'],
+  tc:['Invokes capability','Invoked by touchpoint'],
+  cp:['Realized by process','Realizes capability'],
+  ps:['Runs on system','Hosts process'],
+  pd:['Uses data','Used by process'], ds:['Mastered in system','Masters data entity'],
+  emit:['Emits notification','Emitted by process'],
+};
+function nodeName(k){
+  const [t,id]=k.split(':');
+  return t==='persona'?P[id].name : t==='journey'?J[id].name : t==='tp'?T[id].name
+       : t==='cap'?C[id].name : t==='proc'?PR[id].name : t==='system'?SYSTEMS[id].abbr : D[id].name;
+}
+function chipStyle(k){
+  const t=k.split(':')[0], m=TYPE_META[t];
+  return `style="color:${m.c};background:${m.bg};border-color:${m.bd}"`;
+}
+function connsHTML(k){
+  const groups={};
+  (OUT[k]||[]).forEach(e=>{if(e.rel==='jt'&&k.split(':')[0]!=='journey')return;(groups[REL_LABELS[e.rel][0]]=groups[REL_LABELS[e.rel][0]]||[]).push({k:e.to,ops:e.ops,js:e.journeys});});
+  (IN[k]||[]).forEach(e=>{(groups[REL_LABELS[e.rel][1]]=groups[REL_LABELS[e.rel][1]]||[]).push({k:e.from,ops:e.ops,js:e.journeys});});
+  const scopeNote=js=>js?` <span class="trace" title="${esc(js.map(j=>J[j]?J[j].name:j).join(' · '))}">only ${js.map(esc).join(', ')}</span>`:'';
+  const g=Object.entries(groups).map(([lbl,items])=>
+    `<div class="grp"><div class="gl">${lbl}</div><div class="chips">${
+      items.map(it=>`<span class="chip" ${chipStyle(it.k)} data-k="${it.k}">${esc(nodeName(it.k))}${it.ops?`<span class="ops">${it.ops}</span>`:''}${scopeNote(it.js)}</span>`).join('')
+    }</div></div>`).join('');
+  return g?`<div class="sect">Connected — click to navigate</div><div class="conns">${g}</div>`:'';
+}
+function attr(kk,vv){return `<div class="attr"><span class="k">${kk}</span><span class="v">${vv}</span></div>`;}
+function typePill(t){const m=TYPE_META[t];return `<span class="typ" style="color:${m.c};background:${m.bg};border-color:${m.bd}">${m.lbl}</span>`;}
+function rulesHTML(p){
+  if(!p.rules||!p.rules.length)return '';
+  return `<div class="sect">Business rules (${p.rules.length})</div>`+p.rules.map((r,i)=>{
+    const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+    return `<div class="rule" style="border-left-color:${st.c}">
+      <div class="rh"><span class="rid">${p.id}-R${i+1}</span><span class="rt" style="color:${st.c};background:${st.bg};border-color:${st.bd}">${r.type}</span></div>
+      <div class="rx">${esc(r.text)}</div>${r.ref?`<div class="rref">↳ ${esc(r.ref)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function stepsHTML(p){
+  if(!p.steps||!p.steps.length)return '';
+  return `<div class="sect">Process steps (${p.steps.length})</div>`+p.steps.map((s,i)=>{
+    const sr=(s.rules||[]).map(r=>{
+      const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+      return `<div class="srule"><span class="rt" style="color:${st.c};background:${st.bg};border-color:${st.bd}">${r.type}</span>${esc(r.text)}${r.ref?` <span class="trace">${esc(r.ref)}</span>`:''}</div>`;
+    }).join('');
+    const io=[s.in?`in: ${esc(s.in)}`:'',s.out?`out: ${esc(s.out)}`:''].filter(Boolean).join(' → ');
+    return `<div class="step">
+      <div class="sh2"><span class="snum">${i+1}</span><span class="sname">${esc(s.name)}</span></div>
+      <div class="sattr"><b>${esc(s.actor||'—')}</b>${s.system&&SYSTEMS[s.system]?' · '+esc(SYSTEMS[s.system].abbr):''}${io?' · '+io:''}</div>
+      ${sr?`<div class="srules">${sr}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function capPersonas(cid){
+  const ps=new Set();
+  TOUCHPOINTS.forEach(t=>{ if((t.triggers||[]).some(pid=>PR[pid]&&PR[pid].capability===cid)){ const j=J[t.journey]; if(j) ps.add(j.persona); } });
+  return [...ps].map(id=>P[id]?P[id].name:id);
+}
+function renderInsp(k){
+  const [t,id]=k.split(':');
+  let h='';
+  if(t==='persona'){const p=P[id];
+    h=typePill(t)+`<h3>${esc(p.name)}</h3><p class="desc">“${esc(p.goal)}”</p><div class="attrs">${attr('Role',esc(p.role))+attr('Journeys',JOURNEYS.filter(j=>j.persona===id).length)}</div>`;
+  }else if(t==='journey'){const j=J[id];
+    h=typePill(t)+`<h3>${esc(j.name)}</h3><p class="desc">Target outcome: ${esc(j.outcome)}</p><div class="attrs">${attr('Persona',esc(P[j.persona].name))+attr('Touchpoints',TOUCHPOINTS.filter(x=>x.journey===id).length)+attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(j.trace||'—')}</span>`)}</div>`;
+  }else if(t==='tp'){const x=T[id];
+    h=typePill(t)+`<h3>${esc(x.name)}</h3><p class="desc">${esc(x.desc)}</p><div class="attrs">${
+      attr('Journey',esc(J[x.journey].name)+' · step '+x.seq)+
+      attr('Initiated by',x.init==='user'?'<b style="color:var(--user)">User</b> — the persona acts':'<b style="color:var(--sys)">System</b> — notification / event surfaces to the persona')+
+      attr('Channel',esc(x.channel))+
+      attr('Fulfilment',(x.ful||[]).map(f=>FUL_LABEL[f]).join(' · '))+
+      (x.sla?attr('SLA',esc(x.sla)):'')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(x.trace||'—')}</span>`)
+    }</div>`;
+  }else if(t==='cap'){const c=C[id];
+    const procs=PROCESSES.filter(p=>p.capability===id), personas=capPersonas(id);
+    h=typePill(t)+`<h3>${esc(c.name)}</h3><p class="desc">${esc(c.desc)}</p><div class="attrs">${
+      attr('Domain',esc(c.domain))+
+      attr('Reuse',`<span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span>`)+
+      attr('Realized by',procs.length+' process'+(procs.length===1?'':'es'))+
+      attr('Exercised by',personas.length?personas.join(' · '):'—')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(c.trace||'—')}</span>`)
+    }</div>`;
+  }else if(t==='proc'){const p=PR[id];
+    h=typePill(t)+`<h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p><div class="attrs">${
+      attr('Kind',p.kind==='independent'?'<b style="color:var(--hand)">Independent</b> — scheduled / event-driven, no touchpoint trigger':'Journey-linked — triggered by a touchpoint')+
+      (p.capability&&C[p.capability]?attr('Capability',esc(C[p.capability].name)):'')+
+      attr('Trigger',esc(p.trigger))+
+      attr('Runs on',esc(SYSTEMS[p.system].name))+
+      (p.sla?attr('SLA',esc(p.sla)):'')+
+      attr('Trace ref',`<span class="trace" style="font-size:9px">${esc(p.trace||'—')}</span>`)
+    }</div>`+rulesHTML(p)+stepsHTML(p);
+  }else if(t==='system'){const s=SYSTEMS[id];
+    const procs=PROCESSES.filter(p=>p.system===id).length, mastered=DATA.filter(d=>d.master===id).length;
+    h=typePill(t)+`<h3>${esc(s.name)}</h3><p class="desc">${s.type==='external'?'External / third-party system.':s.type==='channel'?'Customer-facing channel system.':'Core internal platform.'}</p><div class="attrs">${attr('Code',esc(s.abbr))+attr('Type',esc(s.type))+attr('Hosts',procs+' process'+(procs===1?'':'es'))+attr('Masters',mastered+' data entit'+(mastered===1?'y':'ies'))}</div>`;
+  }else if(t==='data'){const d=D[id];
+    h=typePill(t)+`<h3>${esc(d.name)}</h3><p class="desc">${esc(d.desc)}</p><div class="attrs">${attr('Mastered in',esc(SYSTEMS[d.master].name))}</div>`;
+  }
+  insp.innerHTML=h+connsHTML(k);
+}
+function renderInspEmpty(){
+  const rules=PROCESSES.reduce((a,p)=>a+p.rules.length,0);
+  const capChips=CAPS.map(c=>`<span class="chip" ${chipStyle(K('cap',c.id))} data-k="${K('cap',c.id)}">${esc(c.name)}</span>`).join('');
+  const perChips=PERSONAS.map(p=>`<span class="chip" ${chipStyle(K('persona',p.id))} data-k="${K('persona',p.id)}">${esc(p.name)}</span>`).join('');
+  insp.innerHTML=`<div class="empty start"><b style="font-family:'Fraunces',serif;font-size:15px;color:var(--ink)">Start here</b><br>Pick a starting point below, or click any node in the map. Everything connected lights up and its full detail — description, rules, steps, SLA, trace and connections — appears here. Click a connection to drill onward; click the background to reset.
+    ${CAPS.length?`<div class="lens">Start high-level — by capability</div><div class="startchips">${capChips}</div>`:''}
+    <div class="lens">Or start with a persona</div><div class="startchips">${perChips}</div>
+    <div class="counts">
+      <div class="cnt"><b>${PERSONAS.length}</b><span>Personas</span></div>
+      <div class="cnt"><b>${JOURNEYS.length}</b><span>Journeys</span></div>
+      <div class="cnt"><b>${TOUCHPOINTS.length}</b><span>Touchpoints</span></div>
+      <div class="cnt"><b>${CAPS.length}</b><span>Capabilities</span></div>
+      <div class="cnt"><b>${PROCESSES.length}</b><span>Processes</span></div>
+      <div class="cnt"><b>${rules}</b><span>Business rules</span></div>
+    </div></div>`;
+}
+renderInspEmpty();
+
+/* ---------- appendix: rules register ---------- */
+(function(){
+  let rows='';
+  PROCESSES.forEach(p=>p.rules.forEach((r,i)=>{
+    const st=RULE_STYLE[r.type]||RULE_STYLE.policy;
+    rows+=`<tr><td class="mono">${p.id}-R${i+1}</td>
+      <td><span class="rt" style="font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:8px;border:1px solid ${st.bd};color:${st.c};background:${st.bg}">${r.type}</span></td>
+      <td>${esc(r.text)}</td>
+      <td>${esc(p.name)}</td>
+      <td class="mono">${esc(SYSTEMS[p.system].abbr)}</td>
+      <td class="mono">${esc(r.ref||p.trace||'—')}</td></tr>`;
+  }));
+  document.getElementById('rules-tbl').innerHTML=
+    `<thead><tr><th>Rule ID</th><th>Type</th><th>Rule (condition → action)</th><th>Process</th><th>System</th><th>Trace ref</th></tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: capability map ---------- */
+(function(){
+  if(!CAPS.length){document.getElementById('cap-cards').closest('.apx').style.display='none';
+    document.getElementById('cov-tbl').closest('.apx').style.display='none';return;}
+  document.getElementById('cap-cards').innerHTML=CAPS.map(c=>{
+    const procs=PROCESSES.filter(p=>p.capability===c.id);
+    return `<div class="intcard">
+      <div class="route"><span class="chip" ${chipStyle(K('cap',c.id))} data-k="${K('cap',c.id)}">${esc(c.name)}</span><span class="reuse ${c.reuse||'core'}">${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span></div>
+      <div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px">${esc(c.domain)} · realized by</div>
+      <ul>${procs.map(p=>`<li><b>${esc(p.name)}</b> <span class="mono">${esc(SYSTEMS[p.system].abbr)}</span></li>`).join('')||'<li>—</li>'}</ul>
+    </div>`;
+  }).join('');
+})();
+
+/* ---------- appendix: capability × persona coverage ---------- */
+(function(){
+  if(!CAPS.length)return;
+  const head=PERSONAS.map(p=>`<th class="p" title="${esc(p.name)}">${esc(p.name.split(/[ /]/)[0])}</th>`).join('');
+  const rows=CAPS.map(c=>{
+    const covered=new Set(capPersonas(c.id));
+    const cells=PERSONAS.map(p=>`<td class="c" style="color:${covered.has(p.name)?'var(--cap)':'var(--line)'}">${covered.has(p.name)?'●':'·'}</td>`).join('');
+    return `<tr><td><b>${esc(c.name)}</b><br><span class="mono">${esc(c.domain)} · ${esc(REUSE_LABEL[c.reuse]||c.reuse||'core')}</span></td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('cov-tbl').innerHTML=`<thead><tr><th>Capability</th>${head}</tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: CRUD matrix ---------- */
+(function(){
+  const head=PROCESSES.map(p=>`<th class="p" title="${esc(p.name)} — ${esc(SYSTEMS[p.system].name)}">${p.id}</th>`).join('');
+  const opsColor=o=>/[CUD]/.test(o)?'var(--per)':'var(--ret)';
+  const rows=DATA.map(d=>{
+    const cells=PROCESSES.map(p=>{
+      const ref=(p.data||[]).find(x=>x.e===d.id);
+      return `<td class="c" style="color:${ref?opsColor(ref.ops):'var(--line)'}">${ref?ref.ops:'·'}</td>`;
+    }).join('');
+    return `<tr><td><b>${esc(d.name)}</b><br><span class="mono">master: ${esc(SYSTEMS[d.master].abbr)}</span></td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('crud-tbl').innerHTML=
+    `<thead><tr><th>Data entity</th>${head}</tr></thead><tbody>${rows}</tbody>`;
+})();
+
+/* ---------- appendix: implied integrations ---------- */
+(function(){
+  const pairs={}; // "A→B" -> {from,to,kind,items:[]}
+  PROCESSES.forEach(p=>{
+    (p.data||[]).forEach(ref=>{
+      const master=D[ref.e].master;
+      if(master===p.system)return;
+      const write=/[CUD]/.test(ref.ops);
+      const from=write?p.system:master, to=write?master:p.system;
+      const key=from+'→'+to+(write?':w':':r');
+      (pairs[key]=pairs[key]||{from,to,kind:write?'writes':'provides',items:[]})
+        .items.push(`<b>${esc(D[ref.e].name)}</b> ${write?'written':'read'} by ${esc(p.name)} (${ref.ops})`);
+    });
+  });
+  document.getElementById('int-cards').innerHTML=Object.values(pairs).map(x=>
+    `<div class="intcard">
+      <div class="route"><span class="sb">${esc(SYSTEMS[x.from].abbr)}</span><span class="arr">${ICONS.arrow}</span><span class="sb">${esc(SYSTEMS[x.to].abbr)}</span><span class="kind">${x.kind}</span></div>
+      <ul>${x.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+})();
+</script>
+</body>
+</html>

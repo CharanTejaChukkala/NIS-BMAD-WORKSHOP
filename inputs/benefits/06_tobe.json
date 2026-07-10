@@ -1,0 +1,903 @@
+{
+  "meta": {
+    "eyebrow": "NIS Guyana — benefits (line-of-business slice)",
+    "title": "The benefits to-be structure: how an insured person, survivor, self-employed person, pensioner or care provider claims and is paid a benefit across the three NIS branches (Long-Term, Short-Term, Industrial) plus CARICOM totalisation — with the certified as-is eligibility/calculation/deadline rules carried forward and the 14 approved enhancements composed as genuinely new capability.",
+    "lede": "A composed to-be graph for the benefits capability. Content is APPLIED from the human-approved decision log (05_decision_log.md, GATE: APPROVED 2026-07-09, all 174 rows disposed; 90-item auto-carry batch approved at a 20% sample; 84 item-by-item rows filled): the 90 tier:auto nodes are carried; the 40 tier:review as-is high-stakes rules are carried, each preserving its NEEDS SME CERTIFICATION flag; the 14 approved enhancements (BM-01,02,05,06,07,08,09,11,13,14,15,16,17,18) are added as mode=enhancement with dual provenance (as-is/corpus-silence citation + sourced benchmark). Deliberately NOT built as resolved rules: BR-14 (Survivors' widower age, defer — needs SME, Contradiction C-3) and the open Contradictions C-1 (insurable-earnings ceiling) and C-2 (OAP rate floor) — each is represented as an explicit open item flagged unresolved, never a guessed value; BR-3 carries only its calc STRUCTURE with the floor value flagged unresolved pending SME (C-2). Not composed: the 4 review-for-source items (B-26, F-4, BR-41, P-11) and 18 gap-ledger rows (defer — needs source) appear as known-gap flags, not fully-specified nodes; GAP-19/BR-55 is dropped; enhancements BM-03/04/10/12 are dropped entirely. BR-50 is de-duplicated against BR-29 (single node). Every node's rule/content traces to a decision-log id and a source {file, locator} (dual provenance, mode=to-be) in each node's prov block. The STRUCTURE — claim journeys by benefit branch, touchpoint ordering, capability boundaries, how branch claims share the eligibility/medical/adjudication/payment/governance spine — is the Composer's PROPOSAL, disposed at the architect gate (06_structure_proposal.md).",
+    "takeaway": "Benefits is modelled as <b>eight journeys</b>: five claimant/survivor-facing <b>claim journeys by benefit branch</b> — <b>Long-Term</b> (Old Age, Invalidity), <b>Survivors/Death/Funeral</b>, <b>Short-Term</b> (Sickness, Maternity, Medical/Dental/Spectacle Care), <b>Industrial</b> (Injury, Injury Medical Care, Disablement, Constant Attendance, Provisional Assessment) and <b>CARICOM totalisation</b> — plus <b>Receive &amp; manage payment</b> (pensioner), <b>Provider onboarding &amp; medical evidence</b>, and the internal <b>Adjudicate, approve &amp; authorize payment</b> journey. Each branch claim reuses a shared spine of <b>Eligibility &amp; benefit calculation</b>, <b>Medical evidence &amp; provider management</b>, <b>Adjudication / appeals / status</b>, <b>Disbursement</b>, and <b>data / parameter / access governance</b> rather than re-modelling them per branch. The certified as-is rules are carried as process rules (38 flagged NEEDS SME CERTIFICATION — the 40 certified SME rows minus BR-14 [not built, deferred] and BR-50 [de-duplicated into BR-29] — incl. the human-corrected BR-26 disablement rounding = multiple of 10). Load-bearing open items surfaced, not resolved: <b>C-1</b> ceiling, <b>C-2</b> OAP floor (feeds BR-3), <b>C-3</b>/BR-14 widower age. The 14 enhancements are woven in: digital-first claim submission (BM-01), status tracking/notifications (BM-02), automated eligibility/contribution checks (BM-07), electronic medical-evidence exchange (BM-08), CARICOM data exchange (BM-09), EFT/mobile disbursement default (BM-13), practitioner verification (BM-14), provider onboarding (BM-15), rules-as-code parameter engine (BM-16, explicitly NOT resolving C-1/C-2), function-based staff access (BM-17), longitudinal claim history (BM-18), unified Keycloak claimant auth (BM-05), appeals path (BM-06) and accessibility remediation (BM-11).",
+    "foot": "NIS benefits to-be · composed from 05_decision_log.md (GATE: APPROVED 2026-07-09) · as-is carried from 02_certified.md / 01_asis.md · enhancements from 04_enhancements.md (14 approved, 4 dropped) · open contradictions C-1/C-2/C-3 surfaced not merged · STRUCTURE is the Composer's proposal · NOT validated for projection until a human architect signs off 06_structure_proposal.md"
+  },
+  "personas": [
+    {
+      "id": "claimant",
+      "name": "Insured Person / Claimant",
+      "role": "External · Claimant",
+      "goal": "Claim the benefit I am entitled to (Old Age, Invalidity, Sickness, Maternity, Injury, etc.) without carrying paper between offices, and see where my claim stands",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry (§1 batch A-1 Insured Person/Claimant)", "file": "02_certified.md", "locator": "A-1 (D4 p.3)" },
+        { "decision": "new-from-intent BM-01 digital claim channel (§2G, APPROVED)", "file": "04_enhancements.md", "locator": "BM-01 (GOV.UK Service Standard pts 3-4)" }
+      ]
+    },
+    {
+      "id": "employer",
+      "name": "Employer",
+      "role": "External · Claim contributor",
+      "goal": "Complete my part of an employee's claim (Statement of Earnings SB1, Notice of Accident IB1) electronically instead of on paper",
+      "icon": "briefcase",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry (§1 batch A-2 Employer)", "file": "02_certified.md", "locator": "A-2 (D4 p.20-22)" },
+        { "decision": "new-from-intent BM-08 electronic medical/employer evidence exchange (§2G, APPROVED)", "file": "04_enhancements.md", "locator": "BM-08 (UK digital fit note)" }
+      ]
+    },
+    {
+      "id": "selfemployed",
+      "name": "Self-Employed Person",
+      "role": "External · Claimant",
+      "goal": "Claim short-term / medical-care benefits with my declared income and contribution record verified against the ledger rather than manually against receipts",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry (§1 batch A-3 Self-Employed Person; BR-52 self-employed vetting)", "file": "02_certified.md", "locator": "A-3 (D10); BR-52 (D10)" },
+        { "decision": "new-from-intent BM-07 automated eligibility/contribution check (§2G, APPROVED)", "file": "04_enhancements.md", "locator": "BM-07 (GovStack/OpenSPP DPI)" }
+      ]
+    },
+    {
+      "id": "survivor",
+      "name": "Survivor / Dependant",
+      "role": "External · Claimant (death-triggered)",
+      "goal": "Claim the Survivors' Pension/Grant, Industrial Death Benefit or Funeral Benefit I am entitled to after the death of an insured person",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry (§1 batch A-12 Survivor/Dependant)", "file": "02_certified.md", "locator": "A-12 (D4 p.11-13)" },
+        { "decision": "carry §2A/2B Survivors + Industrial-Death + Funeral rules (BR-12..24)", "file": "05_decision_log.md", "locator": "2A BR-12/13/15/17/22; 2B BR-16/18/19/20/21" }
+      ]
+    },
+    {
+      "id": "pensioner",
+      "name": "Pensioner / Nominee",
+      "role": "External · Payee",
+      "goal": "Receive my pension by bank/mobile transfer by default, renew my Life Certificate without an unnecessary office visit, and nominate someone to act when I cannot attend",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry (§1 batch A-9 Pensioner, A-10 Person Nominated to Act; BR-7/BR-53; P-7/P-8)", "file": "02_certified.md", "locator": "A-9/A-10 (D8); BR-7 (D4 p.5); BR-53 (D8)" },
+        { "decision": "new-from-intent BM-13 EFT/mobile disbursement default (§2G, APPROVED)", "file": "04_enhancements.md", "locator": "BM-13 (ISSA ICT Guidelines; UNDP DPI)" }
+      ]
+    },
+    {
+      "id": "provider",
+      "name": "Medical Practitioner / Care Provider",
+      "role": "External · Evidence & institutional provider",
+      "goal": "Submit medical certificates electronically, have my registration verified automatically, and onboard/renew my institution as a group-claim provider without undocumented manual paperwork",
+      "icon": "clipboard",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry (§1 batch A-6 Medical Adviser/Board/Referee)", "file": "02_certified.md", "locator": "A-6 (D9)" },
+        { "decision": "new-from-intent BM-08 e-medical-evidence, BM-14 practitioner verification, BM-15 provider onboarding (§2G, APPROVED)", "file": "04_enhancements.md", "locator": "BM-08 (UK fit note); BM-14 (UK GMC register); BM-15 (CAQH ProView)" }
+      ]
+    },
+    {
+      "id": "benefitsofficer",
+      "name": "Benefits Officer / Medical Board / General Manager",
+      "role": "Internal · Adjudication & approval hierarchy",
+      "goal": "Adjudicate, verify eligibility, assess medical evidence, approve and authorize benefit payments with case visibility and a defined appeals path",
+      "icon": "clipboard",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry (§1 batch A-5 Benefits Officer, A-7 General Manager, A-8 NI Clerk; A-6 Medical Board)", "file": "02_certified.md", "locator": "A-5 (D1); A-7 (D4 p.15,51-53); A-8 (D10); A-6 (D9)" },
+        { "decision": "new-from-standard BM-06 appeals path, BM-17 function-based access (§2G, APPROVED)", "file": "04_enhancements.md", "locator": "BM-06 (US SSA appeals); BM-17 (NIST RBAC)" }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J-LTB",
+      "persona": "claimant",
+      "name": "Claim a Long-Term benefit (Old Age / Invalidity)",
+      "outcome": "Old Age (OAP/OAG) or Invalidity (INP/ING) claim submitted, eligibility and rate determined against certified rules, decision and pension/grant payment issued with status visibility",
+      "trace": "P-1/P-2; BR-1..11; BM-01/BM-07",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-1/P-2, B-1..4, BR-1..11 (§1 + §2A/2B); new-from-intent BM-01/BM-07", "file": "05_decision_log.md", "locator": "§1 P-1/P-2/B-1..4; 2A BR-1/2/8/9/11; 2B BR-3/4/5/10; 2G BM-01/BM-07" }
+      ]
+    },
+    {
+      "id": "J-SURV",
+      "persona": "survivor",
+      "name": "Claim a death-triggered benefit (Survivors / Industrial Death / Funeral)",
+      "outcome": "Survivors' Pension/Grant (B-5/B-6), Industrial Death Benefit (B-7) and/or Funeral Benefit (B-8) claim submitted and decided, with the Survivors vs Industrial-Death rule attribution kept distinct",
+      "trace": "B-5/B-6/B-7/B-8; BR-12..24",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-5..8, BR-12/13/15/16/17/18/19/22/23/24 (§1 + §2A/2B); BR-20/21 re-attributed to B-7 per §2B corrected edges; BR-14 NOT built (defer — needs SME, C-3)", "file": "05_decision_log.md", "locator": "§1 B-5..8; 2A BR-12/13/15/17/22; 2B BR-16/18/19/20/21; 2A BR-14 defer; 2E C-3" }
+      ]
+    },
+    {
+      "id": "J-STB",
+      "persona": "claimant",
+      "name": "Claim a Short-Term benefit (Sickness / Maternity / Care)",
+      "outcome": "Sickness (SIB), Sickness Medical Care, Maternity (MAB/MAG) or grouped Medical/Dental/Spectacle Care claim submitted with electronic medical certificate and employer statement, decided and paid",
+      "trace": "P-3/P-11; BR-29..33/41/42/43/47/48/49/50; BM-01/BM-08",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-3, B-11/12/16..23, BR-29..33/42/43/47/48/49; BR-50 de-duped into BR-29; BR-41/P-11 NOT built (defer — needs source)", "file": "05_decision_log.md", "locator": "§1 P-3/B-11/12/16-23; 2A BR-29/33/34/42/43/47/49/50; 2B BR-30/31; 2C BR-48; 2D BR-41/P-11 defer" }
+      ]
+    },
+    {
+      "id": "J-IND",
+      "persona": "claimant",
+      "name": "Claim an Industrial benefit (Injury / Med Care / Disablement / Constant Attendance)",
+      "outcome": "Injury (INB), Injury Medical Care (IMC), Disablement (DSP/DSG), Constant Attendance (CAB) or Provisional Assessment claim submitted, Medical Board assessment obtained where required, decided and paid",
+      "trace": "P-4/P-5/P-6; BR-25..27/34..40/44..46/51; BM-01/BM-08",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-4/P-5/P-6, B-9/10/13/14/15/24, BR-25/26/27/34/35/36/38/40/44/45/46/51 (§1 + §2A/2B/2C)", "file": "05_decision_log.md", "locator": "§1 P-4/5/6/B-9/10/13/14/15/24; 2A BR-25/34/38/40; 2B BR-26/27/35/36; 2C BR-46; §1 BR-37/39/44/45/51" }
+      ]
+    },
+    {
+      "id": "J-CARICOM",
+      "persona": "claimant",
+      "name": "Claim under the CARICOM totalisation agreement (Disablement)",
+      "outcome": "CARICOM Partial Pension (Disablement) claim decided via the Action Sheet calculation, with data exchanged electronically with the partner scheme instead of on paper",
+      "trace": "P-9; B-25; BR-28; F-10; BM-09",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-9, B-25, BR-28, F-10 (§1 + §2B); new-from-intent BM-09 digitize CARICOM exchange", "file": "05_decision_log.md", "locator": "§1 P-9/B-25/F-10; 2B BR-28; 2G BM-09" }
+      ]
+    },
+    {
+      "id": "J-PAY",
+      "persona": "pensioner",
+      "name": "Receive & manage my benefit payment",
+      "outcome": "Benefit disbursed by EFT/bank/mobile as the default method, Life Certificate renewed, and a Person Nominated to Act appointed where the pensioner cannot attend",
+      "trace": "BR-7/BR-53/BR-54; P-7/P-8/P-12; DE-14; BM-13",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-7/BR-53/BR-54, P-7/P-8/P-12, DE-14 (§1); new-from-intent BM-13 EFT/mobile default; B-26 undrawn NOT built (defer — needs source)", "file": "05_decision_log.md", "locator": "§1 BR-7/53/54/P-7/8/12/DE-14; 2G BM-13; 2D B-26 defer" }
+      ]
+    },
+    {
+      "id": "J-PROV",
+      "persona": "provider",
+      "name": "Onboard as a provider & submit medical evidence",
+      "outcome": "Medical practitioner/institution onboarded with a system-issued code and periodic compliance renewal, and medical evidence submitted electronically with practitioner registration verified in real time",
+      "trace": "F-4/F-7/F-8; BM-08/BM-14/BM-15",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-39/F-7/F-8 medical-cert forms (§1); F-4 SB6 NOT field-built (defer — needs source); new-from-intent BM-08/BM-14/BM-15", "file": "05_decision_log.md", "locator": "§1 BR-39/F-7/F-8; 2D F-4 defer; 2G BM-08/BM-14/BM-15" }
+      ]
+    },
+    {
+      "id": "J-OFF",
+      "persona": "benefitsofficer",
+      "name": "Adjudicate, approve & authorize benefit payment",
+      "outcome": "Claims routed through the approval hierarchy, eligibility/contribution counts verified, medical evidence and disablement percentage assessed, payments approved and authorized, and appeals handled",
+      "trace": "P-10; BR-52; A-5/A-7/A-8; BM-02/BM-06/BM-07",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-10, BR-52 (§1); new-from-intent BM-07; new-from-standard BM-02 status, BM-06 appeals", "file": "05_decision_log.md", "locator": "§1 P-10/BR-52; 2G BM-02/BM-06/BM-07" }
+      ]
+    }
+  ],
+  "touchpoints": [
+    {
+      "id": "T-LTB1", "journey": "J-LTB", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Sign in & start an Old-Age / Invalidity claim",
+      "desc": "Claimant authenticates via the unified Guyana-wide identity (BM-05, Keycloak — never a bespoke NIS login per the standing engagement decision) and starts a Long-Term claim online (BM-01), an enhancement over today's paper OAB1 (F-1) / Inv.B1 (F-2) submitted in person at a local office (P-1/P-2). Paper/in-office intake remains available (officeapp) and forms are reviewed for accessibility (BM-11).",
+      "ful": ["exp"], "triggers": ["P_LTB_CLAIM"], "trace": "F-1/F-2/P-1/P-2/BM-01/BM-05/BM-11", "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-1/P-2, F-1/F-2 (§1); new-from-intent BM-01; new-from-standard BM-05/BM-11", "file": "05_decision_log.md", "locator": "§1 P-1/P-2/F-1/F-2; 2G BM-01/BM-05/BM-11" },
+        { "decision": "as-is source", "file": "01_asis.md", "locator": "P-1 (D4 p.5-6); P-2 (D4 p.10); F-1 (D4 p.6); F-2 (D4 p.10)" }
+      ]
+    },
+    {
+      "id": "T-LTB2", "journey": "J-LTB", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit claim, documents & run eligibility check",
+      "desc": "Claimant submits the Old-Age/Invalidity claim with supporting documents (Birth Certificate, Social Security Card, National ID per BR-6; Invalidity claim + 'Invalid' definition per BR-11). The system runs an automated eligibility/contribution-count check against the contribution ledger (BM-07) instead of a manual NI-Clerk lookup, applying the certified eligibility thresholds (BR-1/BR-2/BR-8/BR-9) and rate calculations (BR-3/BR-4/BR-5/BR-10) — all NEEDS SME CERTIFICATION; BR-3's OAP floor is flagged UNRESOLVED pending SME (C-2).",
+      "ful": ["exp", "per"], "triggers": ["P_LTB_CLAIM", "P_ELIG_CALC"], "trace": "BR-1..11/BM-07", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-1/2/4/5/6/8/9/10/11 (SME-cert); BR-3 structure-only (floor UNRESOLVED, C-2); new-from-intent BM-07", "file": "05_decision_log.md", "locator": "2A BR-1/2/8/9/11; 2B BR-3(defer floor)/4/5/10; 2G BM-07; 2E C-2" }
+      ]
+    },
+    {
+      "id": "T-LTB3", "journey": "J-LTB", "seq": 3, "init": "user", "channel": "Self-service portal",
+      "name": "Track claim status",
+      "desc": "Claimant sees where the submitted claim currently sits and any outstanding documents (BM-02) — the missing claimant-visible half of the claim lifecycle that the certified as-is has no node for.",
+      "ful": ["exp", "ret"], "triggers": ["P_ADJUDICATE"], "trace": "BM-02", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BM-02 status tracking", "file": "04_enhancements.md", "locator": "BM-02 (US SSA check-application-status); 05_decision_log.md 2G BM-02 APPROVED" }
+      ]
+    },
+    {
+      "id": "T-LTB4", "journey": "J-LTB", "seq": 4, "init": "system", "channel": "Email + SMS",
+      "name": "Decision & pension/grant payment notification",
+      "desc": "System-initiated notification of the decision and payment (BM-02). Emitted by the adjudication process.",
+      "ful": ["exp"], "triggers": [], "trace": "BM-02", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BM-02 notifications", "file": "04_enhancements.md", "locator": "BM-02; 05_decision_log.md 2G BM-02 APPROVED" }
+      ]
+    },
+    {
+      "id": "T-SURV1", "journey": "J-SURV", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Report a death & start a survivors/death/funeral claim",
+      "desc": "Survivor/dependant starts a death-triggered claim (BM-01). The qualifying event (BR-12) determines which benefit(s) apply: Survivors' Pension/Grant (B-5/B-6), Industrial Death Benefit (B-7, if death from a relevant workplace injury), and/or Funeral Benefit (B-8). Paper/in-office intake remains available.",
+      "ful": ["exp"], "triggers": ["P_SURV_CLAIM"], "trace": "B-5/6/7/8/BR-12/BM-01", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-5..8, BR-12 (SME-cert); new-from-intent BM-01", "file": "05_decision_log.md", "locator": "§1 B-5..8; 2A BR-12; 2G BM-01" },
+        { "decision": "as-is source", "file": "01_asis.md", "locator": "B-5/6/7/8 (D4 p.11-16, p.49-53 + D2); BR-12 (D4 p.11)" }
+      ]
+    },
+    {
+      "id": "T-SURV2", "journey": "J-SURV", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit survivor/death/funeral documents & evidence",
+      "desc": "Survivor submits entitlement evidence. Distinct rule sets are applied and MUST NOT be conflated: Survivors' Pension entitlement (widow BR-13, orphan BR-15), rate schedule BR-16, duration BR-18, and remarriage/gratuity BR-19 all attach to Survivors' Pension (B-5); the Industrial Death Benefit rates (BR-20) and lump-sum cap (BR-21) attach to Industrial Death Benefit (B-7, not Survivors); Funeral Benefit eligibility (BR-22), payee (BR-23) and amount (BR-24) attach to Funeral Benefit (B-8). BR-14 (widower minimum age) is UNRESOLVED and NOT built — see the open item on P_SURV_CLAIM (Contradiction C-3).",
+      "ful": ["exp", "per"], "triggers": ["P_SURV_CLAIM", "P_ELIG_CALC"], "trace": "BR-13..24/BM-07", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-13/15/16/17/18/19/22/23/24 (SME-cert); BR-20/21 attached to B-7 per §2B corrected edges; BR-14 NOT built (defer — needs SME, C-3)", "file": "05_decision_log.md", "locator": "2A BR-13/15/17/22; 2B BR-16/18/19/20/21; §1 BR-23/24; 2A BR-14 defer; 2E C-3" }
+      ]
+    },
+    {
+      "id": "T-SURV3", "journey": "J-SURV", "seq": 3, "init": "system", "channel": "Email + SMS",
+      "name": "Decision & payment notification",
+      "desc": "System-initiated decision/payment notification (BM-02), emitted by the adjudication process. Note the GM may substitute an annuity for the Industrial Death lump sum (BR-21, A-7 approves).",
+      "ful": ["exp"], "triggers": [], "trace": "BM-02/BR-21", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BM-02; carry BR-21 GM-approval edge (A-7 approves)", "file": "05_decision_log.md", "locator": "2G BM-02; 2B BR-21 (A-7 GM approves)" }
+      ]
+    },
+    {
+      "id": "T-STB1", "journey": "J-STB", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Start a Sickness / Maternity / Care claim",
+      "desc": "Claimant starts a Short-Term claim online (BM-01) — Sickness (SIB, B-11), Sickness Medical Care (B-12), Maternity (MAB/MAG, B-16/B-17), or grouped Medical/Dental/Spectacle Care (MCC/MCP/SCC/SCP/DCC/DCP, B-18..B-23). Today these are paper SB1/SB6 (P-3) processes. The regrouped/batch handling (BR-41/P-11) is NOT built — deferred needs source (D3 unrelocatable).",
+      "ful": ["exp"], "triggers": ["P_STB_CLAIM"], "trace": "B-11/12/16..23/P-3/BM-01", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-11/12/16..23, P-3 (§1); new-from-intent BM-01; BR-41/P-11 NOT built (defer — needs source)", "file": "05_decision_log.md", "locator": "§1 B-11/12/16-23/P-3; 2G BM-01; 2D BR-41/P-11 defer" }
+      ]
+    },
+    {
+      "id": "T-STB2", "journey": "J-STB", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit medical certificate & employer statement",
+      "desc": "Claimant/employer/self-employed person submit the medical certificate and earnings statement electronically (BM-08) instead of carrying paper (SB6/SB6A1 F-4, SB1 F-3, self-employed B700F1 F-11). Eligibility applies certified rules: SIB (BR-29/BR-50 — single de-duplicated rule), SIB rate/duration (BR-30/BR-31), claim manner (BR-32), Sickness Medical Care (BR-33), Maternity (BR-47), Maternity docs/deadline (BR-48), Maternity Grant (BR-49), Care Contributor/Pensioner (BR-42/BR-43). F-4 (SB6) field body is NOT built (defer — needs source).",
+      "ful": ["exp", "per"], "triggers": ["P_STB_CLAIM", "P_MED_EVIDENCE"], "trace": "BR-29..33/42/43/47..50/BM-08", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-29/30/31/33/42/43/47/48/49 (SME-cert); BR-32 claim-manner + BR-50 de-duped into BR-29 (§1/§2A); new-from-intent BM-08; F-4 deferred", "file": "05_decision_log.md", "locator": "2A BR-29/33/34/42/43/47/49/50; 2B BR-30/31; 2C BR-48; §1 BR-32/F-3/F-11; 2G BM-08; 2D F-4 defer" }
+      ]
+    },
+    {
+      "id": "T-STB3", "journey": "J-STB", "seq": 3, "init": "system", "channel": "Email + SMS",
+      "name": "Decision & payment notification",
+      "desc": "System-initiated decision/payment notification (BM-02), emitted by the adjudication process.",
+      "ful": ["exp"], "triggers": [], "trace": "BM-02", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BM-02", "file": "04_enhancements.md", "locator": "BM-02; 05_decision_log.md 2G BM-02 APPROVED" }
+      ]
+    },
+    {
+      "id": "T-IND1", "journey": "J-IND", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Report an industrial accident / start an Industrial claim",
+      "desc": "Claimant (with the employer completing the Notice of Accident IB1, F-6) starts an Industrial claim online (BM-01): Injury (INB, B-13), Injury Medical Care (IMC, B-14), Disablement (DSP/DSG, B-9/B-10), Constant Attendance (CAB, B-15), or Provisional Assessment (PAS, B-24). Self-employed persons are excluded from the Industrial branch (BR-34).",
+      "ful": ["exp"], "triggers": ["P_IND_CLAIM"], "trace": "B-9/10/13/14/15/24/F-6/BR-34/BM-01", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-9/10/13/14/15/24, F-6, BR-34 (§1/§2A); new-from-intent BM-01", "file": "05_decision_log.md", "locator": "§1 B-9/10/13/14/15/24/F-6; 2A BR-34; 2G BM-01" },
+        { "decision": "as-is source", "file": "01_asis.md", "locator": "B-9/10 (D2+D4 p.46-47); B-13/14/15 (D4 p.37-42); F-6 IB1 (D4 p.41-45); BR-34 (D4 p.39)" }
+      ]
+    },
+    {
+      "id": "T-IND2", "journey": "J-IND", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit accident, medical & injury documents",
+      "desc": "Claimant/employer submit the Notice of Accident, medical certificate and injury documents electronically (BM-08). Certified rules apply: INB rate (BR-35), INB duration (BR-36), INB claim manner (BR-37), injury docs (BR-45), injury lateness deadline (BR-46 — 1 month / 6-month disqualification), IMC eligibility (BR-38), IMC claim manner (BR-39), IMC docs (BR-44), Constant Attendance eligibility (BR-40), Provisional Assessment doc (BR-51).",
+      "ful": ["exp", "per"], "triggers": ["P_IND_CLAIM", "P_MED_EVIDENCE"], "trace": "BR-35..40/44..46/51/BM-08", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-35/36/38/40/46 (SME-cert) + BR-37/39/44/45/51 (§1 process/doc); new-from-intent BM-08", "file": "05_decision_log.md", "locator": "2A BR-38/40; 2B BR-35/36; 2C BR-46; §1 BR-37/39/44/45/51; 2G BM-08" }
+      ]
+    },
+    {
+      "id": "T-IND3", "journey": "J-IND", "seq": 3, "init": "user", "channel": "Office / medical board",
+      "name": "Attend Medical Board disablement assessment",
+      "desc": "For Disablement claims the Medical Board assesses percentage disability (BR-25 — no contribution requirement, must be registered, not self-employed). The assessed percentage is rounded to the nearest multiple of 10 (BR-26, human-corrected value 2026-07-09) and determines benefit type: Grant 1-14%, Pension 15-100% (BR-27). All NEEDS SME CERTIFICATION.",
+      "ful": ["exp", "per"], "triggers": ["P_MED_EVIDENCE"], "trace": "BR-25/26/27", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-25/26/27 (SME-cert); BR-26 human-corrected to multiple of 10", "file": "05_decision_log.md", "locator": "2A BR-25; 2B BR-26(human-corrected)/27" }
+      ]
+    },
+    {
+      "id": "T-IND4", "journey": "J-IND", "seq": 4, "init": "system", "channel": "Email + SMS",
+      "name": "Decision & payment notification",
+      "desc": "System-initiated decision/payment notification (BM-02), emitted by the adjudication process.",
+      "ful": ["exp"], "triggers": [], "trace": "BM-02", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BM-02", "file": "04_enhancements.md", "locator": "BM-02; 05_decision_log.md 2G BM-02 APPROVED" }
+      ]
+    },
+    {
+      "id": "T-CAR1", "journey": "J-CARICOM", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Start a CARICOM totalisation (Disablement) claim",
+      "desc": "Claimant starts a CARICOM Partial Pension (Disablement) claim (B-25) using the CA1400F5 Action Sheet (F-10). The decision is Allowed (Pension or Grant) or Disallowed, with pension = assessment% x weekly injury benefit and grant = 260 x assessment(decimal) x weekly injury benefit (BR-28, NEEDS SME CERTIFICATION).",
+      "ful": ["exp"], "triggers": ["P_CARICOM"], "trace": "B-25/F-10/BR-28", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-25/F-10 (§1); carry BR-28 (SME-cert)", "file": "05_decision_log.md", "locator": "§1 B-25/F-10; 2B BR-28" },
+        { "decision": "as-is source", "file": "01_asis.md", "locator": "B-25/F-10/BR-28 (D9)" }
+      ]
+    },
+    {
+      "id": "T-CAR2", "journey": "J-CARICOM", "seq": 2, "init": "system", "channel": "Interoperability layer",
+      "name": "Electronic data exchange with the partner CARICOM scheme",
+      "desc": "The CARICOM Disablement data exchange is digitized (BM-09) — a structured electronic exchange with reciprocating CARICOM social-security schemes, replacing the manual paper Action Sheet and the un-integrated CARICOM desk (EXP-50).",
+      "ful": ["exp", "per"], "triggers": ["P_CARICOM"], "trace": "BM-09", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-intent BM-09 digitize CARICOM data exchange", "file": "04_enhancements.md", "locator": "BM-09 (ISSA intl-agreements data-exchange; EXP-50); 05_decision_log.md 2G BM-09 APPROVED" }
+      ]
+    },
+    {
+      "id": "T-CAR3", "journey": "J-CARICOM", "seq": 3, "init": "system", "channel": "Email + SMS",
+      "name": "CARICOM decision notification",
+      "desc": "System-initiated notification of the CARICOM Action Sheet decision (BM-02), emitted by the adjudication process.",
+      "ful": ["exp"], "triggers": [], "trace": "BM-02", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BM-02", "file": "04_enhancements.md", "locator": "BM-02; 05_decision_log.md 2G BM-02 APPROVED" }
+      ]
+    },
+    {
+      "id": "T-PAY1", "journey": "J-PAY", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Choose & receive benefit payment (EFT/bank/mobile default)",
+      "desc": "Direct bank/mobile disbursement is the default offered payout method (BM-13), extending the EFT Bulk Import channel (S-3/P-12/DE-14; sequence types OOFF/YEAR/MNTH/QURT, -1 open-ended per BR-54) and reducing reliance on the physical Pension Order Book (BR-7) and paper voucher encashment (P-7).",
+      "ful": ["exp", "per"], "triggers": ["P_PAY"], "trace": "BR-7/BR-54/P-7/P-12/DE-14/BM-13", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-7/BR-54, P-7/P-12, DE-14 (§1); new-from-intent BM-13 EFT/mobile default", "file": "05_decision_log.md", "locator": "§1 BR-7/BR-54/P-7/P-12/DE-14; 2G BM-13" }
+      ]
+    },
+    {
+      "id": "T-PAY2", "journey": "J-PAY", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit annual Life Certificate / renew pension order",
+      "desc": "Pensioner submits the annual Life Certificate that gates issuance of a new Pension Order Book (BR-7). Carried as-is; the underlying life-certificate pain point is noted but the biometric-renewal enhancement (BM-03) was dropped (ignored for now, product lead).",
+      "ful": ["exp"], "triggers": ["P_PAY"], "trace": "BR-7", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-7 (§1); BM-03 biometric life-cert DROPPED (§2G ignored for now)", "file": "05_decision_log.md", "locator": "§1 BR-7; 2G BM-03 drop" }
+      ]
+    },
+    {
+      "id": "T-PAY3", "journey": "J-PAY", "seq": 3, "init": "user", "channel": "Self-service portal",
+      "name": "Nominate a person to act (P300F3)",
+      "desc": "A pensioner unable to attend in person nominates another individual to collect/encash vouchers (BR-53, Form P300F3 / F-9, process P-8). Undrawn Benefit voucher re-issue (B-26) is NOT built — deferred needs source (the real source Application_for_Undrawn_Benefit.pdf was not read; D8 states no undrawn-benefit rule).",
+      "ful": ["exp"], "triggers": ["P_PAY"], "trace": "BR-53/F-9/P-8", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-53/F-9/P-8 (§1); B-26 NOT built (defer — needs source)", "file": "05_decision_log.md", "locator": "§1 BR-53/F-9/P-8; 2D B-26 defer" }
+      ]
+    },
+    {
+      "id": "T-PROV1", "journey": "J-PROV", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Onboard as an institutional group-claim provider",
+      "desc": "Self-service digital onboarding for institutional group-claim providers (hospitals, optometrists, employers) with a system-generated unique institution code and automated uniqueness check (BM-15) — replacing the current undocumented/manual assignment. The certified as-is corpus is entirely silent on this sub-process (corpus-silence gap; relates to GAP-07/GAP-15, deferred needs source).",
+      "ful": ["exp"], "triggers": ["P_PROVIDER_ONBOARD"], "trace": "BM-15", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-intent BM-15 provider onboarding (corpus-silence gap)", "file": "04_enhancements.md", "locator": "BM-15 (CAQH ProView; EXP-24/57/58); 05_decision_log.md 2G BM-15 APPROVED" }
+      ]
+    },
+    {
+      "id": "T-PROV2", "journey": "J-PROV", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit electronic medical evidence & verify practitioner",
+      "desc": "Practitioner submits medical evidence electronically (BM-08 — digital SB6/SB6A1, MED.11/MED.12) and their registration/speciality/active-status is verified in real time against an authoritative medical-practitioner register at upload (BM-14), replacing today's manual Medical-Council website lookup (EXP-20). Corpus-silent on practitioner verification.",
+      "ful": ["exp", "per"], "triggers": ["P_MED_EVIDENCE"], "trace": "F-7/F-8/BM-08/BM-14", "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-7/F-8, BR-39 (§1); new-from-intent BM-08/BM-14", "file": "05_decision_log.md", "locator": "§1 F-7/F-8/BR-39; 2G BM-08/BM-14" }
+      ]
+    },
+    {
+      "id": "T-PROV3", "journey": "J-PROV", "seq": 3, "init": "user", "channel": "Self-service portal",
+      "name": "Submit periodic compliance renewal",
+      "desc": "Provider submits periodic compliance-document re-attestation and de-registration handling (BM-15) — undefined in the certified as-is (EXP-57).",
+      "ful": ["exp"], "triggers": ["P_PROVIDER_ONBOARD"], "trace": "BM-15", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-intent BM-15 compliance renewal", "file": "04_enhancements.md", "locator": "BM-15 (EXP-57); 05_decision_log.md 2G BM-15 APPROVED" }
+      ]
+    },
+    {
+      "id": "T-OFF1", "journey": "J-OFF", "seq": 1, "init": "user", "channel": "Office application",
+      "name": "Work claim queue & route through approval hierarchy",
+      "desc": "Benefits Officer (A-5) / NI Clerk (A-8) / General Manager (A-7) work the claim case queue with end-to-end status/SLA visibility (BM-02) and route each claim through the internal adjudication hierarchy. Staff access is function-based (operator/verifier/approver), decoupled from named titles (BM-17).",
+      "ful": ["exp", "ret"], "triggers": ["P_ADJUDICATE"], "trace": "A-5/A-7/A-8/BM-02/BM-17", "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-5/A-7/A-8 (§1); new-from-standard BM-02 status, BM-17 function-based access", "file": "05_decision_log.md", "locator": "§1 A-5/A-7/A-8; 2G BM-02/BM-17" }
+      ]
+    },
+    {
+      "id": "T-OFF2", "journey": "J-OFF", "seq": 2, "init": "user", "channel": "Office application",
+      "name": "Verify eligibility & contribution counts",
+      "desc": "Officer verifies eligibility and contribution counts. The manual NI-Clerk certification against receipts for self-employed claims (BR-52 / P-10) is replaced by an automated real-time check against the contribution ledger (BM-07). The contribution/wage-history basis (ben_contribution) is a cross-capability boundary with the contributions slice, carried forward for the Weaver — not resolved here.",
+      "ful": ["exp", "per"], "triggers": ["P_ELIG_CALC"], "trace": "BR-52/P-10/BM-07", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-52/P-10 (§1); new-from-intent BM-07", "file": "05_decision_log.md", "locator": "§1 BR-52/P-10; 2G BM-07" }
+      ]
+    },
+    {
+      "id": "T-OFF3", "journey": "J-OFF", "seq": 3, "init": "user", "channel": "Office application",
+      "name": "Assess medical evidence / disablement percentage",
+      "desc": "Medical Board/Adviser (A-6) assesses medical evidence and, for Disablement, the percentage disability (BR-25/BR-26/BR-27). Provisional Assessment (BR-51, Med 4) is handled here.",
+      "ful": ["exp", "per"], "triggers": ["P_MED_EVIDENCE"], "trace": "BR-25/26/27/51", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-25/26/27 (SME-cert) + BR-51 (§1)", "file": "05_decision_log.md", "locator": "2A BR-25; 2B BR-26/27; §1 BR-51" }
+      ]
+    },
+    {
+      "id": "T-OFF4", "journey": "J-OFF", "seq": 4, "init": "user", "channel": "Office application",
+      "name": "Approve, authorize payment & handle appeals",
+      "desc": "Officer/GM approves and authorizes payment (GM may substitute an annuity for the Industrial Death lump sum, BR-21). Contested decisions (discretionary Medical Board/Provisional-Assessment/Invalidity determinations, BR-25/BR-27/BR-51/BR-11) follow a documented grievance/appeal path with a trackable reference and defined stages (BM-06). Emits the claimant/survivor notifications.",
+      "ful": ["exp", "per"], "triggers": ["P_ADJUDICATE", "P_APPEAL"], "trace": "BR-21/BM-06", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-21 GM-annuity approval (§2B); new-from-standard BM-06 appeals path", "file": "05_decision_log.md", "locator": "2B BR-21 (A-7 approves); 2G BM-06 APPROVED (implement)" }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "C_LTB", "name": "Long-Term benefit adjudication (Old Age, Invalidity)", "domain": "Benefit branch (line of business)", "reuse": "core",
+      "desc": "Determine and pay Old Age Pension/Grant (B-1/B-2) and Invalidity Pension/Grant (B-3/B-4) under Cap. 36:01 (R-1) and the Benefit Regulations 1969 (R-2). Carries certified eligibility (BR-1/2/8/9/11) and calculation (BR-3/4/5/10) rules; BR-3's OAP floor is flagged UNRESOLVED (Contradiction C-2). All calc/eligibility rules NEEDS SME CERTIFICATION.",
+      "trace": "B-1..4/R-1/R-2/BR-1..11", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-1..4, R-1/R-2, BR-1/2/4/5/6/7/8/9/10/11 (§1 + §2A/2B); BR-3 structure-only (floor UNRESOLVED, C-2)", "file": "05_decision_log.md", "locator": "§1 B-1..4/R-1/R-2/BR-6/BR-7; 2A BR-1/2/8/9/11; 2B BR-3(defer floor)/4/5/10; 2E C-2" }
+      ]
+    },
+    {
+      "id": "C_SURV", "name": "Survivors, Death & Funeral benefit adjudication", "domain": "Benefit branch (line of business)", "reuse": "core",
+      "desc": "Determine and pay Survivors' Pension/Grant (B-5/B-6), Industrial Death Benefit (B-7) and Funeral Benefit (B-8). Keeps the Survivors (B-5) vs Industrial-Death (B-7) rule attribution distinct: remarriage/gratuity BR-19 → B-5; Industrial-Death rates BR-20 and lump-sum cap BR-21 → B-7 (GM annuity approval, A-7). BR-14 (widower minimum age) is UNRESOLVED and NOT built (Contradiction C-3).",
+      "trace": "B-5..8/BR-12..24", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-5..8, BR-12/13/15/16/17/18/19/22/23/24 (§1 + §2A/2B); BR-20/21 → B-7 per §2B corrected edges; BR-14 NOT built (defer — needs SME)", "file": "05_decision_log.md", "locator": "§1 B-5..8/BR-23/24; 2A BR-12/13/15/17/22/BR-14(defer); 2B BR-16/18/19/20/21; 2E C-3" }
+      ]
+    },
+    {
+      "id": "C_STB", "name": "Short-Term benefit adjudication (Sickness, Maternity, Care)", "domain": "Benefit branch (line of business)", "reuse": "core",
+      "desc": "Determine and pay Sickness Benefit (B-11), Sickness Medical Care (B-12), Maternity Benefit/Grant (B-16/B-17) and grouped Medical/Dental/Spectacle Care (B-18..B-23). Carries certified eligibility/rate/duration/deadline rules (BR-29..33, BR-42/43, BR-47/48/49); BR-50 is de-duplicated into BR-29. The regrouped/batch process (BR-41/P-11) is NOT built (defer — needs source).",
+      "trace": "B-11/12/16..23/BR-29..50", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-11/12/16..23, BR-29/30/31/32/33/42/43/47/48/49 (§1 + §2A/2B/2C); BR-50 de-duped into BR-29; BR-41/P-11 deferred", "file": "05_decision_log.md", "locator": "§1 B-11/12/16-23/BR-32; 2A BR-29/33/42/43/47/49/BR-50(dedupe); 2B BR-30/31; 2C BR-48; 2D BR-41/P-11 defer" }
+      ]
+    },
+    {
+      "id": "C_IND", "name": "Industrial benefit adjudication (Injury, Med Care, Disablement, Constant Attendance)", "domain": "Benefit branch (line of business)", "reuse": "core",
+      "desc": "Determine and pay Injury Benefit (B-13), Injury Medical Care (B-14), Disablement Pension/Grant (B-9/B-10), Constant Attendance (B-15) and Provisional Assessment (B-24). Self-employed persons excluded (BR-34). Carries BR-34..40/44/45/46/51 and the Disablement rules BR-25/26/27 (BR-26 rounding = multiple of 10, human-corrected). All eligibility/calc rules NEEDS SME CERTIFICATION.",
+      "trace": "B-9/10/13/14/15/24/BR-25..51", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-9/10/13/14/15/24, BR-25/26/27/34/35/36/38/40/46 (SME-cert) + BR-37/39/44/45/51 (§1)", "file": "05_decision_log.md", "locator": "§1 B-9/10/13/14/15/24/BR-37/39/44/45/51; 2A BR-25/34/38/40; 2B BR-26/27/35/36; 2C BR-46" }
+      ]
+    },
+    {
+      "id": "C_CARICOM", "name": "CARICOM totalisation benefit adjudication", "domain": "Benefit branch (line of business)", "reuse": "core",
+      "desc": "Decide CARICOM Partial Pension (Disablement) claims (B-25) via the CA1400F5 Action Sheet (F-10) calculation (BR-28), with electronic data exchange with reciprocating CARICOM schemes (BM-09) replacing the manual paper exchange and un-integrated CARICOM desk.",
+      "trace": "B-25/F-10/BR-28/BM-09", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-25/F-10 (§1), BR-28 (SME-cert); new-from-intent BM-09", "file": "05_decision_log.md", "locator": "§1 B-25/F-10; 2B BR-28; 2G BM-09" }
+      ]
+    },
+    {
+      "id": "C_ELIG", "name": "Eligibility determination & benefit calculation", "domain": "Shared benefit spine", "reuse": "core",
+      "desc": "The shared, automated eligibility/contribution-count check (BM-07) and benefit-calculation engine invoked by every branch claim, in place of manual NI-Clerk verification (BR-52/P-10). Rate/threshold/ceiling values are read from the governed parameter register (BM-16), NOT hard-coded — and BM-16 explicitly does not resolve Contradictions C-1 (ceiling) or C-2 (OAP floor).",
+      "trace": "BM-07/BM-16/BR-52", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-intent BM-07 automated eligibility; BM-16 parameter engine (does NOT resolve C-1/C-2); carry BR-52/P-10 as the replaced manual step", "file": "05_decision_log.md", "locator": "2G BM-07/BM-16; §1 BR-52/P-10; 2E C-1/C-2" }
+      ]
+    },
+    {
+      "id": "C_MEDEVID", "name": "Medical evidence & provider management", "domain": "Shared benefit spine", "reuse": "core",
+      "desc": "Electronic exchange of medical evidence (BM-08 — digital SB6/SB6A1, MED.11/MED.12, F-4/F-7/F-8), real-time practitioner-registration verification at upload (BM-14), Medical Board disablement assessment (BR-25/26/27), and self-service institutional group-claim provider onboarding + periodic compliance renewal (BM-15).",
+      "trace": "F-7/F-8/BR-25..27/BM-08/BM-14/BM-15", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-25/26/27, F-7/F-8, BR-39 (§1/§2); new-from-intent BM-08/BM-14/BM-15; F-4 deferred", "file": "05_decision_log.md", "locator": "§1 F-7/F-8/BR-39; 2A BR-25; 2B BR-26/27; 2G BM-08/BM-14/BM-15; 2D F-4 defer" }
+      ]
+    },
+    {
+      "id": "C_ADJUD", "name": "Claim adjudication, approval, appeals & status", "domain": "Shared benefit spine", "reuse": "core",
+      "desc": "Route claims through the internal approval hierarchy (Benefits Officer A-5, NI Clerk A-8, Medical Board A-6, General Manager A-7), approve and authorize payment, expose claimant-visible status/notifications (BM-02), and provide a documented grievance/appeal path for contested discretionary decisions (BM-06).",
+      "trace": "A-5/A-6/A-7/A-8/BM-02/BM-06", "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-5/A-6/A-7/A-8 (§1); new-from-standard BM-02 status/notifications, BM-06 appeals", "file": "05_decision_log.md", "locator": "§1 A-5/A-6/A-7/A-8; 2G BM-02/BM-06" }
+      ]
+    },
+    {
+      "id": "C_PAY", "name": "Benefit disbursement & payment management", "domain": "Shared benefit spine", "reuse": "core",
+      "desc": "Disburse benefits with direct bank/mobile transfer as the default (BM-13), extending the EFT Bulk Import channel (S-3/P-12/DE-14, BR-54), while carrying the certified Pension Order Book / Life Certificate (BR-7), voucher encashment (P-7) and Nomination of Person to Act (BR-53/P-8) mechanisms. Undrawn Benefit (B-26) is NOT built (defer — needs source).",
+      "trace": "BR-7/BR-53/BR-54/P-7/P-8/P-12/DE-14/BM-13", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-7/BR-53/BR-54, P-7/P-8/P-12, DE-14 (§1); new-from-intent BM-13; B-26 deferred", "file": "05_decision_log.md", "locator": "§1 BR-7/BR-53/BR-54/P-7/P-8/P-12/DE-14; 2G BM-13; 2D B-26 defer" }
+      ]
+    },
+    {
+      "id": "C_GOV", "name": "Benefit data, parameters, case history & staff access", "domain": "Benefit data & governance", "reuse": "core",
+      "desc": "Govern the benefit data model (the legacy BN_* schema DE-1..DE-13 and EFT file DE-14), the versioned/effective-dated rate/threshold/ceiling parameter register (BM-16), diagnosis/case-linked longitudinal claim history across claim instances (BM-18), and function/attribute-based staff access control (BM-17) with claimant auth via unified Keycloak (BM-05). The open ceiling (C-1) and OAP-floor (C-2) values are held UNRESOLVED as parameters pending SME, never guessed.",
+      "trace": "DE-1..14/BM-16/BM-17/BM-18/BM-05", "mode": "to-be",
+      "prov": [
+        { "decision": "carry DE-1..14 (§1); new-from-intent BM-16/BM-18; new-from-standard BM-05/BM-17; C-1/C-2 held UNRESOLVED", "file": "05_decision_log.md", "locator": "§1 DE-1..14; 2G BM-05/BM-16/BM-17/BM-18; 2E C-1/C-2" }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "id": "P_LTB_CLAIM", "name": "Claim & determine a Long-Term benefit (Old Age / Invalidity)", "capability": "C_LTB", "kind": "journey",
+      "trigger": "User action — submit Old-Age/Invalidity claim", "system": "core", "trace": "B-1..4/BR-1..11", "mode": "to-be",
+      "desc": "Submit and determine Old Age Pension/Grant (B-1/B-2) and Invalidity Pension/Grant (B-3/B-4) claims. Extends the certified paper OAB1/Inv.B1 flows (P-1/P-2) to a digital-first channel (BM-01). Applies certified eligibility, calculation, claim-manner and payment rules; delegates the automated eligibility/contribution check to C_ELIG (BM-07). Governed by Cap. 36:01 (R-1) and Benefit Regulations 1969 Reg. 2(4) (R-2).",
+      "prov": [
+        { "decision": "carry P-1/P-2, B-1..4, BR-1..11, R-1/R-2 (§1 + §2A/2B); new-from-intent BM-01; BR-3 structure-only (floor UNRESOLVED)", "file": "05_decision_log.md", "locator": "§1 P-1/P-2/B-1..4/R-1/R-2/BR-6/BR-7; 2A BR-1/2/8/9/11; 2B BR-3/4/5/10; 2G BM-01; 2E C-2" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_claim", "ops": "CRU" },
+        { "e": "ben_benefit", "ops": "R" },
+        { "e": "ben_person", "ops": "R" },
+        { "e": "ben_contribution", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] OAP eligibility: age >=60, >=150 paid contributions, >=750 total (paid+credited) contributions. OAG eligibility: age >=60, >=50 paid (below the OAP threshold).", "ref": "BR-1/BR-2 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] OAP rate STRUCTURE: 40% of relevant wage + 1% per 50 contributions above 750; ceiling 60% of Average Weekly Insurable Earnings. FLOOR VALUE UNRESOLVED — the '50% of Public Service Minimum Wage' floor is Contradiction C-2 (D4-only after D6 exclusion, marked 'subject to change'); it is NOT built as an operative value and must be confirmed by SME before this calc is used.", "ref": "BR-3 (02_certified.md 2B; defer — needs SME on floor)", "cert": "NEEDS SME CERTIFICATION", "open": "C-2 — OAP rate floor UNRESOLVED, pending SME" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] OAP calc method: best 3 of last 5 contribution years (>=13 weeks each), average weekly insurable earnings = total earnings / total contribution weeks. OAG calc: 1/12 x Average Annual Insurable Earnings x number of 50-contribution groups.", "ref": "BR-4/BR-5 (02_certified.md 2B; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] INP eligibility: deemed invalid; >=150 paid; >=250 total; age <60; not concurrently on Sickness Benefit. ING eligibility: deemed invalid; >=50 paid; age <60.", "ref": "BR-8/BR-9 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] INP rate: 30% of relevant wage + 1% per 50 contributions above 250; ceiling 60% / floor 40% of Minimum Wage; Invalidity Credits = (60 - age at invalidity) x 25 (x25 factor confirmed verbatim at D4 p.8).", "ref": "BR-10 (02_certified.md 2B; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Invalidity claim manner (Form Inv.B1) + 'Invalid' definition per Benefit Regulations 1969 Reg. 2(4): incapable of work (not injury-related), >=26 continuous weeks, likely permanent.", "ref": "BR-11 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Old Age claim manner: Form OAB1 + Birth Certificate + Social Security Card + National ID, submitted at nearest NIS office (or online, BM-01). OAP payment: Pension Order Book with 6 vouchers, monthly encashment; new book on Life Certificate. OAG = single voucher.", "ref": "BR-6/BR-7 (02_certified.md §1 auto; carry)" }
+      ],
+      "steps": [
+        { "name": "Authenticate via unified Guyana identity", "actor": "Claimant", "system": "authgw", "in": "Credentials", "out": "SSO token", "rules": [ { "type": "policy", "text": "Claimant authentication reuses the unified Guyana-wide Keycloak identity (BM-05), never a bespoke NIS login (standing engagement decision, see MEMORY).", "ref": "BM-05" } ] },
+        { "name": "Run automated eligibility & rate calculation", "actor": "System", "system": "rulesengine", "in": "Claim + contribution history", "out": "Eligibility + rate result", "rules": [ { "type": "eligibility", "text": "Delegates to C_ELIG / P_ELIG_CALC (BM-07) using parameter values from the governed parameter register (BM-16). The OAP floor value remains UNRESOLVED (C-2).", "ref": "BM-07/BM-16" } ] }
+      ]
+    },
+    {
+      "id": "P_SURV_CLAIM", "name": "Claim & determine a death-triggered benefit", "capability": "C_SURV", "kind": "journey",
+      "trigger": "User action — report death / submit survivors, death or funeral claim", "system": "core", "trace": "B-5..8/BR-12..24", "mode": "to-be",
+      "desc": "Determine Survivors' Pension/Grant (B-5/B-6), Industrial Death Benefit (B-7) and Funeral Benefit (B-8). The rule attribution is kept strictly distinct per the §2B decision-log corrections: BR-19 (remarriage/gratuity) belongs to Survivors' Pension (B-5); BR-20 (rates) and BR-21 (lump-sum cap, GM annuity) belong to Industrial Death Benefit (B-7); Funeral rules BR-22/23/24 belong to Funeral Benefit (B-8). BR-14 (widower age) is NOT built — see the open item.",
+      "prov": [
+        { "decision": "carry B-5..8, BR-12/13/15/16/17/18/19/22/23/24 (§1 + §2A/2B); BR-20/21 attached to B-7 (A-7 approves BR-21) per §2B corrected edges; BR-14 NOT built (defer — needs SME, C-3)", "file": "05_decision_log.md", "locator": "§1 B-5..8/BR-23/24; 2A BR-12/13/15/17/22/BR-14(defer); 2B BR-16/18/19/20/21; 2E C-3" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_claim", "ops": "CRU" },
+        { "e": "ben_beneficiary", "ops": "CRU" },
+        { "e": "ben_benefit", "ops": "R" },
+        { "e": "ben_person", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Survivors' Pension qualifying event: deceased was on OAP/INP, met INP contribution conditions, or was >=60 and would have qualified for OAP.", "ref": "BR-12 (02_certified.md 2A; carry) — B-5", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Survivors' Pension — Widow entitlement (>=45 / incapable / pregnant by late husband / caring for child <16 with >=$5/wk maintenance); excluded if married <6 months before death for benefit-seeking (exclusion clause verified in D2). Orphan entitlement: no surviving parent, <18, wholly/partly maintained by deceased.", "ref": "BR-13/BR-15 (02_certified.md 2A; carry, BR-13 citation corrected to D2) — B-5", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Survivors' Pension rate schedule: Widow/Widower 50% of deceased's pension +16 2/3% per dependant (max 3), cap 100%; Orphan 33 1/3%, cap 100%. Duration: Widow/Widower for life; Orphan to 16 (extendable to 18).", "ref": "BR-16/BR-18 (02_certified.md 2B; carry) — B-5", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "[NEEDS SME CERTIFICATION] Survivors' remarriage rule (B-5): basic pension ceases on remarriage/cohabitation (dependant increases unaffected); gratuity = 52 x basic pension. CITATION CORRECTED to D2 (Survivors slide) — do NOT conflate with the identical-looking Industrial-Death rule at D4 p.51.", "ref": "BR-19 (02_certified.md 2B; carry, citation corrected D2) — B-5", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Survivors' Grant (B-6): paid if deceased had <250 contributions but >=50 paid, and would have qualified for OAG/ING.", "ref": "BR-17 (02_certified.md 2A; carry) — B-6", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Industrial Death Benefit (B-7, NOT Survivors): rates Widow/Widower 35%, Child 11.6%, Orphan 23%/one-third. RE-ATTRIBUTED to B-7 per §2B (as-is mis-cited to Survivors D4 p.14; content is Industrial Death at D4 p.50 + D2). SME to confirm the base ('relevant wage' per D4 vs 'deceased's pension' per D2).", "ref": "BR-20 (02_certified.md 2B; carry, edge B-7--hasRule-->BR-20) — B-7", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Industrial Death Benefit lump-sum cap (B-7): <=100 x relevant wage, or 60 monthly minimum-pension payments; floor $2,700 (D4 p.52); General Manager (A-7) may substitute an annuity. RE-ATTRIBUTED to B-7 per §2B (edge B-7--hasRule-->BR-21, A-7--approves-->BR-21).", "ref": "BR-21 (02_certified.md 2B; carry, edges corrected) — B-7", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Funeral Benefit (B-8): deceased insured person paid >=50 contributions, or deceased spouse of an insured person who paid >=50 (locator corrected p.15->p.16). Payee: whoever met/is liable for the funeral cost (not necessarily a relative). Amount: a Grant, sum determined by the Board (no fixed statutory formula).", "ref": "BR-22 (2A, carry, locator corrected) / BR-23/BR-24 (§1 auto) — B-8", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "OPEN — NOT BUILT: Survivors' Pension Widower minimum age. Contradiction C-3 / BR-14: D4 p.12 says 'over 45', D2 says 'over 55'. Human reviewer 2026-07-09 could not resolve from the two sources; disposition defer — needs SME. NO value is asserted here; re-enters at a scoped Excavator/SME re-run. EXP-45's '45+' is intent-only and does not resolve it.", "ref": "BR-14 / C-3 (05_decision_log.md 2A/2E; defer — needs SME)", "open": "C-3 — widower age UNRESOLVED, pending SME; not built as a value" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_STB_CLAIM", "name": "Claim & determine a Short-Term benefit (Sickness / Maternity / Care)", "capability": "C_STB", "kind": "journey",
+      "trigger": "User action — submit Sickness/Maternity/Care claim", "system": "core", "trace": "B-11/12/16..23/BR-29..50", "mode": "to-be",
+      "desc": "Determine Sickness Benefit (B-11), Sickness Medical Care (B-12), Maternity Benefit/Grant (B-16/B-17) and grouped Medical/Dental/Spectacle Care (B-18..B-23). Extends the certified paper SB1/SB6 flow (P-3) to digital-first (BM-01) with electronic medical evidence (BM-08). BR-50 is de-duplicated into BR-29 (single node). The regrouped/batch process (BR-41/P-11) is NOT built (defer — needs source; D3 unrelocatable).",
+      "prov": [
+        { "decision": "carry B-11/12/16..23, BR-29/30/31/32/33/42/43/47/48/49 (§1 + §2A/2B/2C); BR-50 de-duped into BR-29; new-from-intent BM-01/BM-08; BR-41/P-11 deferred", "file": "05_decision_log.md", "locator": "§1 B-11/12/16-23/BR-32; 2A BR-29/33/42/43/47/49/BR-50(dedupe); 2B BR-30/31; 2C BR-48; 2G BM-01/BM-08; 2D BR-41/P-11 defer" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_claim", "ops": "CRU" },
+        { "e": "ben_benefit", "ops": "R" },
+        { "e": "ben_person", "ops": "R" },
+        { "e": "ben_carecoupon", "ops": "CRU" },
+        { "e": "ben_contribution", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] SIB eligibility: engaged in insurable employment immediately before incapacity; >=50 total contributions since entry; >=8 of preceding 13 contribution weeks paid. (BR-50 was an identical D1 restatement — DE-DUPLICATED into this single rule per §2A decision.)", "ref": "BR-29 (=BR-50 de-duped) (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] SIB rate: 70% of Average Weekly Insurable Earnings / 6 = daily (weekly-paid); 70% of avg last 2 months / 26 = daily (monthly-paid). Duration: no pay first 3 days; max 26 weeks; two periods <=8 weeks apart treated as one.", "ref": "BR-30/BR-31 (02_certified.md 2B; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Sickness Benefit Medical Care mirrors SIB, except no incapacity-day requirement for orthopedic/prosthetic appliance claims; age 16-<60, exception for Invalidity/Old-Age recipients showing pre-existing history.", "ref": "BR-33 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Maternity Benefit eligibility: >=15 paid contributions since entry; >=7 of preceding 26 contribution weeks (or 2 of 6 months). Maternity Grant: insured woman meeting the test, OR uninsured woman whose insured spouse meets the conditions.", "ref": "BR-47/BR-49 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "[NEEDS SME CERTIFICATION] Maternity claim: 1-month submission deadline, 6-month disqualification cutoff, plus Medical Certificate of Confinement/Expected Confinement, Statement of Earnings, Self-Employed Certificate.", "ref": "BR-48 (02_certified.md 2C; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Medical/Dental/Spectacle Care Contributor (MCC/SCC/DCC): employed or self-employed; >=8 of 13 weeks paid; >=50 total paid. Pensioner (MCP/SCP/DCP): >=50 paid; must be a pensioner.", "ref": "BR-42/BR-43 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "SIB claim manner: Insured Person completes Claim for Sickness Benefit (reverse of SB6) after doctor completes Medical Certificate (SB6); employed persons add Employer's SB1; self-employed add SB6A1.", "ref": "BR-32 (02_certified.md §1 auto; carry)" },
+        { "type": "eligibility", "text": "OPEN — NOT BUILT: Regrouped/batch short-term claim processing (SCC/SCP/DCC/DCP/MCC/MCP/IMC). BR-41/P-11 rest solely on D3, unrelocatable this pass; disposition defer — needs source. Grouping concept indirectly corroborated by DE-7 (BN_GROUP_CLAIM) but NOT built as a rule.", "ref": "BR-41/P-11 (05_decision_log.md 2D; defer — needs source)", "open": "gap §6 — D3 unrelocatable; not built" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_IND_CLAIM", "name": "Claim & determine an Industrial benefit", "capability": "C_IND", "kind": "journey",
+      "trigger": "User action — report accident / submit Industrial claim", "system": "core", "trace": "B-9/10/13/14/15/24/BR-25..51", "mode": "to-be",
+      "desc": "Determine Injury (B-13), Injury Medical Care (B-14), Disablement (B-9/B-10), Constant Attendance (B-15) and Provisional Assessment (B-24) claims. Extends the certified paper IB1 flow (P-4/P-5/P-6) to digital-first (BM-01). Self-employed persons are excluded from the Industrial branch (BR-34). Disablement percentage assessment (BR-25/26/27) is delegated to the Medical Board via C_MEDEVID.",
+      "prov": [
+        { "decision": "carry B-9/10/13/14/15/24, BR-25/26/27/34/35/36/38/40/46 (SME-cert) + BR-37/39/44/45/51 (§1); new-from-intent BM-01", "file": "05_decision_log.md", "locator": "§1 B-9/10/13/14/15/24/BR-37/39/44/45/51; 2A BR-25/34/38/40; 2B BR-26/27/35/36; 2C BR-46; 2G BM-01" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_claim", "ops": "CRU" },
+        { "e": "ben_disablement", "ops": "CRU" },
+        { "e": "ben_benefit", "ops": "R" },
+        { "e": "ben_person", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Injury Benefit (INB) eligibility: no contribution requirement; claimant must be employed (self-employed excluded from the Industrial branch). Injury Medical Care (IMC) mirrors INB; no age restriction once employed.", "ref": "BR-34/BR-38 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] INB rate: 70% of Average Weekly/Monthly Insurable Earnings /6 (weekly) or /26 (monthly); first-week accident convention. Duration: excludes Sundays, max 26 weeks per continuous incapacity, periods <=8 weeks apart = one, not paid unless incapacity >3 days.", "ref": "BR-35/BR-36 (02_certified.md 2B; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Constant Attendance Benefit: claimant must be an Invalidity or Disablement pensioner, with NIS number (Form CAB1).", "ref": "BR-40 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "[NEEDS SME CERTIFICATION] Injury Benefit lateness: 1 month to submit else lateness letter; disqualified after 6 months (D1 adds detail D4 omits — additive, not a conflict).", "ref": "BR-46 (02_certified.md 2C; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Disablement qualifying (B-9/B-10): no contribution requirement; must be registered, not self-employed; requires Medical Board assessment of percentage disability and fit-for-work date.", "ref": "BR-25 (02_certified.md 2A; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Disablement percentage rounding: to the nearest multiple of 10 (HUMAN-CORRECTED 2026-07-09 from an erroneous 'multiple of 5'; both D2 and D4 p.46 agree on 10). Benefit type by assessed %: Grant 1-14%, Pension 15-100%.", "ref": "BR-26/BR-27 (02_certified.md 2B; carry, BR-26 human-corrected value)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Injury/IMC claim manner & documents: Employer Form IB1 (Notice of Accident); MED.11 (fees) ± MED.12 (travel/subsistence); IMC docs MD800F12/MD800F11; injury docs Notice of Accident + Employer's Statement + Witness Statement + Medical Certificate. Provisional Assessment: Med 4 form; claimant must be employed.", "ref": "BR-37/BR-39/BR-44/BR-45/BR-51 (02_certified.md §1 auto; carry)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_CARICOM", "name": "Decide a CARICOM totalisation (Disablement) claim", "capability": "C_CARICOM", "kind": "journey",
+      "trigger": "User action — submit CARICOM Disablement claim", "system": "core", "trace": "B-25/F-10/BR-28/BM-09", "mode": "to-be",
+      "desc": "Decide the CARICOM Partial Pension (Disablement) claim (B-25) via the CA1400F5 Action Sheet (F-10): Allowed (Pension or Grant) or Disallowed. Digitizes the data exchange with reciprocating CARICOM schemes (BM-09), replacing the paper Action Sheet and the un-integrated CARICOM desk.",
+      "prov": [
+        { "decision": "carry B-25/F-10 (§1), BR-28 (SME-cert); new-from-intent BM-09", "file": "05_decision_log.md", "locator": "§1 B-25/F-10; 2B BR-28; 2G BM-09" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_claim", "ops": "CRU" },
+        { "e": "ben_disablement", "ops": "CRU" },
+        { "e": "ben_person", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] CARICOM Disablement decision: pension = assessment% x weekly injury benefit; grant = 260 x assessment(decimal) x weekly injury benefit. Assessment % is a multiple of 10.", "ref": "BR-28 (02_certified.md 2B; carry)", "cert": "NEEDS SME CERTIFICATION" }
+      ],
+      "steps": [
+        { "name": "Exchange claim data with partner CARICOM scheme", "actor": "System", "system": "interop", "in": "Totalisation request/response", "out": "Structured CARICOM data exchange", "rules": [ { "type": "policy", "text": "Digitize the CARICOM Disablement data exchange (BM-09) using a structured electronic format with reciprocating schemes, replacing today's manual paper Action Sheet.", "ref": "BM-09" } ] }
+      ]
+    },
+    {
+      "id": "P_ELIG_CALC", "name": "Automated eligibility & benefit calculation", "capability": "C_ELIG", "kind": "journey",
+      "trigger": "System / user action — evaluate eligibility & rate", "system": "rulesengine", "trace": "BM-07/BM-16/BR-52", "mode": "to-be",
+      "desc": "Shared automated eligibility/contribution-count check and benefit-calculation service invoked by all branch claims (BM-07), replacing manual NI-Clerk verification (BR-52/P-10). Rate/threshold/ceiling values are read from the governed parameter register (BM-16), never hard-coded. This process does NOT resolve Contradiction C-1 (ceiling) or C-2 (OAP floor) — it evaluates whichever SME-certified values are stored.",
+      "prov": [
+        { "decision": "new-from-intent BM-07; reads BM-16 parameters; carry BR-52/P-10 as replaced manual step", "file": "05_decision_log.md", "locator": "2G BM-07/BM-16; §1 BR-52/P-10; 2E C-1/C-2" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_claim", "ops": "RU" },
+        { "e": "ben_contribution", "ops": "R" },
+        { "e": "ben_parameter", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "eligibility", "text": "Automated real-time eligibility/contribution-count check linking claim vetting directly to the contribution ledger, replacing manual NI-Clerk verification against receipts/records (BR-52/P-10) for high-volume threshold rules.", "ref": "BM-07 (04_enhancements.md; new-from-intent, EXP-12/14/32/39/41/47/48)" },
+        { "type": "policy", "text": "All rate/threshold/ceiling values are resolved from the governed, versioned, effective-dated parameter register (BM-16); this service takes NO position on the open ceiling (C-1) or OAP-floor (C-2) values.", "ref": "BM-16", "open": "C-1/C-2 — resolved as parameters only when SME-certified" }
+      ],
+      "steps": [
+        { "name": "Query contribution ledger", "actor": "System", "system": "interop", "in": "NIS number", "out": "Paid/total contribution counts", "rules": [] },
+        { "name": "Evaluate rules against parameters", "actor": "System", "system": "rulesengine", "in": "Claim + counts + parameters", "out": "Eligibility + rate", "rules": [] }
+      ]
+    },
+    {
+      "id": "P_MED_EVIDENCE", "name": "Submit & assess medical evidence; verify practitioners", "capability": "C_MEDEVID", "kind": "journey",
+      "trigger": "User action — submit/assess medical evidence", "system": "core", "trace": "BR-25..27/F-7/F-8/BM-08/BM-14", "mode": "to-be",
+      "desc": "Electronic exchange of medical evidence (BM-08 — digital SB6/SB6A1, MED.11 F-7 / MED.12 F-8) between certifying physicians/boards and NIS, with real-time practitioner-registration verification at upload (BM-14). Hosts the Medical Board disablement assessment (BR-25/26/27) and provisional assessment (BR-51). F-4 (SB6) field body is NOT built (defer — needs source).",
+      "prov": [
+        { "decision": "carry BR-25/26/27/BR-39/F-7/F-8/BR-51 (§1/§2); new-from-intent BM-08/BM-14; F-4 deferred", "file": "05_decision_log.md", "locator": "§1 F-7/F-8/BR-39/BR-51; 2A BR-25; 2B BR-26/27; 2G BM-08/BM-14; 2D F-4 defer" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_medevidence", "ops": "CRU" },
+        { "e": "ben_disablement", "ops": "CRU" },
+        { "e": "ben_provider", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Electronic exchange of medical evidence (digital SB6/SB6A1, MED.11/MED.12) between certifying physicians/medical boards and NIS, instead of paper carried/mailed by the claimant.", "ref": "BM-08 (04_enhancements.md; new-from-intent, EXP-01/20/49)" },
+        { "type": "validation", "text": "Real-time verification of a certifying doctor's registration/speciality/active-status against an authoritative medical-practitioner register at certificate upload, replacing the manual Medical-Council website lookup.", "ref": "BM-14 (04_enhancements.md; new-from-intent, EXP-20)" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Medical Board disablement assessment: percentage disability (rounded to nearest multiple of 10, BR-26 human-corrected), fit-for-work date; type by % (Grant 1-14%, Pension 15-100%, BR-27); no contribution requirement, registered, not self-employed (BR-25).", "ref": "BR-25/26/27 (02_certified.md 2A/2B; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "OPEN — NOT field-built: SB6/SB6A1 Medical Certificate (F-4). Form named and role described (D4 p.19-21) but field body never transcribed; disposition defer — needs source. Its role is referenced but no field content is asserted.", "ref": "F-4 (05_decision_log.md 2D; defer — needs source)", "open": "gap §1 — SB6 fields not transcribed" }
+      ],
+      "steps": [
+        { "name": "Verify practitioner registration", "actor": "System", "system": "interop", "in": "Practitioner ID", "out": "Registration status", "rules": [] }
+      ]
+    },
+    {
+      "id": "P_PROVIDER_ONBOARD", "name": "Onboard & renew institutional group-claim providers", "capability": "C_MEDEVID", "kind": "journey",
+      "trigger": "User action — provider onboarding / compliance renewal", "system": "core", "trace": "BM-15", "mode": "to-be",
+      "desc": "Self-service digital onboarding and periodic compliance-renewal workflow for institutional group-claim providers (hospitals, optometrists, employers), with system-generated unique institution codes and an automated uniqueness check (BM-15), replacing the current undocumented/manual assignment. The certified as-is corpus is entirely silent on this sub-process (corpus-silence gap; relates to deferred GAP-07/GAP-15).",
+      "prov": [
+        { "decision": "new-from-intent BM-15 (corpus-silence gap; relates to GAP-07/15)", "file": "05_decision_log.md", "locator": "2G BM-15 APPROVED; 04_enhancements BM-15 (CAQH ProView, EXP-24/57/58)" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_provider", "ops": "CRU" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Self-service digital onboarding + periodic compliance re-attestation for institutional group-claim providers, with system-generated unique institution codes and automated uniqueness check. Corpus-silent today (no standard application form; codes manually assigned, EXP-24).", "ref": "BM-15 (04_enhancements.md; new-from-intent)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_ADJUDICATE", "name": "Adjudicate, approve & authorize benefit payment", "capability": "C_ADJUD", "kind": "journey",
+      "trigger": "User action — officer adjudicates/approves", "system": "casemgmt", "trace": "A-5/A-7/A-8/BR-52/BR-21/BM-02", "mode": "to-be",
+      "desc": "Route claims through the internal approval hierarchy (Benefits Officer A-5, NI Clerk A-8, Medical Board A-6, General Manager A-7), approve and authorize payment. Self-employed claim vetting (BR-52) is done here (now backed by the automated check, BM-07). The GM may substitute an annuity for the Industrial Death lump sum (BR-21). Exposes claimant-visible status and emits per-stage notifications (BM-02).",
+      "prov": [
+        { "decision": "carry A-5/A-6/A-7/A-8, BR-52 (§1); carry BR-21 GM-approval (§2B); new-from-standard BM-02 status/notifications", "file": "05_decision_log.md", "locator": "§1 A-5/A-6/A-7/A-8/BR-52; 2B BR-21; 2G BM-02" }
+      ],
+      "emits": ["T-LTB4", "T-SURV3", "T-STB3", "T-IND4", "T-CAR3"],
+      "data": [
+        { "e": "ben_claim", "ops": "RU" },
+        { "e": "ben_payment", "ops": "C" }
+      ],
+      "rules": [
+        { "type": "routing", "text": "Claims are routed through the internal adjudication hierarchy (Benefits Officer -> Medical Board where required -> General Manager approval/authorization). The GM (A-7) may substitute an annuity for the Industrial Death lump sum (BR-21).", "ref": "A-5/A-6/A-7/BR-21 (02_certified.md; carry)" },
+        { "type": "validation", "text": "Self-Employed sickness/medical-care claim vetting: declared prior-year income + contribution record for last 2 months/8 weeks certified against receipts before payment — now backed by the automated ledger check (BM-07), not a manual NI-Clerk lookup.", "ref": "BR-52 (02_certified.md §1 auto; carry) + BM-07" },
+        { "type": "policy", "text": "Online claim-status tracking and automated notifications (submission received, documents outstanding, decision made) for any claim in flight, surfaced through the channel the claimant used.", "ref": "BM-02 (04_enhancements.md; new-from-standard, APPROVED as low-risk pairing with BM-01)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_APPEAL", "name": "Handle a benefit-decision grievance / appeal", "capability": "C_ADJUD", "kind": "journey",
+      "trigger": "User action — claimant lodges appeal", "system": "casemgmt", "trace": "BM-06", "mode": "to-be",
+      "desc": "Documented grievance/appeal path for claimants contesting a benefit decision (e.g. a Medical Board disablement % under BR-27, an Invalidity determination under BR-11, or a Provisional Assessment under BR-51), with a trackable reference and defined stages (BM-06). No appeals process exists in the certified as-is despite discretionary Board/medical judgment; the product lead decided to close this gap regardless of stakeholder corroboration.",
+      "prov": [
+        { "decision": "new-from-standard BM-06, decided implement (product lead 2026-07-09)", "file": "05_decision_log.md", "locator": "2G BM-06 APPROVED — implement; 04_enhancements BM-06 (US SSA appeals)" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_appeal", "ops": "CRU" },
+        { "e": "ben_claim", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Documented, staged grievance/appeal path (reconsideration -> hearing -> appeals council pattern) with a trackable reference, for the class of discretionary medical/board decisions the as-is shows NIS makes (BR-11/BR-25/BR-27/BR-51). Backed by the legacy BN_APPEAL structure (DE-10).", "ref": "BM-06 (04_enhancements.md; new-from-standard, implement)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_PAY", "name": "Disburse benefit & manage payment", "capability": "C_PAY", "kind": "journey",
+      "trigger": "User action / system — disburse & manage payment", "system": "payments", "trace": "BR-7/BR-53/BR-54/P-7/P-12/DE-14/BM-13", "mode": "to-be",
+      "desc": "Disburse benefits with direct bank/mobile transfer as the default (BM-13), extending the EFT Bulk Import channel (S-3/P-12/DE-14; sequence types OOFF/YEAR/MNTH/QURT, -1 open-ended per BR-54), while carrying the certified Pension Order Book / Life Certificate (BR-7), voucher encashment (P-7) and Nomination of Person to Act (BR-53/P-8, Form P300F3). Undrawn Benefit voucher re-issue (B-26) is NOT built (defer — needs source).",
+      "prov": [
+        { "decision": "carry BR-7/BR-53/BR-54, P-7/P-8/P-12, DE-14 (§1); new-from-intent BM-13; B-26 deferred; BM-03 dropped", "file": "05_decision_log.md", "locator": "§1 BR-7/BR-53/BR-54/P-7/P-8/P-12/DE-14; 2G BM-13; 2D B-26 defer; 2G BM-03 drop" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_payment", "ops": "CRU" },
+        { "e": "ben_person", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Direct bank/mobile disbursement is the default offered payout method (BM-13), extending the EFT Bulk Import channel (BR-54: OOFF/YEAR/MNTH/QURT sequence types, -1 open-ended), reducing reliance on the physical Pension Order Book and paper voucher encashment.", "ref": "BM-13 (04_enhancements.md; new-from-intent, EXP-05/06/15) + BR-54 (§1 auto)" },
+        { "type": "policy", "text": "Carried as-is payment mechanisms: Pension Order Book + annual Life Certificate (BR-7); voucher encashment at NIS office/Post Office/bank (P-7); Nomination of Person to Act to collect/encash vouchers (BR-53, Form P300F3, P-8).", "ref": "BR-7/BR-53/P-7/P-8 (02_certified.md §1 auto; carry)" },
+        { "type": "policy", "text": "OPEN — NOT BUILT: Undrawn Benefit (voucher re-issue to nominee, B-26). Inferred from D8 which states no undrawn-benefit rule; real source Application_for_Undrawn_Benefit.pdf not read; disposition defer — needs source.", "ref": "B-26 (05_decision_log.md 2D; defer — needs source)", "open": "gap §1 — undrawn-benefit rule not sourced" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_DATA_GOV", "name": "Govern benefit data, parameters & case history", "capability": "C_GOV", "kind": "independent",
+      "trigger": "Scheduled / governance action", "system": "mdm", "trace": "DE-1..14/BM-16/BM-18", "mode": "to-be",
+      "desc": "Govern the benefit data model (the legacy BN_* schema DE-1..DE-13 and EFT file DE-14), a versioned/effective-dated rate/threshold/ceiling parameter register (BM-16), and diagnosis/case-linked longitudinal claim history across claim instances (BM-18). The open ceiling (C-1) and OAP-floor (C-2) values are held UNRESOLVED as parameters pending SME — BM-16 stores whichever value an SME certifies but takes NO position on either contradiction. GAP-16/GAP-17 (unextracted D4 Disablement/Industrial-Death sections; ~20 further BN_* tables) remain deferred needs source.",
+      "prov": [
+        { "decision": "carry DE-1..14 (§1); new-from-intent BM-16 parameter engine, BM-18 longitudinal history; C-1/C-2 held UNRESOLVED; GAP-16/17 deferred", "file": "05_decision_log.md", "locator": "§1 DE-1..14; 2G BM-16/BM-18; 2E C-1/C-2; 2F GAP-16/GAP-17" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ben_parameter", "ops": "CRUD" },
+        { "e": "ben_claim", "ops": "R" },
+        { "e": "ben_contribution", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Rules-as-code parameter/configuration engine for benefit rates, thresholds, grant amounts and ceilings — versioned, effective-dated, with a governance/change workflow — instead of values hard-coded in legacy code (DE-*/S-1) or policy documents. ARCHITECTURE-ONLY: does not propose or assume a value for the open insurable-earnings-ceiling (C-1) or OAP-floor (C-2) questions.", "ref": "BM-16 (04_enhancements.md; new-from-intent, EXP-17/19/22/31/40/43/56)", "open": "C-1/C-2 — stored as governed parameters only when SME-certified; not resolved here" },
+        { "type": "policy", "text": "Diagnosis/case-linked longitudinal claim history retrievable across related claim instances (chronic-condition recurrence, dialysis-advance renewal, invalidity reassessment cycles) instead of standalone per-claim records.", "ref": "BM-18 (04_enhancements.md; new-from-intent, EXP-18/30/53)" },
+        { "type": "policy", "text": "Carried legacy benefit data model: BN_MASTER/BN_DETAIL_L/G, BN_SURVIVOR, BN_DISABLEMENT, BN_SPECTACLE_CARE_DETAILS, BN_GROUP_CLAIM, BN_LTB/STB wage history, BN_APPEAL, BN_CHEQUES family, BN_BANK/BN_LODG_INFO and the EFT Bulk Import file (DE-1..DE-14). ~20 further BN_* tables (GAP-17) and the unextracted D4 Disablement/Industrial-Death sections (GAP-16) are deferred needs source — NOT field-built.", "ref": "DE-1..14 (02_certified.md §1 auto; carry) + GAP-16/17 (deferred)", "open": "gap §2 — GAP-16/17 not field-transcribed" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_ACCESS_GOV", "name": "Govern staff access & claimant identity", "capability": "C_GOV", "kind": "independent",
+      "trigger": "Scheduled / governance action", "system": "authgw", "trace": "BM-05/BM-17", "mode": "to-be",
+      "desc": "Function/attribute-based access control for benefits staff (operator/verifier/approver roles), decoupled from named job titles so staff are interchangeable, particularly at smaller local offices (BM-17). Claimant authentication reuses the unified Guyana-wide Keycloak identity, never a bespoke NIS login (BM-05, standing engagement decision per MEMORY). The certified as-is names titled positions (A-5/A-7/A-8) but no permission model.",
+      "prov": [
+        { "decision": "new-from-standard BM-17 function-based access, BM-05 unified Keycloak identity", "file": "05_decision_log.md", "locator": "2G BM-17/BM-05 APPROVED; 04_enhancements BM-17 (NIST RBAC), BM-05 (GOV.UK One Login pattern)" }
+      ],
+      "emits": [],
+      "data": [],
+      "rules": [
+        { "type": "policy", "text": "Function/attribute-based access control (operator/verifier/approver) decoupled from individual job titles or named positions, so staff can interchange roles — replacing the as-is naming of titled positions (A-5 Benefits Officer, A-7 GM, A-8 NI Clerk) with no permission model.", "ref": "BM-17 (04_enhancements.md; new-from-standard, EXP-21)" },
+        { "type": "policy", "text": "Any benefits-claim portal authenticates claimants via the Guyana-wide unified identity (Keycloak), not a bespoke NIS credential — SSO reuse per the standing engagement decision (MEMORY: unified Keycloak identity).", "ref": "BM-05 (04_enhancements.md; new-from-standard)" }
+      ],
+      "steps": []
+    }
+  ],
+  "systems": {
+    "portal": { "name": "NIS benefits self-service portal (BM-01 digital claim channel — enhancement)", "abbr": "PORTAL", "type": "channel" },
+    "officeapp": { "name": "NIS local-office / branch claim application (as-is in-person intake)", "abbr": "OFFICE", "type": "channel" },
+    "benefitslegacy": { "name": "NIS legacy Benefits Division system (Progress/4GL, BN_* tables) — source of DE-1..DE-13", "abbr": "LEGACY", "type": "legacy" },
+    "core": { "name": "NIS target benefits core domain services", "abbr": "CORE", "type": "core" },
+    "rulesengine": { "name": "Rules-as-code eligibility & parameter engine (BM-07/BM-16) — candidate reuse of a shared cross-cutting rules engine, resolved by the Weaver", "abbr": "RULES", "type": "core" },
+    "interop": { "name": "Interoperability / data-exchange layer (contribution ledger, CARICOM schemes BM-09, medical-practitioner register BM-14)", "abbr": "INTEROP", "type": "external" },
+    "casemgmt": { "name": "Claim & appeal case management + status tracking (BM-02/BM-06)", "abbr": "CASE", "type": "core" },
+    "notify": { "name": "Notification hub (SMS/mobile + email) — claim-status notifications (BM-02)", "abbr": "NOTIFY", "type": "core" },
+    "payments": { "name": "Benefit disbursement / EFT & bank-lodgement gateway (S-3 EFT channel, BM-13)", "abbr": "PAY", "type": "core" },
+    "authgw": { "name": "Unified Guyana Keycloak identity & staff RBAC (BM-05/BM-17) — reuse of the whole-of-government identity, resolved by the Weaver", "abbr": "AUTH", "type": "external" },
+    "mdm": { "name": "Master data management (insured person, employer, beneficiary, benefit register) — candidate reuse of the cross-cutting MDM, resolved by the Weaver", "abbr": "MDM", "type": "core" }
+  },
+  "dataEntities": [
+    {
+      "id": "ben_person", "name": "Insured person / claimant reference", "master": "mdm",
+      "desc": "Reference to the insured person / claimant (A-1) a benefit claim is filed by/for. Corresponds to the cross-cutting/registration canonical `insured` person — the Weaver resolves the shared entity by official code (NIS number). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry A-1 (§1 batch); Weaver resolves against registration/cross-cutting insured", "file": "02_certified.md", "locator": "A-1 (D4 p.3)" } ]
+    },
+    {
+      "id": "ben_benefit", "name": "Benefit-type definition & code register", "master": "mdm",
+      "desc": "Register of the 25 certified benefit types and codes: OAP/OAG (B-1/B-2), INP/ING (B-3/B-4), SUP/SUG (B-5/B-6), DTP (B-7), FUG (B-8), DSP/DSG (B-9/B-10), SIB (B-11), Sickness Med Care (B-12), INB (B-13), IMC (B-14), CAB (B-15), MAB/MAG (B-16/B-17), MCC/MCP/SCC/SCP/DCC/DCP (B-18..B-23), PAS (B-24), CARICOM Partial Pension (B-25). Governed by Cap. 36:01 (R-1) / Benefit Regulations 1969 (R-2). B-26 (Undrawn Benefit) is NOT included (deferred needs source). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry B-1..B-25, R-1/R-2 (§1 batch); B-26 excluded (defer — needs source)", "file": "02_certified.md", "locator": "B-1..B-25 (D4/D2/D1/D9); R-1/R-2 (D4 p.6/p.10); B-26 2D defer" } ]
+    },
+    {
+      "id": "ben_claim", "name": "Benefit claim / case record", "master": "casemgmt",
+      "desc": "The benefit claim tracked as a case through intake, eligibility, adjudication, approval and payment. Folds the legacy BN_MASTER (DE-1), BN_DETAIL_L (DE-2), BN_DETAIL_G (DE-3), BN_GROUP_CLAIM/BN_CLAIM (DE-7), BN_LTB/BN_STB (DE-8/DE-9) and tracking tables. Extended with diagnosis/case-linked longitudinal history across claim instances (BM-18). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry DE-1/2/3/7/8/9 (§1 batch); new-from-intent BM-18 longitudinal history", "file": "05_decision_log.md", "locator": "§1 DE-1..DE-9; 2G BM-18" } ]
+    },
+    {
+      "id": "ben_beneficiary", "name": "Beneficiary / survivor / dependant record", "master": "mdm",
+      "desc": "Survivor/dependant beneficiary record (widow, widower, orphan, child) — folds legacy BN_SURVIVOR (DE-4: SURV_PERCENT, RELATIONSHIP_CODE, DATE_START/END_EFFECTIVE, INVALID_FLAG, CONTINUE_EDUCATION). Supports Survivors' (B-5/B-6) and Industrial Death (B-7) entitlement determination. mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry DE-4 (§1 batch); supports BR-13/15/16/18 (§2)", "file": "01_asis.md", "locator": "DE-4 BN_SURVIVOR (D5)" } ]
+    },
+    {
+      "id": "ben_disablement", "name": "Disablement & Medical-Board assessment record", "master": "core",
+      "desc": "Disablement claim & assessment-period record — folds legacy BN_DISABLEMENT / BN_DISABLEMENT_PERIOD (DE-5: DATE_OF_ACCIDENT, WEEKLY_INJURY_RATE, ASSESSMENT_PERCENT, ACTUAL_REVIEW_DATE). Holds the Medical-Board percentage assessment (BR-25/26/27) and CARICOM assessment (BR-28). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry DE-5 (§1 batch); supports BR-25/26/27/28 (§2)", "file": "01_asis.md", "locator": "DE-5 BN_DISABLEMENT (D5)" } ]
+    },
+    {
+      "id": "ben_carecoupon", "name": "Medical / Spectacle / Dental care claim & coupon detail", "master": "core",
+      "desc": "Grouped-care claim and coupon detail — folds legacy BN_SPECTACLE_CARE_DETAILS (DE-6: COUPON_NUMBER, DIAGNOSIS_CODE, CONSULTATION/LENSES/FRAMES cost, ALLOWED/OVERRIDE amount). Supports MCC/MCP/SCC/SCP/DCC/DCP (B-18..B-23) claims. Reimbursement rate tables remain deferred needs source (GAP-11). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry DE-6 (§1 batch); supports BR-42/43; rate tables GAP-11 deferred", "file": "05_decision_log.md", "locator": "§1 DE-6; 2A BR-42/43; 2F GAP-11 defer" } ]
+    },
+    {
+      "id": "ben_medevidence", "name": "Medical evidence, certificate & practitioner record", "master": "core",
+      "desc": "Electronic medical evidence — digital SB6/SB6A1 (F-4, deferred field body), MED.11 (F-7), MED.12 (F-8) — plus the certifying-practitioner record verified against an authoritative register (BM-14). Folds legacy BN_DOCTOR / BN_MED_BOARD_N / BN_MED_NOTES (within DE-13, existence-only). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry F-7/F-8, BR-39 (§1); new-from-intent BM-08/BM-14; F-4 deferred", "file": "05_decision_log.md", "locator": "§1 F-7/F-8/BR-39; 2G BM-08/BM-14; 2D F-4 defer" } ]
+    },
+    {
+      "id": "ben_provider", "name": "Institutional group-claim provider register", "master": "core",
+      "desc": "Register of institutional group-claim providers (hospitals, optometrists, employers) with system-generated unique institution codes, onboarding status and periodic compliance-renewal state (BM-15). Corpus-silent in the as-is (no legacy schema); a genuinely new entity. mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "new-from-intent BM-15 (corpus-silence gap)", "file": "04_enhancements.md", "locator": "BM-15 (CAQH ProView, EXP-24/57/58); 05_decision_log.md 2G BM-15" } ]
+    },
+    {
+      "id": "ben_payment", "name": "Benefit payment: voucher / cheque / EFT lifecycle", "master": "payments",
+      "desc": "Benefit payment lifecycle — folds legacy BN_CHEQUES family (DE-11: issue, encashment, reissue, reconciliation), BN_BANK / BN_LODG_INFO (DE-12: bank/branch/account) and the EFT Bulk Import file (DE-14, 3 record types; BR-54 sequence types). Direct bank/mobile transfer is the default (BM-13). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry DE-11/DE-12/DE-14, BR-54 (§1 batch); new-from-intent BM-13", "file": "05_decision_log.md", "locator": "§1 DE-11/12/14/BR-54; 2G BM-13" } ]
+    },
+    {
+      "id": "ben_appeal", "name": "Appeal / grievance record", "master": "casemgmt",
+      "desc": "Appeal/grievance record for contested benefit decisions — folds legacy BN_APPEAL (DE-10: DATE_OF_APPEAL, STATUS, APPEAL_CODE, APPEAL_NUMBER, DATE_OF_DISPATCH). Instrumented as the documented, staged, trackable appeal path (BM-06). mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry DE-10 (§1 batch); new-from-standard BM-06 (implement)", "file": "05_decision_log.md", "locator": "§1 DE-10; 2G BM-06 APPROVED — implement" } ]
+    },
+    {
+      "id": "ben_parameter", "name": "Benefit rate / threshold / ceiling parameter register", "master": "rulesengine",
+      "desc": "Versioned, effective-dated register of benefit rates, thresholds, grant amounts and ceilings (BM-16), read by the eligibility/calculation engine instead of hard-coded values. HOLDS AS UNRESOLVED, pending SME: the insurable-earnings ceiling (Contradiction C-1) and the OAP rate floor (Contradiction C-2) — the register stores whichever value an SME certifies and asserts neither today. mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "new-from-intent BM-16 parameter engine; C-1/C-2 held UNRESOLVED (defer — needs SME)", "file": "05_decision_log.md", "locator": "2G BM-16; 2E C-1/C-2 defer" } ]
+    },
+    {
+      "id": "ben_contribution", "name": "Contribution / wage-history basis (cross-capability boundary)", "master": "mdm",
+      "desc": "Contribution and wage history used as the basis for eligibility/rate calculation — folds legacy BN_LTB_WAGES / BN_STB_WAGES (within DE-8/DE-9). This is a CROSS-CAPABILITY BOUNDARY with the contributions slice: it is carried forward for the Weaver to resolve against the canonical contributions ledger, NOT resolved within benefits. mode=to-be.",
+      "mode": "to-be",
+      "prov": [ { "decision": "carry DE-8/DE-9 wage-history (§1 batch); cross-capability boundary → Weaver (like registration G-7)", "file": "01_asis.md", "locator": "DE-8 BN_LTB_WAGES / DE-9 BN_STB_WAGES (D5)" } ]
+    }
+  ],
+  "deferred": [
+    { "id": "BR-14 / C-3", "item": "Survivors' Widower minimum age (D4 '>45' vs D2 '>55')", "disposition": "defer — needs SME", "represented": "Open item on P_SURV_CLAIM / C_SURV; NOT built as a value", "reenters": "scoped Excavator/SME re-run" },
+    { "id": "C-1", "item": "Insurable-earnings ceiling (D4 220,000/mo vs external 280,000)", "disposition": "defer — needs SME", "represented": "Held UNRESOLVED in ben_parameter / C_ELIG / P_DATA_GOV (BM-16)", "reenters": "SME confirmation of currently effective ceiling" },
+    { "id": "C-2 / BR-3 floor", "item": "OAP rate floor (D4 '50% Public Service Min Wage', subject to change)", "disposition": "defer — needs SME", "represented": "BR-3 calc STRUCTURE built with floor flagged UNRESOLVED on P_LTB_CLAIM", "reenters": "SME confirmation of operative floor value" },
+    { "id": "B-26", "item": "Undrawn Benefit (voucher re-issue to nominee)", "disposition": "defer — needs source", "represented": "Open item on P_PAY; not built", "reenters": "read Application_for_Undrawn_Benefit.pdf" },
+    { "id": "F-4", "item": "SB6 / SB6A1 Medical Certificate field body", "disposition": "defer — needs source", "represented": "Role referenced on P_MED_EVIDENCE; fields not built", "reenters": "pull + transcribe form body" },
+    { "id": "BR-41 / P-11", "item": "Regrouped/batch short-term claim processing", "disposition": "defer — needs source", "represented": "Open item on P_STB_CLAIM; not built", "reenters": "relocate D3 (or June-29 duplicate)" },
+    { "id": "GAP-01..GAP-18", "item": "18 open gap-ledger rows (14 CARICOM forms, P300F3 variants, form bodies, rate/code tables, BenefitsList.xlsx, unextracted D4 Disablement/Industrial-Death sections, ~20 BN_* tables, quarantined S-2 BoG rate source, etc.)", "disposition": "defer — needs source", "represented": "Flagged in adjacent node desc/rules where relevant (GAP-11 in ben_carecoupon; GAP-16/17 in P_DATA_GOV; GAP-07/15 in P_PROVIDER_ONBOARD); not built as content", "reenters": "scoped Librarian/Excavator re-run" },
+    { "id": "GAP-19 / BR-55", "item": "D6 benefit-code abbreviation cross-check table", "disposition": "drop", "represented": "Excluded entirely (redundant; codes independently attested by D1/D2)", "reenters": "n/a — dropped" },
+    { "id": "BM-03", "item": "Digital/biometric life-certificate renewal", "disposition": "drop — ignored for now", "represented": "Noted on T-PAY2 as dropped; not built", "reenters": "revisit if life-cert pain point pursued" },
+    { "id": "BM-04", "item": "'Notify once' death-triggered multi-benefit initiation", "disposition": "drop — ignored for now", "represented": "Not built", "reenters": "revisit if Survivors/Death/Funeral initiation scoped" },
+    { "id": "BM-10", "item": "Publish NIS-side turnaround targets", "disposition": "drop — ignored for now", "represented": "Not built", "reenters": "revisit as policy/transparency question" },
+    { "id": "BM-12", "item": "Reuse civil-registration data (avoid repeat document submission)", "disposition": "drop — ignored for now", "represented": "Not built (tension with EXP-51)", "reenters": "revisit if EXP-51 tension resolved" }
+  ]
+}

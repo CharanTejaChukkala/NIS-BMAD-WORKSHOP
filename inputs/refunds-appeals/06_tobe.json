@@ -1,0 +1,751 @@
+{
+  "meta": {
+    "eyebrow": "NIS Guyana — refunds-appeals (line-of-business slice)",
+    "title": "The refunds-appeals to-be structure: how an insured person, employer, bereaved next-of-kin or aggrieved claimant obtains a refund of contributions, claims an Undrawn Benefit, or appeals a General Manager decision to the Appeal Tribunal — with the certified as-is deadline/calculation/eligibility rules carried forward and the 22 approved enhancements composed as new capability.",
+    "lede": "A composed to-be graph for the refunds-appeals capability. Content is APPLIED from the human-approved decision log (05_decision_log.md, GATE: APPROVED 2026-07-09, all 84 rows disposed; 21-item auto-carry batch approved at a 25% sample; 63 item-by-item rows filled): the 21 tier:auto nodes are carried; 26 of the 29 tier:review as-is nodes are carried (12 preserving their NEEDS SME CERTIFICATION flag — R-2, BR-1/2/3/4/5/10/11/14/15/16/18); the 22 approved enhancements (BE-1..BE-22) are added as mode=enhancement with dual provenance (as-is/gap citation + sourced benchmark). Composed as a to-be rule, NOT an as-is fact: INT-4 (dual-employer date-reconciliation) as new-from-intent entitlement logic tied to BR-2. Deliberately NOT built as rules — represented as explicit, flagged open items, never guessed: G-A (the legislated but un-operationalised 5th refund category — elderly-new-entrant refund — carried as a HIGH-PRIORITY / fatal-error-risk open gap on the refund-category structure, distinct from the four built categories P-1..P-4 / BR-2..BR-5; defer — needs SME AND needs source); INT-6 (spousal exception to the $750,000 letter-of-administration threshold) as a flagged open question on BR-15, NOT built into the rule; C-2 (CR-66 field count 9 vs 15) — BR-6/F-3 built on D3's 9-field account but flagged not-confirmed-exhaustive, Weaver reconciliation pending. Not composed as fully-specified nodes: F-4 (C-19(B) form) and F-8 (Refund form.pdf) appear as known-gap placeholders (defer — needs source), with F-4's dependent edges E-2/E-3 inheriting the deferral. Excluded entirely: F-7 (NOTICE_OF_DISALLOWANCE_VC.pdf) — dropped from refunds-appeals and re-tagged to registration at the registry level; it is NOT built into this graph. Every node's rule/content traces to a decision-log id and a source {file, locator} (dual provenance, mode=to-be) in each node's prov block. The STRUCTURE — refund/UB/appeal journeys, touchpoint ordering, and where the shared intake/case/notification/records capabilities sit — is the Composer's PROPOSAL, disposed at the architect gate (06_structure_proposal.md).",
+    "takeaway": "Refunds-appeals is modelled as <b>five journeys</b>: three claimant-facing life events — <b>Apply for a refund of contributions</b> (four certified categories on one intake→verify→Finance→Records→notify spine), <b>Claim an Undrawn Benefit</b> (the bereavement/estate benefit whose form F-1 closes the <code>benefits.B-26</code> placeholder — flagged for the Weaver), and <b>Lodge & escalate an appeal against a GM decision</b> (Notice of Appeal AT4 → Appeal Tribunal → Commissioner AC-1 → courts → CCJ) — plus the internal <b>Conduct the Appeal Tribunal hearing & decide</b> journey and the shared internal <b>Process, verify, approve, notify & disburse</b> spine. Certified as-is rules are carried as process rules (12 flagged NEEDS SME CERTIFICATION: the 5-yr refund deadline R-2/BR-1, the four refund-amount rules BR-2/3/4/5, non-entitlement BR-10, the 2-month appeal deadline BR-11, and the Undrawn Benefit entitlement/threshold/calc rules BR-14/15/16/18). Load-bearing open items surfaced, not resolved: <b>G-A</b> — the legislated elderly-new-entrant refund (cross-cutting BR-33 / Contributions Regs reg. 11) absent from this capability's operational docs, held as a HIGH-PRIORITY fatal-error-risk gap; <b>INT-6</b> spousal exception to BR-15; <b>C-2</b> CR-66 field count. The 22 enhancements are woven in: end-to-end digital refund intake (BE-1), self-service CR-66/AT4/AC-1 (BE-2/9/10), a canonical forms register (BE-3), auto-generated refund and tribunal letters (BE-4/5), cross-employer date-reconciliation (BE-6, operationalising INT-4), elderly-entrant misuse flag (BE-7, contingent on G-A closure), risk-tiered spousal-relationship verification (BE-8), appeal auto-routing/tracking/status (BE-11/12/13), medical-referral capture (BE-14), panel-composition capture (BE-15), human-certified speech-to-text hearing capture (BE-16, stakeholder high priority), claim-transfer audit trail (BE-17), fixed appeal taxonomy + reporting (BE-18), DMS with retention (BE-19), OCR+human-cert of the four unreadable scans (BE-20), unified Keycloak identity (BE-21) and WCAG 2.2 AA (BE-22).",
+    "foot": "NIS refunds-appeals to-be · composed from 05_decision_log.md (GATE: APPROVED 2026-07-09) · as-is carried from 02_certified.md / 01_asis.md · enhancements from 04_enhancements.md (22 approved) · F-7 dropped + re-tagged to registration · G-A / INT-6 / C-2 surfaced as open items, not merged · Undrawn Benefit F-1/B-1 cross-linked to benefits.B-26 for the Weaver · STRUCTURE is the Composer's proposal · NOT validated for projection until a human architect signs off 06_structure_proposal.md"
+  },
+  "personas": [
+    {
+      "id": "applicant",
+      "name": "Insured Person / Refund Applicant",
+      "role": "External · Refund claimant",
+      "goal": "Recover contributions I (or my employer) over-paid — dual-employer overlap, post-60 deductions, secondary/part-time employer share — without carrying paper between the Compliance office and Finance, and see where my refund stands",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-1 Insured Person/Applicant/Claimant (§1 batch)", "file": "05_decision_log.md", "locator": "§1 A-1" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-1 (D1, D3)" },
+        { "decision": "new-from-standard BE-1 digital refund intake (§2f, APPROVED)", "file": "04_enhancements.md", "locator": "BE-1 (GOV.UK Forms / Service Standard)" }
+      ]
+    },
+    {
+      "id": "employer",
+      "name": "Employer (Principal / Secondary)",
+      "role": "External · Refund payee (employer-share)",
+      "goal": "Receive the employer-share refund I am owed (Cat.3 secondary/part-time; Cat.4 over-60 differential) with the entitlement verified against the contribution schedule rather than a manual reconciliation",
+      "icon": "briefcase",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-2 Employer (§1 batch)", "file": "05_decision_log.md", "locator": "§1 A-2" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-2 (D3, D4)" }
+      ]
+    },
+    {
+      "id": "ubclaimant",
+      "name": "Undrawn Benefit Claimant (Next-of-kin / Personal Rep)",
+      "role": "External · Claimant (death-triggered)",
+      "goal": "Claim the Undrawn Benefit owed on a deceased insured person's account — as the person who bore the funeral cost, or as personal representative / administrator / legatee / creditor — without a $750,000 letter of administration where my relationship is already verifiable",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-14 claim-capacity enum, B-1 Undrawn Benefit entity (§1 batch + §2a)", "file": "05_decision_log.md", "locator": "§1 A-14; 2a B-1" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-14 (D1 Q12); B-1 (D1, D6)" },
+        { "decision": "new-from-standard BE-8 risk-tiered spousal-relationship verification (§2f, APPROVED)", "file": "04_enhancements.md", "locator": "BE-8 (OECD Once-Only Principle) — pattern only; INT-6 open" }
+      ]
+    },
+    {
+      "id": "appellant",
+      "name": "Appellant / Representative",
+      "role": "External · Appellant",
+      "goal": "Appeal a General Manager decision to the Appeal Tribunal (and escalate to the Commissioner / courts if needed) within the deadline, submit the Notice of Appeal online, and track where my appeal has reached",
+      "icon": "person",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-12 Appellant/Representative (§1 batch)", "file": "05_decision_log.md", "locator": "§1 A-12" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-12 (D2)" },
+        { "decision": "new-from-standard BE-9 online AT4, BE-13 appellant status lookup (§2f, APPROVED)", "file": "04_enhancements.md", "locator": "BE-9 (GOV.UK Forms); BE-13 (US SSA appeal status)" }
+      ]
+    },
+    {
+      "id": "tribunal",
+      "name": "Appeal Tribunal",
+      "role": "External · Independent statutory adjudicator",
+      "goal": "Hear and decide appeals against General Manager decisions, sitting with the correct rotating panel, capturing the hearing accurately, and issuing a recorded decision — independently of NIS management",
+      "icon": "clipboard",
+      "ext": true,
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-13 Appeal Tribunal — existence-only here (D7 unreadable); Weaver resolves the canonical Tribunal by code (§2a)", "file": "05_decision_log.md", "locator": "2a A-13" },
+        { "decision": "as-is source (existence-only)", "file": "02_certified.md", "locator": "A-13 (D7 title only; corroborated cross-cutting ACT-20/BR-47, not merged)" },
+        { "decision": "new-from-standard BE-15 panel-composition capture, BE-16 speech-to-text hearing capture (§2f, APPROVED)", "file": "04_enhancements.md", "locator": "BE-15 (case-management practice); BE-16 (Judiciary/HMCTS DARTS)" }
+      ]
+    },
+    {
+      "id": "nisofficer",
+      "name": "NIS Processing & Approval Hierarchy",
+      "role": "Internal · Verification, approval & disbursement",
+      "goal": "Verify refund/UB eligibility and evidence, route each case through the Compliance → Finance → Records chain in the correct signature order, obtain GM approval, authorize payment, and generate the required correspondence",
+      "icon": "clipboard",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-3 GM, A-4 Compliance Section, A-5 Inspector, A-6 Senior Inspector, A-7 Chief Inspector, A-8 Head Clerk, A-9 Clerical Officer, A-10 Head Office Manager, A-11 Finance Controller (§1 batch) — collapsed into one internal persona; roles preserved as rule/step actors", "file": "05_decision_log.md", "locator": "§1 A-3..A-11" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "A-3..A-11 (D1..D4)" }
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J-REFUND",
+      "persona": "applicant",
+      "name": "Apply for a refund of contributions",
+      "outcome": "A refund-of-contributions application (CR-66) submitted, the entitlement determined against one of the four certified categories (or refused with the Reg. 5(4) 5-year window cited), and the refund paid to the correct payee — with the legislated-but-un-operationalised 5th (elderly-new-entrant) basis held as a HIGH-PRIORITY open gap, never silently refused",
+      "trace": "P-1..P-5; R-2/BR-1..BR-7/BR-10; F-3; INT-4; G-A; BE-1/2/3/4/6/7",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-1..P-5, R-2, BR-1..BR-7, BR-10, F-3 (§1 + §2a); new-from-intent INT-4; new-from-standard BE-1/2/3/4/6/7; G-A open gap (defer — needs SME AND needs source); C-2 flag on BR-6/F-3", "file": "05_decision_log.md", "locator": "2a P-1..P-5/R-2/BR-1..BR-7/BR-10/F-3; 2e INT-4; 2c G-A; 2d C-2; 2f BE-1/2/3/4/6/7" }
+      ]
+    },
+    {
+      "id": "J-UB",
+      "persona": "ubclaimant",
+      "name": "Claim an Undrawn Benefit",
+      "outcome": "An Undrawn Benefit claim (Form B700F1 UB R0) submitted by the entitled payee, entitlement and documentary requirements applied, benefit calculated on the 26-day/6-day convention, GM-approved and paid — with the spousal exception to the $750,000 threshold held as an open question, not built",
+      "trace": "P-7; B-1; BR-13..BR-18; F-1; INT-6; BE-8",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-7, B-1, BR-13..BR-18, F-1 (§1 + §2a); new-from-standard BE-8 (pattern only); INT-6 open question on BR-15 (defer — needs SME); F-1/B-1 cross-link benefits.B-26 for Weaver", "file": "05_decision_log.md", "locator": "§1 F-1; 2a P-7/B-1/BR-13..BR-18; 2e INT-6; 2f BE-8" }
+      ]
+    },
+    {
+      "id": "J-APPEAL",
+      "persona": "appellant",
+      "name": "Lodge & escalate an appeal against a GM decision",
+      "outcome": "A Notice of Appeal (AT4) lodged within the 2-month statutory deadline, routed to the Appeal Tribunal, and where needed escalated (AC-1 to the Commissioner → Supreme Court → Court of Appeal → CCJ) as a single tracked case, with the appellant able to see the stage reached",
+      "trace": "P-6; BR-11/BR-12; F-2; A-13; BE-9/10/11/12/13/17/18",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-6, BR-11, BR-12, F-2, A-13 (§1 + §2a); new-from-standard BE-9/10/11/12/13/17/18", "file": "05_decision_log.md", "locator": "§1 BR-12/F-2; 2a P-6/BR-11/A-13; 2f BE-9/10/11/12/13/17/18" }
+      ]
+    },
+    {
+      "id": "J-TRIB",
+      "persona": "tribunal",
+      "name": "Conduct the Appeal Tribunal hearing & decide",
+      "outcome": "The Tribunal convenes with the correct rotating panel, hears the appeal (physical/virtual) with a human-certified transcript, records the decision and any medical-appeal referral outcome, and classifies the case for reporting",
+      "trace": "A-13; BR-12; BE-14/15/16/18; G-D7",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-13 (existence-only, §2a); new-from-standard BE-14/15/16/18; G-D7 open (Tribunal decision format unreadable — defer — needs source)", "file": "05_decision_log.md", "locator": "2a A-13; 2c G-D7; 2f BE-14/15/16/18" }
+      ]
+    },
+    {
+      "id": "J-OFF",
+      "persona": "nisofficer",
+      "name": "Process, verify, approve, notify & disburse",
+      "outcome": "Each refund / Undrawn Benefit / appeal case worked through the certified routing chain in the correct signature order, eligibility and evidence verified (incl. cross-employer date reconciliation), GM-approved, paid by Finance, adjusted in Records, and the required correspondence generated and dispatched",
+      "trace": "BR-8/BR-9; F-5/F-6; BR-17; P-5/BR-10; BE-4/5/6/17",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-8 routing chain, BR-9 letter content, F-5/F-6 templates, BR-17 GM approval, P-5/BR-10 non-entitlement (§1 + §2a); new-from-standard BE-4/5/6/17", "file": "05_decision_log.md", "locator": "§1 BR-8/BR-9/F-5/F-6; 2a P-5/BR-10/BR-17; 2f BE-4/5/6/17" }
+      ]
+    }
+  ],
+  "touchpoints": [
+    {
+      "id": "T-REF1", "journey": "J-REFUND", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Sign in & start a refund application (CR-66)",
+      "desc": "Applicant (or employer for the employer-share categories) authenticates via the unified Guyana-wide Keycloak identity (BE-21, never a bespoke NIS login) and starts a refund-of-contributions application online (BE-1), publishing the CR-66 as a validated self-service form (BE-2) — today the CR-66 (F-3) exists only as internally-routed prose (D3), and is absent from NIS's public downloads (EXT-3). Paper/in-person intake at the Compliance Section (A-4) remains available (officeapp); forms meet WCAG 2.2 AA (BE-22).",
+      "ful": ["exp"], "triggers": ["P_REFUND_CLAIM", "P_INTAKE"], "trace": "F-3/BE-1/BE-2/BE-21/BE-22", "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-3 (§2a); new-from-standard BE-1/BE-2/BE-21/BE-22", "file": "05_decision_log.md", "locator": "2a F-3; 2f BE-1/BE-2/BE-21/BE-22" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "F-3 (fields via D3 prose; standalone form not located — G-CR66)" }
+      ]
+    },
+    {
+      "id": "T-REF2", "journey": "J-REFUND", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit application, evidence & run entitlement check",
+      "desc": "Applicant submits the refund application with documentary evidence (payslip / job letter per BR-7). The system determines the category (Cat.1 dual-employer overlap P-1/BR-2; Cat.2 over-60 P-2/BR-3; Cat.3 secondary/part-time employer P-3/BR-4; Cat.4 over-60 employer differential P-4/BR-5), checks the Reg. 5(4) 5-year window (R-2/BR-1) and runs the INT-4 cross-employer date reconciliation (BE-6) before granting a Cat.1 refund — distinguishing a genuine overlap from a monthly-vs-weekly posting artifact. The four calculation rules are NEEDS SME CERTIFICATION. A fifth, legislated elderly-new-entrant basis (G-A) is a HIGH-PRIORITY open gap surfaced on P_REFUND_CLAIM — NOT built, and a claimant asserting it must be escalated, never silently refused.",
+      "ful": ["exp", "per"], "triggers": ["P_REFUND_CLAIM"], "trace": "P-1..P-4/R-2/BR-1..BR-7/INT-4/BE-6/G-A", "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-1..P-4, R-2, BR-1..BR-5 (SME-cert), BR-6 (C-2 flag), BR-7 (§2a); new-from-intent INT-4; new-from-standard BE-6; G-A open gap", "file": "05_decision_log.md", "locator": "2a P-1..P-4/R-2/BR-1..BR-7; 2e INT-4; 2c G-A; 2d C-2; 2f BE-6" }
+      ]
+    },
+    {
+      "id": "T-REF3", "journey": "J-REFUND", "seq": 3, "init": "user", "channel": "Self-service portal",
+      "name": "Track refund status",
+      "desc": "Applicant sees where the refund application sits in the Compliance → Finance → Records chain and any outstanding evidence (BE-1 digital processing + BE-13 status pattern) — the claimant-visible half of the lifecycle the certified as-is has no node for.",
+      "ful": ["exp", "ret"], "triggers": ["P_ROUTING"], "trace": "BE-1/BE-13", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-1 (digital processing) + BE-13 (status lookup pattern)", "file": "04_enhancements.md", "locator": "BE-1 (GOV.UK Service Standard); BE-13 (US SSA status); 05_decision_log.md 2f APPROVED" }
+      ]
+    },
+    {
+      "id": "T-REF4", "journey": "J-REFUND", "seq": 4, "init": "system", "channel": "Email + letter",
+      "name": "Refund decision & payment notification",
+      "desc": "System-generated refund-entitlement or non-entitlement notification (BE-4), capturing the applicant's e-mail at intake (INT-2, via BE-4) — the entitlement letter (BR-9/F-5) or the non-entitlement letter citing Reg. 5(4) (P-5/BR-10/F-6). Emitted by the notification process.",
+      "ful": ["exp"], "triggers": [], "trace": "BR-9/F-5/F-6/P-5/BR-10/BE-4", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-9/F-5, P-5/BR-10/F-6 (§1/§2a); new-from-standard BE-4 auto letters + email", "file": "05_decision_log.md", "locator": "§1 BR-9/F-5/F-6; 2a P-5/BR-10; 2f BE-4" }
+      ]
+    },
+    {
+      "id": "T-UB1", "journey": "J-UB", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Start an Undrawn Benefit claim (B700F1)",
+      "desc": "Undrawn Benefit claimant starts a claim online (BE-1) using Form B700F1 UB R0 (F-1) — the form whose full structure was transcribed here and which closes the benefits capability's B-26 placeholder (cross-linked for the Weaver, not merged). Authenticated via Keycloak (BE-21); paper/in-person intake remains available.",
+      "ful": ["exp"], "triggers": ["P_UB_CLAIM", "P_INTAKE"], "trace": "F-1/B-1/BE-1/BE-21", "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-1 (§1 batch), B-1 (§2a); new-from-standard BE-1/BE-21; Weaver cross-link benefits.B-26", "file": "05_decision_log.md", "locator": "§1 F-1; 2a B-1; 2f BE-1/BE-21" },
+        { "decision": "as-is source (full form transcribed)", "file": "02_certified.md", "locator": "F-1 (D1 Application_for_Undrawn_Benefit.pdf, B700F1 UB R0); B-1 (D1, D6)" }
+      ]
+    },
+    {
+      "id": "T-UB2", "journey": "J-UB", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Submit Undrawn Benefit documents & evidence",
+      "desc": "Claimant submits entitlement evidence: proof of having borne the funeral cost (BR-14) and, above the $750,000 threshold, a letter of administration (BR-15) — both NEEDS SME CERTIFICATION. A risk-tiered rule (BE-8) could accept a data-verified spousal relationship in place of the letter for lower-risk claimants. The spousal EXCEPTION to the threshold itself (INT-6) is UNRESOLVED and NOT built — see the open item on P_UB_CLAIM (defer — needs SME on BR-15).",
+      "ful": ["exp", "per"], "triggers": ["P_UB_CLAIM"], "trace": "BR-14/BR-15/BE-8/INT-6", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-14/BR-15 (SME-cert, §2a); new-from-standard BE-8 (pattern only); INT-6 spousal exception NOT built (defer — needs SME)", "file": "05_decision_log.md", "locator": "2a BR-14/BR-15; 2e INT-6; 2f BE-8" }
+      ]
+    },
+    {
+      "id": "T-UB3", "journey": "J-UB", "seq": 3, "init": "system", "channel": "Email + letter",
+      "name": "Undrawn Benefit decision & payment notification",
+      "desc": "System-generated notification of the GM-approved Undrawn Benefit decision and payment (BE-4). The benefit is calculated on the 26-days/month, 6-days/week convention (BR-16) and recorded by Benefits after GM approval (BR-17). Emitted by the notification process.",
+      "ful": ["exp"], "triggers": [], "trace": "BR-16/BR-17/BE-4", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-16 (SME-cert), BR-17 (§2a); new-from-standard BE-4", "file": "05_decision_log.md", "locator": "2a BR-16/BR-17; 2f BE-4" }
+      ]
+    },
+    {
+      "id": "T-AP1", "journey": "J-APPEAL", "seq": 1, "init": "user", "channel": "Self-service portal",
+      "name": "Lodge a Notice of Appeal (AT4) within 2 months",
+      "desc": "Appellant lodges the Notice of Appeal (Form AP1100 F 4 R0 / AT4, F-2) online (BE-9) with an auto-generated appeal reference by type, addressed and completed per the certified content spec (BR-12), within the 2-month statutory filing deadline after the GM decision (BR-11, NEEDS SME CERTIFICATION). Authenticated via Keycloak (BE-21); accessibility BE-22. Paper/in-person intake remains available.",
+      "ful": ["exp"], "triggers": ["P_APPEAL", "P_INTAKE"], "trace": "P-6/F-2/BR-11/BR-12/BE-9/BE-21/BE-22", "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-6, BR-11 (SME-cert), BR-12, F-2 (§1/§2a); new-from-standard BE-9/BE-21/BE-22", "file": "05_decision_log.md", "locator": "§1 BR-12/F-2; 2a P-6/BR-11; 2f BE-9/BE-21/BE-22" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "F-2 (D2 Notice_of_Appeal.pdf, AP1100 F 4 R0); BR-11 (D2 NOTE); BR-12 (D2)" }
+      ]
+    },
+    {
+      "id": "T-AP2", "journey": "J-APPEAL", "seq": 2, "init": "user", "channel": "Self-service portal",
+      "name": "Escalate (AC-1 → courts) & track the escalation path",
+      "desc": "Where the Tribunal outcome is contested, the appellant escalates via the AC-1 second-tier appeal to the Commissioner of Insurance (published online, BE-10 — today AC-1 is not on the NIS website) and the full statutory chain (Tribunal → Commissioner → Supreme Court → Court of Appeal → CCJ) is tracked as linked case stages. Short-term appeals are auto-routed by case type (BE-11); long-term appeals are system-tracked end-to-end incl. post-Tribunal ADC19B/DPS (BE-12).",
+      "ful": ["exp", "per"], "triggers": ["P_APPEAL"], "trace": "BE-10/BE-11/BE-12", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-10 (AC-1 + escalation), BE-11 (short-term routing), BE-12 (long-term tracked workflow)", "file": "04_enhancements.md", "locator": "BE-10/BE-11/BE-12 (GOV.UK/HMCTS reform); 05_decision_log.md 2f APPROVED" }
+      ]
+    },
+    {
+      "id": "T-AP3", "journey": "J-APPEAL", "seq": 3, "init": "user", "channel": "Self-service portal",
+      "name": "Self-service appeal status lookup",
+      "desc": "Appellant sees the stage reached, next step and indicative timeframe for the appeal across the escalation chain (BE-13) — addressing the total absence of public appeal-process detail today (EXT-4).",
+      "ful": ["exp", "ret"], "triggers": ["P_ROUTING"], "trace": "BE-13", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-13 appellant status lookup", "file": "04_enhancements.md", "locator": "BE-13 (US SSA check appeal status; EXT-4); 05_decision_log.md 2f APPROVED" }
+      ]
+    },
+    {
+      "id": "T-AP4", "journey": "J-APPEAL", "seq": 4, "init": "system", "channel": "Email + letter",
+      "name": "Tribunal outcome notification",
+      "desc": "System-generated Appeal Tribunal outcome letter (allowed/disallowed) dispatched by e-mail as the primary channel once the decision is recorded (BE-5) — no digital template exists today (INT-14). Emitted by the notification process.",
+      "ful": ["exp"], "triggers": [], "trace": "BE-5", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-5 tribunal outcome letter", "file": "04_enhancements.md", "locator": "BE-5 (GOV.UK Notify; INT-14); 05_decision_log.md 2f APPROVED" }
+      ]
+    },
+    {
+      "id": "T-TR1", "journey": "J-TRIB", "seq": 1, "init": "user", "channel": "Office / hearing",
+      "name": "Convene hearing & record panel composition",
+      "desc": "The Appeal Tribunal (A-13) convenes. The rotating NIS-side panel composition per hearing (Pensions/Benefits Officer or CI at Georgetown; Office Manager/Senior Inspector locally) is captured as structured case metadata (BE-15), and the hearing mode (physical/virtual) is recorded.",
+      "ful": ["exp"], "triggers": ["P_TRIBUNAL"], "trace": "A-13/BE-15", "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-13 (existence-only, §2a); new-from-standard BE-15 panel-composition capture", "file": "05_decision_log.md", "locator": "2a A-13; 2f BE-15" }
+      ]
+    },
+    {
+      "id": "T-TR2", "journey": "J-TRIB", "seq": 2, "init": "user", "channel": "Office / hearing",
+      "name": "Conduct hearing with human-certified speech-to-text capture",
+      "desc": "Proceedings are captured via automated speech-to-text, reviewed and certified by a human before it becomes the record (BE-16 — stakeholder-flagged HIGH PRIORITY, INT-12), replacing handwritten note-taking. The human-certification safeguard aligns with this pipeline's own OCR/field-certification guardrail.",
+      "ful": ["exp", "per"], "triggers": ["P_TRIBUNAL"], "trace": "BE-16", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-16 human-certified speech-to-text (stakeholder high priority)", "file": "04_enhancements.md", "locator": "BE-16 (Judiciary/HMCTS DARTS; INT-12); 05_decision_log.md 2f APPROVED" }
+      ]
+    },
+    {
+      "id": "T-TR3", "journey": "J-TRIB", "seq": 3, "init": "system", "channel": "Case management",
+      "name": "Record decision, medical referral & classify",
+      "desc": "The Tribunal decision is recorded and classified against the fixed appeal taxonomy (Legal / Medical / Administrative Review, BE-18); medical-appeal referral outcomes (Medical Advisor for short-term; Medical Board for long-term invalidity) are captured as structured, linked records tied to the originating appeal (BE-14). The actual as-is Tribunal decision format is a KNOWN GAP (G-D7, D7 unreadable) — the record structure is proposed here, not asserted from the unreadable source.",
+      "ful": ["exp"], "triggers": ["P_TRIBUNAL"], "trace": "BE-14/BE-18/G-D7", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-14 (medical referral), BE-18 (taxonomy + reporting); G-D7 open (defer — needs source)", "file": "05_decision_log.md", "locator": "2c G-D7; 2f BE-14/BE-18" }
+      ]
+    },
+    {
+      "id": "T-OF1", "journey": "J-OFF", "seq": 1, "init": "user", "channel": "Office application",
+      "name": "Work case queue & route through the signature chain",
+      "desc": "The internal hierarchy (Inspector A-5 / Senior Inspector A-6 / Chief Inspector A-7 / Head Clerk A-8 / Clerical Officer A-9 / Head Office Manager A-10) works the refund/UB/appeal queue and routes each case through the certified memo routing chain in the exact signature order (BR-8), now with end-to-end case-management visibility (BE-1 digital processing) and audit trail (BE-17).",
+      "ful": ["exp", "ret"], "triggers": ["P_ROUTING"], "trace": "BR-8/BE-1/BE-17", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-8 routing chain + memo signature order (§1 batch); new-from-standard BE-1/BE-17", "file": "05_decision_log.md", "locator": "§1 BR-8; 2f BE-1/BE-17" },
+        { "decision": "as-is source", "file": "02_certified.md", "locator": "BR-8 (D3, D4 — order matches D4)" }
+      ]
+    },
+    {
+      "id": "T-OF2", "journey": "J-OFF", "seq": 2, "init": "user", "channel": "Office application",
+      "name": "Verify eligibility, evidence & reconcile employer dates",
+      "desc": "Officer verifies documentary eligibility (payslip/job letter, BR-7), the Reg. 5(4) 5-year window (R-2/BR-1) and, for a Cat.1 dual-employer refund, reconciles actual employment start/end dates with BOTH employers (INT-4) via the cross-employer date-matching control (BE-6) before granting — a pre-payment control on BR-2. For elderly-new-entrant cases (once G-A is operationalised), a misuse risk-flag surfaces the case for GM review (BE-7, contingent on G-A closure).",
+      "ful": ["exp", "per"], "triggers": ["P_REFUND_CLAIM"], "trace": "BR-7/R-2/BR-1/INT-4/BE-6/BE-7", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-7, R-2, BR-1 (§2a); new-from-intent INT-4; new-from-standard BE-6; BE-7 contingent on G-A closure", "file": "05_decision_log.md", "locator": "2a BR-7/R-2/BR-1; 2e INT-4; 2c G-A; 2f BE-6/BE-7" }
+      ]
+    },
+    {
+      "id": "T-OF3", "journey": "J-OFF", "seq": 3, "init": "user", "channel": "Office application",
+      "name": "Approve (GM), authorize payment & adjust Records",
+      "desc": "The General Manager (A-3) approves; the Finance Controller (A-11) authorizes the refund/UB payment; Records adjusts the contribution schedule (removing duplicate/over-60 contributions per INT-1's intent captured in BE-1). For Undrawn Benefit, GM approval precedes the Benefits payment record (BR-17).",
+      "ful": ["exp", "per"], "triggers": ["P_ROUTING"], "trace": "BR-8/BR-17", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-8 (Finance/Records steps), BR-17 GM-approval (§1/§2a)", "file": "05_decision_log.md", "locator": "§1 BR-8; 2a BR-17" }
+      ]
+    },
+    {
+      "id": "T-OF4", "journey": "J-OFF", "seq": 4, "init": "user", "channel": "Office application",
+      "name": "Generate & dispatch correspondence",
+      "desc": "The refund entitlement letter (BR-9/F-5), non-entitlement letter citing Reg. 5(4) (P-5/BR-10/F-6) and the Tribunal outcome letter are auto-generated from templates and dispatched by e-mail as the primary channel (BE-4/BE-5), replacing manual preparation and posting. Emits the claimant/appellant notification touchpoints.",
+      "ful": ["exp"], "triggers": ["P_NOTIFY"], "trace": "BR-9/F-5/F-6/P-5/BR-10/BE-4/BE-5", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-9/F-5/F-6, P-5/BR-10 (§1/§2a); new-from-standard BE-4/BE-5", "file": "05_decision_log.md", "locator": "§1 BR-9/F-5/F-6; 2a P-5/BR-10; 2f BE-4/BE-5" }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "C_REFUND", "name": "Refund of contributions adjudication", "domain": "Refund/appeal line of business", "reuse": "core",
+      "desc": "Determine and pay refunds of contributions under Cap. 36:01 (R-1) and Reg. 5(4) (R-2). Carries the four certified operational categories — Cat.1 dual-employer overlap (P-1/BR-2), Cat.2 over-60 (P-2/BR-3), Cat.3 secondary/part-time employer share to the employer (P-3/BR-4), Cat.4 over-60 employer differential to the employer (P-4/BR-5) — the 5-year deadline (BR-1), evidence gate (BR-7), CR-66 field set (BR-6/F-3), and non-entitlement determination (P-5/BR-10). All refund-amount and deadline rules are NEEDS SME CERTIFICATION. INT-4 is composed as a new-from-intent entitlement-logic rule on BR-2. C-1 is resolved: the count is FOUR (the 'two categories' text was a D3 drafting error). G-A — the legislated elderly-new-entrant refund (5th basis) — is a HIGH-PRIORITY open gap, NOT built as a rule.",
+      "trace": "R-1/R-2/P-1..P-5/BR-1..BR-7/BR-10/F-3/INT-4/G-A", "mode": "to-be",
+      "prov": [
+        { "decision": "carry R-1, R-2, P-1..P-5, BR-1..BR-7, BR-10, F-3 (§1 + §2a); new-from-intent INT-4; C-1 change → four categories; G-A open gap (defer — needs SME AND needs source); C-2 flag on BR-6/F-3", "file": "05_decision_log.md", "locator": "§1 R-1; 2a R-2/P-1..P-5/BR-1..BR-7/BR-10/F-3; 2e INT-4; 2d C-1/C-2; 2c G-A" }
+      ]
+    },
+    {
+      "id": "C_UB", "name": "Undrawn Benefit adjudication", "domain": "Refund/appeal line of business", "reuse": "core",
+      "desc": "Determine and pay the Undrawn Benefit (B-1) — the balance owed on a deceased insured person's account — via Form B700F1 UB R0 (F-1). Carries the definition (BR-13), entitlement (BR-14 — payee who bore the funeral cost), documentary requirement incl. the $750,000 letter-of-administration threshold (BR-15), calculation convention 26 days/mo, 6 days/wk (BR-16), GM approval + Benefits recording (BR-17), and the Old-Age-Grant example generalisation (BR-18, inferred). Eligibility/threshold/calc rules are NEEDS SME CERTIFICATION. INT-6 (spousal exception to the threshold) is NOT built — open, defer — needs SME. F-1/B-1 close benefits.B-26 — flagged for the Weaver's cross-capability resolution (careful citation: a downstream capability depends on this).",
+      "trace": "B-1/BR-13..BR-18/F-1/P-7/INT-6", "mode": "to-be",
+      "prov": [
+        { "decision": "carry B-1, BR-13..BR-18, F-1, P-7 (§1 + §2a); INT-6 NOT built (defer — needs SME); Weaver cross-link benefits.B-26", "file": "05_decision_log.md", "locator": "§1 F-1; 2a B-1/BR-13..BR-18/P-7; 2e INT-6" }
+      ]
+    },
+    {
+      "id": "C_APPEAL", "name": "Appeal lodgement, Tribunal hearing & escalation", "domain": "Refund/appeal line of business", "reuse": "core",
+      "desc": "Handle appeals against General Manager decisions (P-6) via the Notice of Appeal AT4 (F-2/BR-12) within the 2-month deadline (BR-11), the Appeal Tribunal (A-13, existence-only here — Weaver resolves the canonical Tribunal), the AC-1 second-tier appeal and the statutory escalation chain to the courts/CCJ. Carries the certified appeal spine; adds online AT4/AC-1 (BE-9/10), auto-routing (BE-11), tracked workflows (BE-12), appellant status (BE-13), medical-referral capture (BE-14), panel composition (BE-15), human-certified hearing capture (BE-16), fixed taxonomy + reporting (BE-18) and claim-transfer audit trail (BE-17). The as-is Tribunal decision format is a known gap (G-D7).",
+      "trace": "P-6/BR-11/BR-12/F-2/A-13/BE-9..18/G-D7", "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-6, BR-11 (SME-cert), BR-12, F-2, A-13 (§1 + §2a); new-from-standard BE-9/10/11/12/13/14/15/16/17/18; G-D7 open (defer — needs source)", "file": "05_decision_log.md", "locator": "§1 BR-12/F-2; 2a P-6/BR-11/A-13; 2c G-D7; 2f BE-9..18" }
+      ]
+    },
+    {
+      "id": "C_INTAKE", "name": "Digital intake, self-service forms & identity", "domain": "Shared refund/appeal spine", "reuse": "core",
+      "desc": "The shared digital-first intake channel invoked by refund, Undrawn Benefit and appeal claims: online submission (BE-1), self-service CR-66 (BE-2), online AT4 with auto-generated reference (BE-9) and published AC-1 (BE-10), applicant/appellant authentication via the unified Guyana-wide Keycloak identity (BE-21, never a bespoke NIS login — standing engagement decision), and WCAG 2.2 AA accessibility (BE-22) for a claimant base skewing over-60 / bereaved / appellant. Paper/in-person intake at the Compliance Section is retained.",
+      "trace": "BE-1/BE-2/BE-9/BE-10/BE-21/BE-22/F-1/F-2/F-3", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-1/BE-2/BE-9/BE-10/BE-21/BE-22; carries the as-is forms F-1/F-2/F-3 as the things being digitised", "file": "05_decision_log.md", "locator": "§1 F-1/F-2; 2a F-3; 2f BE-1/BE-2/BE-9/BE-10/BE-21/BE-22" }
+      ]
+    },
+    {
+      "id": "C_CASE", "name": "Case management, routing, status & reporting", "domain": "Shared refund/appeal spine", "reuse": "core",
+      "desc": "Route each refund/UB/appeal case through the certified memo routing chain and signature order (BR-8), with system-tracked short-term (BE-11) and long-term (BE-12) appeal workflows, appellant/applicant self-service status (BE-13), fixed appeal-category taxonomy at intake with auto monthly reporting (BE-18), and a full audit trail on any claim transfer between benefit types following a Tribunal decision (BE-17). Replaces the manual, untracked routing NIS runs today.",
+      "trace": "BR-8/BE-11/BE-12/BE-13/BE-17/BE-18", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-8 (§1 batch); new-from-standard BE-11/BE-12/BE-13/BE-17/BE-18", "file": "05_decision_log.md", "locator": "§1 BR-8; 2f BE-11/BE-12/BE-13/BE-17/BE-18" }
+      ]
+    },
+    {
+      "id": "C_NOTIFY", "name": "Notification & correspondence generation", "domain": "Shared refund/appeal spine", "reuse": "core",
+      "desc": "Generate and dispatch the refund entitlement letter (BR-9/F-5), the non-entitlement letter citing Reg. 5(4) (P-5/BR-10/F-6), the Undrawn Benefit decision notice and the Appeal Tribunal outcome letter (BE-5) — auto-generated from templates and sent by e-mail as the primary channel (BE-4), capturing the applicant's e-mail at intake, replacing today's manual preparation and posting/collection.",
+      "trace": "BR-9/F-5/F-6/P-5/BR-10/BE-4/BE-5", "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-9/F-5/F-6, P-5/BR-10 (§1/§2a); new-from-standard BE-4 (refund letters), BE-5 (tribunal outcome letter)", "file": "05_decision_log.md", "locator": "§1 BR-9/F-5/F-6; 2a P-5/BR-10; 2f BE-4/BE-5" }
+      ]
+    },
+    {
+      "id": "C_RECORDS", "name": "Records, document management, retention & forms register", "domain": "Refund/appeal data & governance", "reuse": "core",
+      "desc": "Govern the capability's documents and forms: a single canonical, versioned digital forms register for refund/appeal instruments (BE-3 — structural fix for the F-8 duplication and the class of problem C-2 represents, though it does NOT resolve C-2's field count); a Document Management System with rule-based retention incl. 1970s-80s records and the 5→7-year appeal-record retention move (BE-19); and an OCR-plus-human-certification pipeline for the four unreadable scans D7/D8/D9/D10 (BE-20), turning the standing extraction gaps into scoped remediation. Note: F-7 (D9) is NOT a refunds-appeals artifact — dropped and re-tagged to registration at the registry level.",
+      "trace": "BE-3/BE-19/BE-20/BE-17", "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-3 (forms register), BE-19 (DMS + retention), BE-20 (OCR + human cert); F-7 dropped + re-tagged to registration (§2a)", "file": "05_decision_log.md", "locator": "2a F-7 drop; 2c G-D7/G-D8/G-CR66/G-C19B; 2f BE-3/BE-19/BE-20" }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "id": "P_REFUND_CLAIM", "name": "Apply for & determine a refund of contributions", "capability": "C_REFUND", "kind": "journey",
+      "trigger": "User action — submit refund-of-contributions application (CR-66)", "system": "core", "trace": "R-2/P-1..P-5/BR-1..BR-10/F-3/INT-4/G-A", "mode": "to-be",
+      "desc": "Determine and pay a refund of contributions across the four certified categories, or refuse out-of-window applications with the Reg. 5(4) citation. Extends the certified paper CR-66 / manual routing flow to a digital-first channel (C_INTAKE / BE-1). Cross-employer date reconciliation (INT-4/BE-6) is applied before a Cat.1 grant. The legislated 5th (elderly-new-entrant) basis is a HIGH-PRIORITY open gap, NOT built. Governed by Cap. 36:01 (R-1) and Reg. 5(4) (R-2).",
+      "prov": [
+        { "decision": "carry R-1/R-2, P-1..P-5, BR-1..BR-7, BR-10, F-3 (§1 + §2a); new-from-intent INT-4; new-from-standard BE-6/BE-7; C-1 change→four; C-2 flag; G-A open gap", "file": "05_decision_log.md", "locator": "§1 R-1; 2a R-2/P-1..P-5/BR-1..BR-7/BR-10/F-3; 2e INT-4; 2d C-1/C-2; 2c G-A; 2f BE-6/BE-7" }
+      ],
+      "emits": ["T-REF4"],
+      "data": [
+        { "e": "ra_refund_claim", "ops": "CRU" },
+        { "e": "ra_person", "ops": "R" },
+        { "e": "ra_employer", "ops": "R" },
+        { "e": "ra_contribution", "ops": "R" },
+        { "e": "ra_refund_payment", "ops": "CRU" },
+        { "e": "ra_document", "ops": "R" },
+        { "e": "ra_parameter", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Refund deadline: a refund of erroneously-paid contributions must be claimed within 5 years of the date of the error, per Regulation 5(4) (Cap. 36:01). Verbatim-verified against D3 p.1 and D5; corroborated by cross-cutting BR-31.", "ref": "R-2 / BR-1 (02_certified.md 2a; carry — same rule, kept consistent)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "Refund categories — FOUR certified operational categories (C-1 resolved: the 'two categories' text in D3 was a drafting error; all four extracted correctly). Cat.1 dual-employer overlapping period (P-1); Cat.2 over-60 refund (P-2); Cat.3 secondary/part-time employer refund (P-3); Cat.4 over-60 employer differential (P-4). Refund evidence gate: payslip / job letter required (BR-7).", "ref": "P-1..P-4 / BR-7 (02_certified.md 2a; carry) / C-1 (05_decision_log.md 2d change→four)" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Cat.1 refund = the entire 5.6% employee-share deduction for the overlapping period (payable to the insured person). SME certifies as current operative law. INT-4/BE-6 pre-payment date-reconciliation control applies to this rule.", "ref": "BR-2 (02_certified.md 2a; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Cat.2 refund = the entire 5.6% employee-share for post-60 deductions (payable to the insured person). Publicly restated by NIS's own FAQ (EXT-1, context only).", "ref": "BR-3 (02_certified.md 2a; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Cat.3 refund = the entire 8.4% employer-share, payable to the EMPLOYER (secondary/part-time employer).", "ref": "BR-4 (02_certified.md 2a; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Cat.4 refund = the 8.4%−1.5% differential, claimable within 5 years, payable to the EMPLOYER (over-60 employer differential).", "ref": "BR-5 (02_certified.md 2a; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Non-entitlement rule: a refund application made outside the 5-year Reg. 5(4) window results in a non-entitlement determination and a notification letter citing Reg. 5(4) (P-5). SME certifies.", "ref": "BR-10 / P-5 (02_certified.md 2a; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "CR-66 (Application for Refund, C100F66CR R0) required fields a–i (9 fields per D3's prose). FIELD COUNT NOT CONFIRMED EXHAUSTIVE — Contradiction C-2: the cross-cutting register (FRM-45) transcribes 15 fields for the same form code, and the code format varies (C100F66CR RO vs C100F66 CR R0). Built on D3's 9-field account; standalone CR-66 form not located (G-CR66). Cross-capability reconciliation is the Weaver's job (defer — needs source, then Weaver) — NOT merged here.", "ref": "BR-6 / F-3 (02_certified.md 2a; carry informational) / C-2 (05_decision_log.md 2d)", "open": "C-2 — CR-66 field count 9 vs 15 UNRESOLVED, Weaver reconciliation pending; count not treated as exhaustive" },
+        { "type": "eligibility", "text": "TO-BE ENTITLEMENT LOGIC (new-from-intent, NOT an as-is fact): before granting or denying a Cat.1 dual-employer refund, reconcile the actual employment start/end dates with BOTH employers to distinguish a genuine overlapping-period entitlement from an 'apparent overlap' artifact created when an employer posts part-month earnings on a monthly (vs weekly) schedule. A pre-payment control on BR-2; an apparent overlap could wrongly grant or deny a refund (entitlement-outcome risk). Operationalised by BE-6 (ISSA data-matching benchmark). Weigh with the BR-2 SME certification.", "ref": "INT-4 (03_expectations.md; 05_decision_log.md 2e new-from-intent) / BE-6", "open": "to-be rule proposal tied to BR-2 SME cert" },
+        { "type": "eligibility", "text": "OPEN — NOT BUILT — HIGH PRIORITY (fatal-error risk): a FIFTH, legislated refund basis — the elderly-new-entrant refund (an insured person who reaches age 60 within one year of first becoming insured; contributions paid between 59 and 60 refunded when the 50-contribution old-age-grant threshold is not met) — is granted by the Contributions Regulations reg. 11 (cross-cutting BR-33, GATE-APPROVED in that mode) but is ABSENT from this capability's four operational categories (D3 / REFUND PROCESSING.docx). Per CLAUDE.md, 'a missing eligibility rule is the fatal error': a claimant with a valid statutory entitlement could be turned away. INT-19 (Session 17 MoM) is the first operational corroboration but does NOT close the gap — no field-level rule, no application window, no form. NO rule is asserted here. Disposition: defer — needs SME AND defer — needs source; re-enters at a scoped Excavator/Auditor re-run / Compliance SME interview. BE-7 (misuse flag) is downstream of this closure, not a substitute.", "ref": "G-A (05_decision_log.md 2c; defer — needs SME AND needs source) / cross-cutting BR-33 / INT-19", "open": "G-A — legislated 5th refund category (elderly-new-entrant) NOT operationalised; HIGH-PRIORITY fatal-error-risk gap; not built as a value or a rule" },
+        { "type": "policy", "text": "Fraud/misuse control (new-from-standard, CONTINGENT on G-A closure): once the elderly-new-entrant refund basis is operationalised, an automated misuse risk-flag surfaces such cases (contributions between 59–60) for GM review (INT-19: 'the GM may examine such cases for misuse'). Presumes the refund basis is built first — downstream of, not a substitute for, the G-A re-run.", "ref": "BE-7 (04_enhancements.md; 05_decision_log.md 2f — contingent on G-A)", "open": "contingent on G-A closure" }
+      ],
+      "steps": [
+        { "name": "Authenticate via unified Guyana identity", "actor": "Applicant", "system": "authgw", "in": "Credentials", "out": "SSO token", "rules": [ { "type": "policy", "text": "Applicant authentication reuses the unified Guyana-wide Keycloak identity (BE-21), never a bespoke NIS login (standing engagement decision, see MEMORY).", "ref": "BE-21" } ] },
+        { "name": "Reconcile employer dates & determine entitlement", "actor": "System / Inspector", "system": "rulesengine", "in": "Refund application + contribution schedule + employer dates", "out": "Category + amount + entitlement decision", "rules": [ { "type": "eligibility", "text": "Applies the four category calculations (BR-2..BR-5, NEEDS SME CERTIFICATION) and the INT-4 cross-employer date reconciliation (BE-6) before a Cat.1 grant. Does NOT assert the elderly-new-entrant (G-A) basis — that case is escalated as an open gap, never auto-refused.", "ref": "BR-2..BR-5/INT-4/BE-6/G-A" } ] }
+      ]
+    },
+    {
+      "id": "P_UB_CLAIM", "name": "Claim & determine an Undrawn Benefit", "capability": "C_UB", "kind": "journey",
+      "trigger": "User action — submit Undrawn Benefit claim (B700F1)", "system": "core", "trace": "B-1/BR-13..BR-18/F-1", "mode": "to-be",
+      "desc": "Determine and pay the Undrawn Benefit (B-1) via Form B700F1 UB R0 (F-1). Applies the certified definition, entitlement, documentary and calculation rules, GM approval and Benefits recording. The spousal EXCEPTION to the $750,000 threshold (INT-6) is NOT built — held as an open question on BR-15 (defer — needs SME). F-1/B-1 close the benefits.B-26 placeholder — flagged for the Weaver (careful citation: a downstream capability depends on this content being correct).",
+      "prov": [
+        { "decision": "carry B-1, BR-13..BR-18, F-1, P-7 (§1 + §2a); INT-6 NOT built (defer — needs SME); new-from-standard BE-8 (pattern only); Weaver cross-link benefits.B-26", "file": "05_decision_log.md", "locator": "§1 F-1; 2a B-1/BR-13..BR-18/P-7; 2e INT-6; 2f BE-8" }
+      ],
+      "emits": ["T-UB3"],
+      "data": [
+        { "e": "ra_ub_claim", "ops": "CRU" },
+        { "e": "ra_person", "ops": "R" },
+        { "e": "ra_document", "ops": "R" },
+        { "e": "ra_refund_payment", "ops": "CRU" },
+        { "e": "ra_parameter", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Undrawn Benefit definition: the balance of a benefit that remained undrawn on a deceased insured person's account, payable to an entitled claimant. Verified against D6.", "ref": "BR-13 (02_certified.md 2a; carry) — benefits cross-link" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Undrawn Benefit entitlement: payable to the person who bore/is liable for the funeral cost (not necessarily a relative), or to a personal representative / administrator / legatee / creditor (claim-capacity enum A-14). Verified against D6, corroborated D1 Q15. SME certifies.", "ref": "BR-14 (02_certified.md 2a; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Undrawn Benefit documentary requirement: above a $750,000 estate value, a letter of administration is required. SME certifies the threshold as current operative law. OPEN — NOT BUILT: INT-6 proposes a spousal EXCEPTION (a spouse claimant exempt from the letter even above the threshold) — this is NOT in the certified as-is (BR-15 states the threshold with no exception) and is NOT adopted here. Route to the SME certifying BR-15: confirm whether the spousal exception is current operative rule (then it re-enters as as-is) or a to-be enhancement. BE-8 benchmarks only the underlying once-only pattern, not the specific carve-out.", "ref": "BR-15 (02_certified.md 2a; carry) / INT-6 (05_decision_log.md 2e; defer — needs SME) / BE-8", "cert": "NEEDS SME CERTIFICATION", "open": "INT-6 — spousal exception to the $750,000 threshold UNRESOLVED, pending SME; not built into BR-15" },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Undrawn Benefit calculation convention: 26 days per month, 6 days per week. Verified against both worked examples in D6. SME certifies.", "ref": "BR-16 (02_certified.md 2a; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Undrawn Benefit approval/authority: requires General Manager approval, after which Benefits records the payment. Verified against D1.", "ref": "BR-17 (02_certified.md 2a; carry). See INT-5 (unbenchmarked) — capture the GM-approval + payee-substitution step explicitly in to-be workflow design." },
+        { "type": "calculation", "text": "[NEEDS SME CERTIFICATION] Undrawn Benefit — Old Age Grant generalisation: verified as a single illustrative example ('Mr. Paul Henry', D6), NOT stated as a general rule. SME certifies whether it generalises or is downgraded to example-only; if not confirmed, consider change → example-only.", "ref": "BR-18 (02_certified.md 2a; carry, inferred generalisation)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Risk-tiered documentary rule (new-from-standard, pattern only): accept a data-verified spousal relationship (e.g., a civil-registry-confirmed record) in place of the $750,000 letter of administration for lower-risk claimant categories (OECD Once-Only Principle). Depends on the BR-15 SME certification and the INT-6 open question — the benchmark supports the pattern, NOT the specific carve-out.", "ref": "BE-8 (04_enhancements.md; 05_decision_log.md 2f)", "open": "depends on BR-15 SME cert + INT-6" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_APPEAL", "name": "Lodge & route an appeal against a GM decision", "capability": "C_APPEAL", "kind": "journey",
+      "trigger": "User action — lodge Notice of Appeal (AT4)", "system": "core", "trace": "P-6/BR-11/BR-12/F-2/A-13", "mode": "to-be",
+      "desc": "Lodge, route and escalate an appeal against a General Manager decision. Carries the certified statutory-appeal process (P-6), the Notice of Appeal content spec (BR-12), the 2-month filing deadline (BR-11) and the Appeal Tribunal (A-13). Adds online AT4 with auto-generated reference (BE-9), published AC-1 + escalation tracking (BE-10), business-rule auto-routing of short-term appeals (BE-11), system-tracked long-term appeal workflows (BE-12), appellant self-service status (BE-13) and a claim-transfer audit trail (BE-17).",
+      "prov": [
+        { "decision": "carry P-6, BR-11 (SME-cert), BR-12, F-2, A-13 (§1 + §2a); new-from-standard BE-9/10/11/12/13/17", "file": "05_decision_log.md", "locator": "§1 BR-12/F-2; 2a P-6/BR-11/A-13; 2f BE-9/10/11/12/13/17" }
+      ],
+      "emits": ["T-AP4"],
+      "data": [
+        { "e": "ra_appeal", "ops": "CRU" },
+        { "e": "ra_person", "ops": "R" },
+        { "e": "ra_document", "ops": "R" },
+        { "e": "ra_tribunal_decision", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Statutory appeal against a General Manager decision (P-6): the aggrieved party (appellant / representative, A-12) lodges a Notice of Appeal to the Appeal Tribunal. Verified against D2; corroborated by cross-cutting PROC-3.", "ref": "P-6 (02_certified.md 2a; carry)" },
+        { "type": "eligibility", "text": "[NEEDS SME CERTIFICATION] Notice of Appeal filing deadline: 2 months after the GM decision. Verified verbatim against the D2 NOTE; corroborated by cross-cutting BR-46. SME certifies as current operative law.", "ref": "BR-11 (02_certified.md 2a; carry)", "cert": "NEEDS SME CERTIFICATION" },
+        { "type": "policy", "text": "Notice of Appeal (Form AP1100 F 4 R0 / AT4, F-2) addressee + required content spec. Verified against D2; the form is publicly corroborated by EXT-2. A mandatory contact-number field (INT-7) is added in the online form (BE-9).", "ref": "BR-12 / F-2 (02_certified.md §1/2a; carry)" },
+        { "type": "policy", "text": "Appeal Tribunal (A-13): existence-only in this capability's readable sources (D7 unreadable). Richly corroborated (NOT merged) by cross-cutting ACT-20 (composition, Determination-of-Claims Regs reg. 8 + Schedule) and BR-47. The Weaver resolves the one canonical Appeal Tribunal by official code.", "ref": "A-13 (02_certified.md 2a; carry, existence-only) — Weaver cross-link" },
+        { "type": "policy", "text": "Escalation (new-from-standard): publish the AC-1 second-tier appeal to the Commissioner of Insurance (not on the NIS website today, INT-8) and track the full statutory chain — Tribunal → Commissioner → Supreme Court → Court of Appeal → CCJ — as linked case stages (BE-10). Auto-route short-term appeals by case type (BE-11); system-track long-term appeals incl. post-Tribunal ADC19B/DPS (BE-12); expose appellant self-service status (BE-13).", "ref": "BE-10/BE-11/BE-12/BE-13 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "Claim-transfer audit trail (new-from-standard): when a claim is transferred between benefit types following a Tribunal decision, record reason, authorising officer, date, ownership reassignment and automatic notification to the receiving team (BE-17, ISO 15489) — currently entirely manual in NIMS (INT-15).", "ref": "BE-17 (04_enhancements.md; 05_decision_log.md 2f)" }
+      ],
+      "steps": [
+        { "name": "Authenticate & submit AT4 online", "actor": "Appellant", "system": "authgw", "in": "Credentials + appeal details", "out": "Lodged appeal + auto-generated reference", "rules": [ { "type": "policy", "text": "Appellant authenticates via unified Keycloak (BE-21); AT4 submitted online with an auto-generated appeal reference by type (BE-9).", "ref": "BE-9/BE-21" } ] }
+      ]
+    },
+    {
+      "id": "P_TRIBUNAL", "name": "Conduct the Appeal Tribunal hearing & record the decision", "capability": "C_APPEAL", "kind": "journey",
+      "trigger": "User action — convene Appeal Tribunal hearing", "system": "casemgmt", "trace": "A-13/BE-14/15/16/18/G-D7", "mode": "to-be",
+      "desc": "Convene the Appeal Tribunal, capture the rotating panel composition (BE-15) and hearing mode, record the proceedings via human-certified speech-to-text (BE-16, stakeholder high priority), record the decision, capture medical-appeal referral outcomes linked to the originating appeal (BE-14), and classify the case against the fixed taxonomy for reporting (BE-18). The as-is Tribunal decision format is a known gap (G-D7, D7 unreadable) — the record structure is PROPOSED, not asserted from the unreadable source.",
+      "prov": [
+        { "decision": "carry A-13 (existence-only, §2a); new-from-standard BE-14/BE-15/BE-16/BE-18; G-D7 open (defer — needs source)", "file": "05_decision_log.md", "locator": "2a A-13; 2c G-D7; 2f BE-14/BE-15/BE-16/BE-18" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ra_appeal", "ops": "RU" },
+        { "e": "ra_tribunal_decision", "ops": "CRU" },
+        { "e": "ra_document", "ops": "CRU" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Tribunal panel composition capture (new-from-standard): record which named role sat per hearing (Pensions/Benefits Officer or CI at Georgetown; Office Manager/Senior Inspector locally) as structured case metadata, not narrative notes (BE-15; INT-13).", "ref": "BE-15 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "Human-certified hearing capture (new-from-standard, STAKEHOLDER HIGH PRIORITY): automated speech-to-text capture of proceedings, reviewed and certified by a human before it becomes the record (BE-16; INT-12), replacing handwritten note-taking. The human-certification safeguard aligns with the pipeline's OCR/field-certification guardrail.", "ref": "BE-16 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "Medical-appeal referral capture (new-from-standard): record Medical Advisor (short-term reimbursement appeal) and Medical Board panel (long-term invalidity appeal) referral outcomes (upheld/changed) as structured, linked records tied to the originating appeal (BE-14; INT-11).", "ref": "BE-14 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "Appeal classification + reporting (new-from-standard): classify every appeal at intake against a fixed taxonomy (Legal / Medical / Administrative Review) and auto-generate monthly pipeline/outcome reports (BE-18; INT-16).", "ref": "BE-18 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "OPEN — NOT BUILT: the actual as-is Appeal Tribunal decision format is unknown — D7 (Report on decision of Appeal Tribunal.pdf) is a scanned PDF with no text layer, the only capability-native source that would attest the decision format. Disposition: defer — needs source (BE-20 OCR + human cert once a downloadable copy is obtained). The decision-record structure here is a Composer proposal, not an as-is fact.", "ref": "G-D7 (05_decision_log.md 2c; defer — needs source)", "open": "G-D7 — Tribunal decision format unreadable (D7); record structure proposed, not asserted" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_INTAKE", "name": "Digital self-service intake & identity", "capability": "C_INTAKE", "kind": "journey",
+      "trigger": "User action — start a refund / UB / appeal online", "system": "portal", "trace": "BE-1/2/9/10/21/22/F-1/F-2/F-3", "mode": "to-be",
+      "desc": "Shared digital-first intake invoked by refund, Undrawn Benefit and appeal claims: online submission (BE-1), self-service CR-66 (BE-2), online AT4 (BE-9) and published AC-1 (BE-10), applicant/appellant identity via unified Keycloak (BE-21), WCAG 2.2 AA accessibility (BE-22). Digitises the certified paper forms F-1/F-2/F-3. Paper/in-person intake at the Compliance Section is retained.",
+      "prov": [
+        { "decision": "new-from-standard BE-1/BE-2/BE-9/BE-10/BE-21/BE-22; digitises carried forms F-1/F-2/F-3", "file": "05_decision_log.md", "locator": "§1 F-1/F-2; 2a F-3; 2f BE-1/BE-2/BE-9/BE-10/BE-21/BE-22" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ra_refund_claim", "ops": "C" },
+        { "e": "ra_ub_claim", "ops": "C" },
+        { "e": "ra_appeal", "ops": "C" },
+        { "e": "ra_form_register", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Digitise end-to-end refund intake/processing (online application → inspector verification → Finance payment → Records schedule adjustment), replacing the manual BR-8 routing chain (BE-1; INT-1). Publish the CR-66 as a validated self-service form (BE-2; F-3/EXT-3), and Form AT4 online with auto-generated reference (BE-9; INT-7).", "ref": "BE-1/BE-2/BE-9 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "Applicant/appellant authentication reuses the unified Guyana-wide Keycloak identity (BE-21), never a bespoke NIS login (standing engagement decision, MEMORY). GOV.UK One Login is the pattern benchmark, not an alternative identity system.", "ref": "BE-21 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "WCAG 2.2 AA minimum accessibility for every new refund/appeal online form + status service (BE-22) — the claimant base skews over-60 / bereaved / appellant, with higher assistive-tech need.", "ref": "BE-22 (04_enhancements.md; 05_decision_log.md 2f)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_ROUTING", "name": "Case management, routing, status & reporting", "capability": "C_CASE", "kind": "journey",
+      "trigger": "User action — work refund/UB/appeal case queue", "system": "casemgmt", "trace": "BR-8/BE-11/12/13/17/18", "mode": "to-be",
+      "desc": "Route each refund/UB/appeal case through the certified memo routing chain in the correct signature order (BR-8), with system-tracked short-term (BE-11) and long-term (BE-12) appeal workflows, self-service status (BE-13), a fixed appeal taxonomy + monthly reporting (BE-18) and a full audit trail on claim transfers (BE-17).",
+      "prov": [
+        { "decision": "carry BR-8 (§1 batch); new-from-standard BE-11/BE-12/BE-13/BE-17/BE-18", "file": "05_decision_log.md", "locator": "§1 BR-8; 2f BE-11/BE-12/BE-13/BE-17/BE-18" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ra_refund_claim", "ops": "RU" },
+        { "e": "ra_ub_claim", "ops": "RU" },
+        { "e": "ra_appeal", "ops": "RU" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Refund routing chain + memo signature order: Compliance → Finance → Records, with the certified memo signature order (Clerical Officer → … → Head Office Manager) matching D4 exactly. Verified against D3/D4.", "ref": "BR-8 (02_certified.md §1 auto; carry)" },
+        { "type": "policy", "text": "Business-rule auto-routing of short-term (sickness/maternity) appeals by case type, deriving a full-salary/no-salary flag from contribution records to trigger the Compliance review path (BE-11; INT-9); system-tracked long-term appeal workflow incl. post-Tribunal ADC19B/DPS (BE-12; INT-10); appellant/applicant self-service status lookup (BE-13; INT-8/INT-10/EXT-4).", "ref": "BE-11/BE-12/BE-13 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "Fixed appeal-category taxonomy at intake + auto monthly reports (BE-18; INT-16); full audit trail on claim transfer between benefit types (BE-17; INT-15).", "ref": "BE-17/BE-18 (04_enhancements.md; 05_decision_log.md 2f)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_NOTIFY", "name": "Generate & dispatch correspondence", "capability": "C_NOTIFY", "kind": "journey",
+      "trigger": "System event — decision recorded", "system": "notify", "trace": "BR-9/F-5/F-6/P-5/BR-10/BE-4/BE-5", "mode": "to-be",
+      "desc": "Generate and dispatch the refund entitlement letter (BR-9/F-5), the non-entitlement letter citing Reg. 5(4) (P-5/BR-10/F-6), the Undrawn Benefit decision notice and the Appeal Tribunal outcome letter (BE-5) — auto-generated from templates and dispatched by e-mail as the primary channel (BE-4), capturing the applicant's e-mail at intake. Emits the claimant/appellant notification touchpoints.",
+      "prov": [
+        { "decision": "carry BR-9/F-5/F-6, P-5/BR-10 (§1/§2a); new-from-standard BE-4/BE-5", "file": "05_decision_log.md", "locator": "§1 BR-9/F-5/F-6; 2a P-5/BR-10; 2f BE-4/BE-5" }
+      ],
+      "emits": ["T-REF4", "T-UB3", "T-AP4"],
+      "data": [
+        { "e": "ra_correspondence", "ops": "CRU" },
+        { "e": "ra_person", "ops": "R" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Refund notification letter required content (BR-9), rendered from the Internal Memorandum + Refund Notification Letter template (F-5). Verified against D3/D4.", "ref": "BR-9 / F-5 (02_certified.md §1 auto; carry)" },
+        { "type": "policy", "text": "Non-entitlement determination + notification (P-5): out-of-window refund applications produce a Non-Refund Notification Letter (F-6) citing Reg. 5(4) (BR-10). Verified against D3/D5.", "ref": "P-5 / BR-10 / F-6 (02_certified.md 2a/§1; carry)" },
+        { "type": "policy", "text": "Auto-generate/dispatch refund entitlement + non-entitlement letters by email, capturing e-mail at intake (BE-4; INT-2/INT-3); auto-generate/dispatch the Appeal Tribunal outcome letter, email primary (BE-5; INT-14).", "ref": "BE-4/BE-5 (04_enhancements.md; 05_decision_log.md 2f)" }
+      ],
+      "steps": []
+    },
+    {
+      "id": "P_RECORDS", "name": "Records, document management, retention & forms register", "capability": "C_RECORDS", "kind": "independent",
+      "trigger": "Scheduled / governance — records & forms lifecycle", "system": "dms", "trace": "BE-3/BE-19/BE-20/BE-17", "mode": "to-be",
+      "desc": "Govern documents and forms: a single canonical, versioned digital forms register (BE-3), a DMS with rule-based retention incl. 1970s-80s records and the 5→7-year appeal-record retention move (BE-19), and an OCR-plus-human-certification pipeline for the four unreadable scans D7/D8/D9/D10 (BE-20). This process is not reached by a claim touchpoint — it is a governance/records concern. F-7 (D9) is NOT a refunds-appeals artifact — dropped, re-tagged to registration at the registry level.",
+      "prov": [
+        { "decision": "new-from-standard BE-3/BE-19/BE-20; F-7 dropped + re-tagged registration; the four gaps G-D7/G-D8/G-CR66/G-C19B route through the OCR remediation (BE-20)", "file": "05_decision_log.md", "locator": "2a F-7 drop; 2c G-D7/G-D8/G-CR66/G-C19B; 2f BE-3/BE-19/BE-20" }
+      ],
+      "emits": [],
+      "data": [
+        { "e": "ra_document", "ops": "CRU" },
+        { "e": "ra_form_register", "ops": "CRU" }
+      ],
+      "rules": [
+        { "type": "policy", "text": "Single canonical, versioned digital forms register for refund/appeal instruments (one authoritative CR-66 / Refund-form record, BE-3; GDS Registers doctrine). Structural fix for the F-8 duplication and the class of problem C-2 represents — but does NOT resolve C-2's 9-vs-15 field count (Weaver's job). F-8 (Refund form.pdf) is a known-gap placeholder (defer — needs source): 5 filename matches with differing timestamps, sameness NOT confirmable; do NOT assert identity with the cross-cutting/benefits copies.", "ref": "BE-3 (04_enhancements.md; 05_decision_log.md 2f) / F-8 (2a; defer — needs source)", "open": "F-8 — Refund form.pdf duplication unresolved (defer — needs source); C-2 field count unresolved (Weaver)" },
+        { "type": "policy", "text": "DMS with rule-based retention (BE-19; INT-17) incl. scanned 1970s-80s records, implementing the 5→7-year appeal-record retention move (ISO 15489).", "ref": "BE-19 (04_enhancements.md; 05_decision_log.md 2f)" },
+        { "type": "policy", "text": "OCR-plus-human-certification pipeline for the four unreadable scans — D7 (Appeal Tribunal report / G-D7), D8 (missing/underpaid-contributions statement / G-D8, the plausible C-19(B) specimen), D9 (Notice of Disallowance VC — being re-homed to registration), D10 (Refund form / F-8) — turning standing extraction gaps into scoped remediation (BE-20; ISO 15489 + the pipeline's own OCR guardrail). The enhancement is the MECHANISM; the defer — needs source rows are the ROUTING.", "ref": "BE-20 (04_enhancements.md; 05_decision_log.md 2f) / G-D7/G-D8/G-CR66/G-C19B (2c)", "open": "G-D7/G-D8/G-CR66/G-C19B — unreadable scans / unlocated forms, defer — needs source" }
+      ],
+      "steps": []
+    }
+  ],
+  "systems": {
+    "portal": { "name": "NIS refunds-appeals self-service portal (BE-1/BE-2/BE-9/BE-10 digital intake — enhancement)", "abbr": "PORTAL", "type": "channel" },
+    "officeapp": { "name": "NIS Compliance Section / local-office in-person intake (as-is paper intake)", "abbr": "OFFICE", "type": "channel" },
+    "core": { "name": "NIS target refunds-appeals core domain services", "abbr": "CORE", "type": "core" },
+    "casemgmt": { "name": "Refund/appeal case management, routing, status & reporting (BE-11/12/13/18) + Tribunal hearing record", "abbr": "CASE", "type": "core" },
+    "notify": { "name": "Notification hub (email/SMS/letter) — refund, UB & tribunal-outcome correspondence (BE-4/BE-5, GOV.UK Notify pattern)", "abbr": "NOTIFY", "type": "core" },
+    "rulesengine": { "name": "Entitlement / date-reconciliation rules engine (INT-4/BE-6 cross-employer matching; BE-7 misuse flag) — candidate reuse of a shared rules engine, resolved by the Weaver", "abbr": "RULES", "type": "core" },
+    "payments": { "name": "Finance refund / Undrawn Benefit payment gateway (cheque & EFT)", "abbr": "PAY", "type": "core" },
+    "interop": { "name": "Interoperability / data-exchange layer (contribution ledger; civil registry for BE-8 spousal verification; medical register)", "abbr": "INTEROP", "type": "external" },
+    "dms": { "name": "Document management system, retention & canonical forms register (BE-3/BE-19/BE-20)", "abbr": "DMS", "type": "core" },
+    "authgw": { "name": "Unified Guyana Keycloak identity & staff access (BE-21) — reuse of the Guyana-wide identity, not a bespoke NIS login", "abbr": "AUTH", "type": "external" },
+    "legacy": { "name": "NIS legacy / NIMS records (as-is system of record for refunds/appeals/UB)", "abbr": "LEGACY", "type": "legacy" },
+    "mdm": { "name": "Master data — insured-person / employer registry (NIS number) — cross-capability boundary, resolved by the Weaver", "abbr": "MDM", "type": "external" }
+  },
+  "dataEntities": [
+    {
+      "id": "ra_refund_claim", "name": "Refund of contributions application (CR-66)", "master": "casemgmt",
+      "desc": "A refund-of-contributions application and its determination across the four certified categories (P-1..P-4 / BR-2..BR-5). Carries the CR-66 field set (BR-6/F-3) whose count is NOT confirmed exhaustive (C-2, Weaver reconciliation pending). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-3/BR-6, P-1..P-5 (§2a); C-2 field count flagged (2d)", "file": "05_decision_log.md", "locator": "2a F-3/BR-6/P-1..P-5; 2d C-2" }
+      ]
+    },
+    {
+      "id": "ra_ub_claim", "name": "Undrawn Benefit claim (B700F1 UB R0)", "master": "casemgmt",
+      "desc": "An Undrawn Benefit claim (F-1/B-1) and its determination (BR-13..BR-18). Closes the benefits capability's B-26 placeholder — flagged for the Weaver's cross-capability resolution by official code (careful citation: a downstream capability depends on this). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry F-1 (§1), B-1/BR-13..BR-18 (§2a); Weaver cross-link benefits.B-26", "file": "05_decision_log.md", "locator": "§1 F-1; 2a B-1/BR-13..BR-18" }
+      ]
+    },
+    {
+      "id": "ra_appeal", "name": "Appeal case (Notice of Appeal AT4)", "master": "casemgmt",
+      "desc": "An appeal against a GM decision (P-6/F-2), its 2-month deadline (BR-11), escalation stages (Tribunal → Commissioner AC-1 → courts → CCJ, BE-10) and classification (BE-18). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry P-6/F-2/BR-11/BR-12 (§1/§2a); new-from-standard BE-10/BE-18", "file": "05_decision_log.md", "locator": "§1 F-2/BR-12; 2a P-6/BR-11; 2f BE-10/BE-18" }
+      ]
+    },
+    {
+      "id": "ra_person", "name": "Insured person / applicant / claimant reference", "master": "mdm",
+      "desc": "Reference to the insured person / applicant / claimant (A-1) a refund/UB/appeal is filed by/for. Corresponds to the cross-cutting/registration canonical insured person — the Weaver resolves the shared entity by official code (NIS number). NOT resolved here. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-1 (§1 batch); Weaver resolves against registration/cross-cutting insured", "file": "05_decision_log.md", "locator": "§1 A-1" }
+      ]
+    },
+    {
+      "id": "ra_employer", "name": "Employer reference (principal / secondary)", "master": "mdm",
+      "desc": "Reference to an employer (A-2) — the payee for Cat.3/Cat.4 employer-share refunds, and one of the two employers reconciled in the INT-4/BE-6 dual-employer date check. Cross-capability boundary — the Weaver resolves the canonical Employer by official code. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-2 (§1 batch); new-from-intent INT-4 date reconciliation; Weaver resolves canonical Employer", "file": "05_decision_log.md", "locator": "§1 A-2; 2e INT-4" }
+      ]
+    },
+    {
+      "id": "ra_contribution", "name": "Contribution / wage-schedule reference", "master": "interop",
+      "desc": "Reference to the contribution schedule / wage history the refund entitlement is computed against (5.6%/8.4% shares; over-60 deductions; dual-employer overlap). Belongs to the contributions slice — a cross-capability boundary the Weaver resolves; NOT owned here. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry as the basis for BR-2..BR-5 (§2a); cross-capability boundary for the Weaver", "file": "05_decision_log.md", "locator": "2a BR-2..BR-5" }
+      ]
+    },
+    {
+      "id": "ra_refund_payment", "name": "Refund / Undrawn Benefit payment", "master": "payments",
+      "desc": "The refund payment (to insured person or employer per category payee rule) or Undrawn Benefit payment, authorized by the Finance Controller (A-11) after GM approval (BR-17). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry the Finance/GM payment steps of BR-8/BR-17 (§1/§2a)", "file": "05_decision_log.md", "locator": "§1 BR-8; 2a BR-17" }
+      ]
+    },
+    {
+      "id": "ra_correspondence", "name": "Generated correspondence (refund / non-refund / tribunal letters)", "master": "notify",
+      "desc": "Auto-generated letters: refund entitlement (BR-9/F-5), non-entitlement citing Reg. 5(4) (P-5/BR-10/F-6), UB decision notice, and Appeal Tribunal outcome (BE-5) — dispatched by email primary (BE-4). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-9/F-5/F-6, P-5/BR-10 (§1/§2a); new-from-standard BE-4/BE-5", "file": "05_decision_log.md", "locator": "§1 BR-9/F-5/F-6; 2a P-5/BR-10; 2f BE-4/BE-5" }
+      ]
+    },
+    {
+      "id": "ra_document", "name": "Evidence & scanned records", "master": "dms",
+      "desc": "Documentary evidence and records: refund evidence (payslip/job letter, BR-7), UB letter of administration ($750,000, BR-15), medical-appeal referral records (BE-14), and the four unreadable scans (D7/D8/D9/D10) routed through OCR+human-certification (BE-20). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry BR-7 (evidence), BR-15 (letter of admin) (§2a); new-from-standard BE-20 OCR remediation", "file": "05_decision_log.md", "locator": "2a BR-7/BR-15; 2c G-D7/G-D8; 2f BE-20" }
+      ]
+    },
+    {
+      "id": "ra_tribunal_decision", "name": "Appeal Tribunal decision record", "master": "casemgmt",
+      "desc": "The recorded Appeal Tribunal decision, panel composition (BE-15), human-certified hearing transcript (BE-16) and outcome. The as-is decision FORMAT is a known gap (G-D7, D7 unreadable) — the record structure is proposed, not asserted. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry A-13 (existence-only, §2a); new-from-standard BE-15/BE-16; G-D7 open (defer — needs source)", "file": "05_decision_log.md", "locator": "2a A-13; 2c G-D7; 2f BE-15/BE-16" }
+      ]
+    },
+    {
+      "id": "ra_form_register", "name": "Canonical forms register", "master": "dms",
+      "desc": "The single canonical, versioned digital forms register for refund/appeal instruments (one authoritative CR-66 / Refund-form / AT4 / AC-1 record, BE-3). Prevents the F-8 duplication class of problem — does NOT resolve C-2's field count (Weaver). mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "new-from-standard BE-3 forms register", "file": "04_enhancements.md", "locator": "BE-3 (GDS Registers doctrine); 05_decision_log.md 2f APPROVED" }
+      ]
+    },
+    {
+      "id": "ra_parameter", "name": "Governed rule parameters (deadlines, thresholds, rates)", "master": "rulesengine",
+      "desc": "Versioned/effective-dated rule parameters read by the entitlement engine, never hard-coded: the 5-yr Reg. 5(4) refund deadline (R-2/BR-1), the 2-month appeal deadline (BR-11), the 5.6%/8.4%/1.5% refund rates (BR-2..BR-5), the $750,000 letter-of-administration threshold (BR-15) and the 26/6-day UB convention (BR-16). The G-A 5th refund basis and the INT-6 spousal exception are held here as EXPLICIT OPEN parameters pending SME — never guessed. mode=to-be.",
+      "mode": "to-be",
+      "prov": [
+        { "decision": "carry the parameterised deadlines/thresholds/rates (§2a, SME-cert); G-A / INT-6 / C-2 held UNRESOLVED", "file": "05_decision_log.md", "locator": "2a R-2/BR-1/BR-2..BR-5/BR-11/BR-15/BR-16; 2c G-A; 2e INT-6; 2d C-2" }
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "id": "G-A", "priority": "HIGH — fatal-error risk", "disposition": "defer — needs SME AND defer — needs source",
+      "item": "Legislated elderly-new-entrant refund (5th refund basis) NOT operationalised in this capability's docs",
+      "detail": "The Contributions Regulations reg. 11 (cross-cutting BR-33, GATE-APPROVED) grants a refund basis — an insured person who reaches age 60 within one year of first becoming insured; contributions paid between 59 and 60 refunded when the 50-contribution old-age-grant threshold is not met — that is ABSENT from D3's four operational categories. Per CLAUDE.md, 'a missing eligibility rule is the fatal error': a claimant with a valid statutory entitlement could be turned away. Represented as an explicit, prominently-flagged open gap on the refund-category structure (P_REFUND_CLAIM rule 'open': G-A), DISTINCT from the four built categories (P-1..P-4/BR-2..BR-5). NO rule or value is asserted. INT-19 (Session 17 MoM) is the lead for a scoped Excavator/Auditor re-run + Compliance SME interview; BE-7 (misuse flag) is downstream of closure, not a substitute.",
+      "routes_to": "Librarian/Excavator scoped re-run + Compliance SME; then Arbiter"
+    },
+    {
+      "id": "F-7", "priority": "excluded", "disposition": "drop + re-tag to registration",
+      "item": "Notice of Disallowance (Voluntary Contributor) — NOTICE_OF_DISALLOWANCE_VC.pdf (D9)",
+      "detail": "MIS-SCOPED: three independent pointers (VC filename; sibling copy under Registration/Voluntary Contributor Requirements/ alongside FORM_R400F1_VC_R0; explicit reference in Voluntray contributor onboarding.docx) put this in registration (VC onboarding), not refunds-appeals. NOT built into this to-be graph at all. Registry-level re-tag to registration (capabilities do not reach into each other). Content still unreadable (also defer — needs source for OCR once re-homed).",
+      "routes_to": "Librarian/Weaver registry re-tag to registration"
+    },
+    {
+      "id": "F-4", "priority": "normal", "disposition": "defer — needs source",
+      "item": "C-19(B) Over/Under/Non-Payment Form",
+      "detail": "Fields never transcribed; D3 says '(see attached specimen)' but no specimen delivered; plausible match is unreadable D8. Represented as a known-gap placeholder, NOT a fully-specified form. Its 2 dependent edges inherit the deferral: E-2 (P-1 --requiresForm--> F-4) and E-3 (A-5 --completes--> F-4).",
+      "routes_to": "Excavator re-run once D8/specimen OCR'd (with G-D8)"
+    },
+    {
+      "id": "E-2", "priority": "normal", "disposition": "defer — needs source (inherits F-4)",
+      "item": "P-1 --requiresForm--> F-4",
+      "detail": "Relation stated in D3 but endpoint F-4 unresolved. Not composed; re-enters with F-4.",
+      "routes_to": "Excavator re-run with F-4"
+    },
+    {
+      "id": "E-3", "priority": "normal", "disposition": "defer — needs source (inherits F-4)",
+      "item": "A-5 --completes--> F-4",
+      "detail": "Relation stated in D3 but endpoint F-4 unresolved. Not composed; re-enters with F-4.",
+      "routes_to": "Excavator re-run with F-4"
+    },
+    {
+      "id": "F-8", "priority": "normal", "disposition": "defer — needs source",
+      "item": "Refund form (generic, unconfirmed) — Refund form.pdf (D10)",
+      "detail": "5 filename matches (3 tags + 2 mirrors) with DIFFERING modified timestamps and no exposed size — sameness NOT confirmable from metadata; all copies unreadable scans. Represented as a placeholder; do NOT assert identity with the cross-cutting/benefits copies. BE-3 (forms register) prevents recurrence but does not resolve this.",
+      "routes_to": "Excavator re-run: OCR refunds-appeals copy first, then confirm/deny identity"
+    },
+    {
+      "id": "INT-6", "priority": "normal", "disposition": "defer — needs SME",
+      "item": "Spousal exception to the $750,000 letter-of-administration threshold (Undrawn Benefit)",
+      "detail": "The exception (spouse exempt from the letter even above threshold) is NOT in the certified as-is (BR-15 states the threshold with no exception). NOT built into BR-15 — represented as a flagged open question on that rule. Route to the SME certifying BR-15: confirm whether it is current operative rule (re-enters as as-is) or a to-be enhancement. BE-8 benchmarks the pattern only.",
+      "routes_to": "SME certifying BR-15"
+    },
+    {
+      "id": "C-2", "priority": "normal", "disposition": "defer — needs source, then Weaver",
+      "item": "CR-66 field count 9 (D3/F-3/BR-6) vs 15 (cross-cutting FRM-45); code C100F66CR RO vs C100F66 CR R0",
+      "detail": "BR-6/F-3 built on D3's 9-field account but flagged not-confirmed-exhaustive. Standalone CR-66 not located (G-CR66). Cross-capability reconciliation is the Weaver's job by official code — NOT merged here.",
+      "routes_to": "Excavator re-run (G-CR66), then Weaver reconciliation vs FRM-45"
+    },
+    {
+      "id": "G-D7", "priority": "normal", "disposition": "defer — needs source",
+      "item": "Report on decision of Appeal Tribunal.pdf unreadable (scanned, no text layer)",
+      "detail": "Only capability-native source that would attest the Tribunal's actual decision format; keeps A-13 existence-only and the P_TRIBUNAL decision-record structure a proposal, not a fact.",
+      "routes_to": "IT/OCR follow-up (BE-20), then Excavator re-run"
+    },
+    {
+      "id": "G-D8", "priority": "normal", "disposition": "defer — needs source",
+      "item": "Template of statement for missing or underpaid contributions.pdf unreadable",
+      "detail": "Plausible specimen for the C-19(B) form (F-4). If confirmed, upgrades F-4 from described-only to transcribed.",
+      "routes_to": "OCR follow-up (BE-20), then re-run to close F-4 + E-2/E-3"
+    },
+    {
+      "id": "G-CR66", "priority": "normal", "disposition": "defer — needs source",
+      "item": "Standalone CR-66 (C100F66CR R0) form/template not located",
+      "detail": "The form's own layout was never located; only D3's a–i prose exists. Feeds contradiction C-2.",
+      "routes_to": "Locate/OCR standalone CR-66, then Weaver reconciles 9 vs 15 field count vs FRM-45"
+    },
+    {
+      "id": "G-C19B", "priority": "normal", "disposition": "defer — needs source",
+      "item": "C-19(B) over/under/non-payment form specimen not located",
+      "detail": "Field-by-field layout is a gap; D3 references a specimen never delivered. Same closure as F-4/G-D8.",
+      "routes_to": "Excavator re-run together with F-4"
+    }
+  ]
+}

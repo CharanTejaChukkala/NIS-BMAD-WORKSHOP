@@ -25,6 +25,13 @@
 - The exact consent mechanism (employee e-confirmation vs attested declaration at card collection) is a policy value to confirm with NIS (SOFT-02); the system supports both, and no employee record reaches sign-off without a recorded declaration.
 
 *States:* Load, OK, FErr(row), SysErr, Off.
+
+*Technical Context:*
+- Experience API: `POST /registrations/{id}/employees:bulk` (async job, §2.1, PII "yes") -> `{jobId}`; `GET /registrations/{id}/employees:bulk/{jobId}` (§2.1, PII "partial") -> per-row pass/fail.
+- Valid rows land in the Person cluster, not the employer cluster: `reg_person` (draft `status`) folds `IP_MASTER`/`IP_BASIC`/`IP_BASIC2` (REG-DE-13/14/15); the employer linkage is `reg_person_employer` (person<->regno), folding `IP_EMPLOYER` (REG-DE-17: `SSN*` CHAR X(9), `REGNO*` NUM picture ^^^^^^, `DATE_PERIOD_END`, `CONTRIBUTION_YEAR`, `CONTRIBUTION_MONTH`, `SCHEDULE_NUMBER`).
+- The API catalogue (§2.2) does not list a dedicated bulk `sys-ods` op — Mule fans the accepted rows out to the standard `POST /persons` per row (or an equivalent bulk variant); the exact bulk-CSV template columns and row->`POST /persons` field mapping are an open item (§7 "bulk-CSV template columns").
+- The per-employee declaration/consent step has no dedicated Salesforce or ODS field defined in the architecture docs yet — treat it as an open item alongside the bulk-CSV template (§7); don't assume a `Verification_Item__c` row per employee without confirming the data model with the Salesforce object owner (REG-ER-08).
+
 *Coverage (traceability):* FR-14; touchpoint T-ER2.
 *Blockers:* none.
 ```

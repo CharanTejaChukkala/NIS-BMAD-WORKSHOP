@@ -28,6 +28,19 @@
 - Given the device is offline, then the step remains usable and the change is queued (offline banner).
 
 *States:* Load, OK, FErr, SysErr, Off, Block. (Definitions in the Epic.)
+
+*Technical Context:*
+- Experience API: `PATCH /registrations/{id}` (§2.1, wizard-step autosave, PII->ODS) for all field writes on this screen; pick-lists via `GET /reference/{list}` (entityTypes/regions/districts/sectors/industryCodes), backed by `sys-ods GET/POST /reference/*` over the governed `reg_refdata` table (REG-DE-1..11).
+- Mule forwards to `sys-ods PATCH /employers` (§2.2), which writes:
+  - legal business name -> `reg_employer.name` <- legacy `ER_MASTER.NAME*` CHAR X(40) (REG-DE-25)
+  - Trade Name -> `reg_employer.trade_name` <- `ER_MASTER.TRADE_NAME*` CHAR X(40) (REG-DE-25)
+  - region/district -> `reg_employer.region_code` <- `ER_MASTER.REGION_CODE` CHAR X(2); `reg_employer.district_code` <- `ER_MASTER.DISTRICT_CODE` CHAR X(3) (REG-DE-25)
+  - business-activity description -> `reg_employer_basic.activity_type` <- `ER_BASIC.ACTIVITY_TYPE` CHAR X(50) (REG-DE-26)
+  - TIN -> `reg_employer_tin.tin` <- `ER_TIN.TIN` CHAR X(9) (REG-DE-29)
+  - entity type; business-registration/incorporation number -> no legacy `ER_*` equivalent; new ODS-canonical fields (REG-ER-09's schema is a design deliverable, not restricted to legacy fields)
+- Industrial Code (`reg_employer_basic.industrial_code` <- `ER_BASIC.INDUSTRIAL_CODE` CHAR X(4)) and Sector Code (`reg_employer_basic.sector_code` <- `ER_BASIC.SECTOR_CODE` CHAR X(2)) are written later by the OFFICER (console), not this screen — do not wire applicant PATCH payloads to these columns.
+- No Salesforce object exists yet at this stage — `Registration_Case__c` is created only at submit (REG-ER-06); this screen writes only to the ODS draft.
+
 *Coverage (traceability):* FR-04, FR-05, FR-06 (Trade Name), FR-06a (group/branch); touchpoint T-ER2.
 *Blockers:* SOFT-03 (exact per-field validation rules/lengths to confirm with NIS).
 ```

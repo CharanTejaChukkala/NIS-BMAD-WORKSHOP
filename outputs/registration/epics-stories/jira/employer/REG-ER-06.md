@@ -23,6 +23,13 @@
 - Given the backend is briefly unavailable, then the submission is durably accepted (queued) and not lost.
 
 *States:* OK, Block, FErr, SysErr, Off(queued), Modal(confirm).
+
+*Technical Context:*
+- Experience API: `POST /registrations/{id}/submit` (§2.1, PII "no (triggers)") — the Experience API accepts-and-acknowledges durably so a transient Salesforce outage never loses the submission (spine Consistency Conventions, "Surface responsibilities").
+- Creates/updates `Registration_Case__c` (§3) with only: `Name` (caseRef), `Channel__c`=portal, `RegType__c`=employer, `Office__c`/territory, `Status__c`=Submitted, `ODS_Ref__c` (opaque pointer to the `reg_employer` row) — no business name/TIN/address field exists on the object; AD-20 forbids writing any PII field to Salesforce here.
+- `Employer_Number__c` is explicitly NOT stored on the case at any point (§3) — the case only ever shows a "Registered" status; the actual number lives in `reg_identifier` in the ODS, issued later at sign-off (not this story).
+- P-17's confirmation reference is the Salesforce `caseRef`/`Name`, not an ODS or document identifier.
+
 *Coverage (traceability):* FR-04; Privacy/Terms consent; touchpoint T-ER2.
 *Blockers:* BLK-01 (Privacy Policy & Terms text — go-live; owned by GATE-GOLIVE / REG-QA-05).
 ```

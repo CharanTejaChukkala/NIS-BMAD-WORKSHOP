@@ -24,6 +24,13 @@
 - Given a state-allowance employer, then business registration is not required.
 
 *States:* OK, FErr(file), Block, Off, SysErr.
+
+*Technical Context:*
+- Experience API: `POST /registrations/{id}/documents` (multipart, §2.1, PII "yes (doc)") returns `{docRef}`; `DELETE /registrations/{id}/documents/{docRef}` removes a draft doc; retrieval later via `GET /documents/{docRef}` (stream).
+- Mule forwards to `sys-mayan POST /documents` (§2.2) — the only adapter to Mayan; the `docRef` returned here is the opaque reference later stored as `Verification_Item__c.MayanRef__c` (§3) once the Salesforce case is created (REG-ER-08).
+- Document verification (officer marks verified) is a later flow (`sys-mayan PATCH /documents/{id}` verification flag + `Verification_Item__c.Status__c`=verified, §6 "Document verify") — out of scope here, but this story's upload is what populates the `MayanRef__c` pointer that flow updates.
+- No `reg_employer` table stores document content/metadata; document metadata (`reg_document`) is mastered by the on-prem "core" component, separate from the employer cluster (§4 Mastering note).
+
 *Coverage (traceability):* FR-07; document rules; touchpoint T-ER2.
 *Blockers:* SOFT-02 (exact document size/retention limits TBC).
 ```
