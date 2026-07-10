@@ -1,7 +1,7 @@
 # EPIC — Foundation (Identity, Data Core & Number Issuance)
 
 **Summary:** `Epic | Foundation — Identity, Data Core & Number Issuance`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 > Self-contained context for the child stories — devs/testers need nothing outside Jira. Mostly platform
 > work (Security / ODS / Mule / Salesforce); little UI.

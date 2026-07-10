@@ -1,7 +1,7 @@
 # STORY REG-ER-UX2 — UX | Employer bulk-CSV upload — screen & results-state design
 
 **Summary:** `UX | REG-ER-UX2 | Employer bulk-CSV upload — screen & results/error-state design`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

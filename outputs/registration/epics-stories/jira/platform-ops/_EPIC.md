@@ -1,7 +1,7 @@
 # EPIC — Platform & Operations (session, environments, monitoring, admin, resilience)
 
 **Summary:** `Epic | Platform & Operations — session security, environments/CI-CD, monitoring, admin & resilience`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 > The "everyone assumed someone else owned it" epic — closes the operational gaps a build discovers in
 > month 3 if not owned from kickoff. Self-contained context below; devs/testers need nothing outside Jira.

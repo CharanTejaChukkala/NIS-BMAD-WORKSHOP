@@ -1,7 +1,7 @@
 # STORY REG-FND-04 — ODS | Canonical person & employer data model
 
 **Summary:** `ODS | REG-FND-04 | Canonical person & employer data model (fold 18 legacy schemas)`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

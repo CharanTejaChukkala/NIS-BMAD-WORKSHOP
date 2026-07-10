@@ -1,7 +1,7 @@
 # STORY REG-SEVC-05 — React | Insured-person lifetime self-service
 
 **Summary:** `React | REG-SEVC-05 | Lifetime self-service (replacement card, change of name/address)`
-**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Labels:** NISPHASE-1 · **Priority:** Low
+**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Low
 
 **Description:**
 ```

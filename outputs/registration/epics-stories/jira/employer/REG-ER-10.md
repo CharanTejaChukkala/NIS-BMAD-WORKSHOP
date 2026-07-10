@@ -1,7 +1,7 @@
 # STORY REG-ER-10 — Salesforce | State-allowance employer carve-out
 
 **Summary:** `Salesforce | REG-ER-10 | State-allowance employer carve-out (form + ID only)`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** Low
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Low
 
 **Description:**
 ```

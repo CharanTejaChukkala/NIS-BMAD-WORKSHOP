@@ -1,7 +1,7 @@
 # STORY REG-QA-01 — QA | Data-residency negative test (PII never transits Salesforce)
 
 **Summary:** `QA | REG-QA-01 | Data-residency negative test — PII never transits Salesforce`
-**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

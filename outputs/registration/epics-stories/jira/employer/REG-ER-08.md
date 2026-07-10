@@ -1,7 +1,7 @@
 # STORY REG-ER-08 — Salesforce | Employer Registration Case + approval + duplicate flag
 
 **Summary:** `Salesforce | REG-ER-08 | Registration_Case__c (employer) + approval process + queues/territory + duplicate flag`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

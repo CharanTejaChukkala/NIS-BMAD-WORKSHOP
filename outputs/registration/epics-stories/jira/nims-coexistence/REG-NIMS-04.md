@@ -1,7 +1,7 @@
 # STORY REG-NIMS-04 — Programme | Reversible cutover control
 
 **Summary:** `Programme | REG-NIMS-04 | Reversible cutover control (no sunset before parity)`
-**Issue Type:** Story · **Parent (Epic):** NIMS Coexistence & Migration · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** NIMS Coexistence & Migration · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

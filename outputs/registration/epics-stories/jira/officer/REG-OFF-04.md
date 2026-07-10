@@ -1,7 +1,7 @@
 # STORY REG-OFF-04 — Salesforce | Baseline manual document verification
 
 **Summary:** `Salesforce | REG-OFF-04 | Baseline manual document verification (gate precondition)`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

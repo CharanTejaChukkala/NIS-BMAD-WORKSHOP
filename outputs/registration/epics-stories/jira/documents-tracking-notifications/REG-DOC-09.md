@@ -1,7 +1,7 @@
 # STORY REG-DOC-09 — Mule | Notification & certificate generation service (on-prem, PII-safe)
 
 **Summary:** `Mule | REG-DOC-09 | Notification & certificate generation (R400F2/R400F2A/VC notices) — on-prem, PII-safe`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-ER-01 — React | Employer account creation & sign-in via Keycloak
 
 **Summary:** `React | REG-ER-01 | Employer account creation & sign-in via Keycloak`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

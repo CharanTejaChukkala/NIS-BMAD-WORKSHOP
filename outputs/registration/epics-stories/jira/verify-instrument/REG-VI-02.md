@@ -1,7 +1,7 @@
 # STORY REG-VI-02 — Mule | Once-only cross-registry verification (TIN / business)
 
 **Summary:** `Mule | REG-VI-02 | Once-only cross-registry TIN & business-registration verification`
-**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-SEVC-01 — React | Self-employed registration (compliance-first)
 
 **Summary:** `React | REG-SEVC-01 | Self-employed registration capture (compliance-first)`
-**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-QA-05 — Programme | Go-live readiness gate (GATE-GOLIVE)
 
 **Summary:** `Programme | REG-QA-05 | Go-live readiness gate (GATE-GOLIVE) — legal & compliance sign-off`
-**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

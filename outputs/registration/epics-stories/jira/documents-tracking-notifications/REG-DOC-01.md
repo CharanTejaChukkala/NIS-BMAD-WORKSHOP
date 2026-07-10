@@ -1,7 +1,7 @@
 # STORY REG-DOC-01 — React | Document upload component + checklist (shared)
 
 **Summary:** `React | REG-DOC-01 | Shared document-upload component + checklist`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

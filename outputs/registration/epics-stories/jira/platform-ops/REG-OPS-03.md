@@ -1,7 +1,7 @@
 # STORY REG-OPS-03 — DevOps | Monitoring & alerting for the async machinery
 
 **Summary:** `DevOps | REG-OPS-03 | Monitoring & alerting — saga, NIMS sync, reconciliation, auth`
-**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

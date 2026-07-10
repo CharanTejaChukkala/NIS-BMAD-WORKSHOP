@@ -1,7 +1,7 @@
 # STORY REG-FND-11 — Data | Phase-0 NIMS profiling & minting-model decision
 
 **Summary:** `Data | REG-FND-11 | Phase-0 NIMS profiling & minting-model decision (GATE-P0)`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

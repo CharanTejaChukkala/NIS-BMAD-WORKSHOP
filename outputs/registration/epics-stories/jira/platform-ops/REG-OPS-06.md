@@ -1,7 +1,7 @@
 # STORY REG-OPS-06 — Data | ODS & Mayan backup, restore & DR (in-country)
 
 **Summary:** `Data | REG-OPS-06 | ODS & Mayan backup, tested restore & DR — in-country`
-**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

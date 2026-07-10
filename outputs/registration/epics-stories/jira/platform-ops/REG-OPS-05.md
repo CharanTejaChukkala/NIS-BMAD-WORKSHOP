@@ -1,7 +1,7 @@
 # STORY REG-OPS-05 — Security | User & role administration (officer onboarding)
 
 **Summary:** `Security | REG-OPS-05 | User & role administration — onboard/offboard officers, assign roles & office`
-**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # EPIC — Officer Review, Approval & Issuance (J-OFF)
 
 **Summary:** `Epic | Officer Review, Approval & Issuance (J-OFF) — adjudicate cases and issue numbers`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 > Self-contained context. The officer works ONE Salesforce console (non-PII chrome) with an EMBEDDED
 > ON-PREM PII PANEL (React served on-prem, in-country). PII is fetched client-side from the ODS via Mule —

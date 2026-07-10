@@ -1,7 +1,7 @@
 # STORY REG-OFF-01 — Salesforce | Officer queue, routing & case-detail chrome
 
 **Summary:** `Salesforce | REG-OFF-01 | Officer queue, routing & case-detail chrome (non-PII)`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

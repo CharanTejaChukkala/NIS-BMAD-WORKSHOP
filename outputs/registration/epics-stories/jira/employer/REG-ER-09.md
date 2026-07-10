@@ -1,7 +1,7 @@
 # STORY REG-ER-09 — ODS | reg_employer schema + capture-time validation
 
 **Summary:** `ODS | REG-ER-09 | reg_employer schema (fold ER_* tables) + capture-time validation`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

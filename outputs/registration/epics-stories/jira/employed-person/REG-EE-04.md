@@ -1,7 +1,7 @@
 # STORY REG-EE-04 — React | Employer link
 
 **Summary:** `React | REG-EE-04 | Employer link (validate employer registration number)`
-**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-DOC-08 — Programme/UX | Assisted-digital & offline-parity channel
 
 **Summary:** `Programme | REG-DOC-08 | Assisted-digital & offline-parity channel (no user excluded)`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

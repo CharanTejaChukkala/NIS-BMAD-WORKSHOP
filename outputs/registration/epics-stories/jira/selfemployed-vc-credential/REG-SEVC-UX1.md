@@ -1,7 +1,7 @@
 # STORY REG-SEVC-UX1 — UX | Self-employed & Voluntary-Contributor screens — design
 
 **Summary:** `UX | REG-SEVC-UX1 | Self-employed & Voluntary-Contributor screens — design & states`
-**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

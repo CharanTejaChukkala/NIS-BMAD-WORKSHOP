@@ -1,7 +1,7 @@
 # EPIC — Documents, Case Tracking & Notifications
 
 **Summary:** `Epic | Documents, Case Tracking & Notifications — shared applicant experience`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 > Shared cross-journey capability (used by Employer & Employed-Person epics). Self-contained context below.
 

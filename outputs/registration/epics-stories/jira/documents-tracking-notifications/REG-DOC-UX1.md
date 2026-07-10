@@ -1,7 +1,7 @@
 # STORY REG-DOC-UX1 — UX | Tracking, notifications & document-upload — screen & state design
 
 **Summary:** `UX | REG-DOC-UX1 | Tracking, notifications & document-upload — screen & state design`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-NIMS-03 — Data | Legacy migration & integrity resolution
 
 **Summary:** `Data | REG-NIMS-03 | Legacy migration & number-quality integrity resolution`
-**Issue Type:** Story · **Parent (Epic):** NIMS Coexistence & Migration · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** NIMS Coexistence & Migration · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

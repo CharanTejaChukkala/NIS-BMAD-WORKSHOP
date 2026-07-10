@@ -1,7 +1,7 @@
 # STORY REG-ER-04 — React | Employer document checklist, upload & block-on-incomplete
 
 **Summary:** `React | REG-ER-04 | Employer document checklist, upload & block-on-incomplete`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

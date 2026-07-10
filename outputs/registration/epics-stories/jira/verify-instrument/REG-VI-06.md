@@ -1,7 +1,7 @@
 # STORY REG-VI-06 — Salesforce | Full notifications & employer-notify finalization
 
 **Summary:** `Salesforce | REG-VI-06 | Full notification design & employer-notify finalization`
-**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Labels:** NISPHASE-1 · **Priority:** Low
+**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Low
 
 **Description:**
 ```

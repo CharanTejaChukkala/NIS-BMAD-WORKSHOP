@@ -1,7 +1,7 @@
 # STORY REG-FND-01 — Security | Keycloak realm, clients, roles & SSO
 
 **Summary:** `Security | REG-FND-01 | Keycloak realm, clients, roles & SSO`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

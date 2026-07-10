@@ -1,7 +1,7 @@
 # STORY REG-QA-04 — QA | End-to-end issuance saga & idempotency harness
 
 **Summary:** `QA | REG-QA-04 | End-to-end issuance-saga & idempotency test harness`
-**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

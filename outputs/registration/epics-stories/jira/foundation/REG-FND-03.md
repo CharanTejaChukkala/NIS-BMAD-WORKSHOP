@@ -1,7 +1,7 @@
 # STORY REG-FND-03 — React | Bot/abuse mitigation on account creation
 
 **Summary:** `React | REG-FND-03 | Bot/abuse mitigation on account-creation forms`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

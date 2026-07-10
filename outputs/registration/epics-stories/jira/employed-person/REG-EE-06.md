@@ -1,7 +1,7 @@
 # STORY REG-EE-06 — Mule | Registration integration API (employee)
 
 **Summary:** `Mule | REG-EE-06 | Registration integration API (employee) — submit, duplicate-check & allocate`
-**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-OFF-08 — Salesforce | Reject / request more information
 
 **Summary:** `Salesforce | REG-OFF-08 | Reject / request-more-info (automated vs human)`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

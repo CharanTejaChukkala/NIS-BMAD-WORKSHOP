@@ -1,7 +1,7 @@
 # STORY REG-ER-05 — React | Employer bulk-CSV employee upload with validation results
 
 **Summary:** `React | REG-ER-05 | Employer bulk-CSV employee upload with validation results`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

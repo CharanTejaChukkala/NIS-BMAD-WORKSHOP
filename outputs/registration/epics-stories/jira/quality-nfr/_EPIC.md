@@ -1,7 +1,7 @@
 # EPIC — Quality & NFR Verification
 
 **Summary:** `Epic | Quality & NFR Verification — make the invariants executable`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 > Cross-cutting; gates Phase-1 acceptance. A feature story is "done" only when the relevant check passes.
 

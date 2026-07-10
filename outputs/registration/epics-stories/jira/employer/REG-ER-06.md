@@ -1,7 +1,7 @@
 # STORY REG-ER-06 — React | Employer review, consent, submit & confirmation
 
 **Summary:** `React | REG-ER-06 | Employer review, consent, submit & confirmation`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

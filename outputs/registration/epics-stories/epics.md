@@ -253,7 +253,8 @@ The operational substrate discovered too late if unowned: explicit logout & sess
 > The individual, **self-contained, Jira-ready** story files live in `jira/<epic>/` — one file per story plus an
 > `_EPIC.md` context file per epic. **Export from there.** Each summary leads with the technology/team; all
 > detail (interfaces, screens, states, the real NIS form codes, and acceptance criteria) lives in each file's
-> Description (no separate AC field, matching the `GNP1-531` Jira export). Label `NISPHASE-1`.
+> Description (no separate AC field, matching the `GNP1-531` Jira export). **Target Jira project: `GNP1`**
+> (Guyana-NIS Phase 1). Label `NISPHASE-1`.
 >
 > **Amendments applied (2026-07-09):** party-review (GATE-P0 dep on the minter; cross-epic saga spans; Epic 9
 > added; GATE-GOLIVE milestone; false-positive-duplicate story) and coverage gap-fill (portal shell P-06;

@@ -1,7 +1,7 @@
 # STORY REG-FND-07 — ODS | Idempotent allocation & durable issuance saga
 
 **Summary:** `ODS | REG-FND-07 | Idempotent allocation & durable issuance saga (ledger)`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

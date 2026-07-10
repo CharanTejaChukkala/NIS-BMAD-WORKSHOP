@@ -1,7 +1,7 @@
 # STORY REG-FND-02 — Security | Deny-by-default RBAC enforcement across tiers
 
 **Summary:** `Security | REG-FND-02 | Deny-by-default RBAC enforcement across all tiers`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

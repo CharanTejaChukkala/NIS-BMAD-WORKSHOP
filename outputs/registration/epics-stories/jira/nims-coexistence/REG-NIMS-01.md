@@ -1,7 +1,7 @@
 # STORY REG-NIMS-01 — Mule | NIMS CSV import/export & reconciliation feed
 
 **Summary:** `Mule | REG-NIMS-01 | sys-nims CSV import/export & reconciliation feed`
-**Issue Type:** Story · **Parent (Epic):** NIMS Coexistence & Migration · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** NIMS Coexistence & Migration · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

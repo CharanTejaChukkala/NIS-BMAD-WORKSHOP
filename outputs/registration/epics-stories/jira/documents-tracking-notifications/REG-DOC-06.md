@@ -1,7 +1,7 @@
 # STORY REG-DOC-06 — React | Portal shell — landing, registration-type select & dashboard
 
 **Summary:** `React | REG-DOC-06 | Portal shell — landing, registration-type select & dashboard`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

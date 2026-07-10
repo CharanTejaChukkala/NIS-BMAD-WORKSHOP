@@ -1,7 +1,7 @@
 # STORY REG-DOC-02 — React | Applicant case-status timeline
 
 **Summary:** `React | REG-DOC-02 | Applicant case-status timeline`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-VI-05 — Security | Full enforced RBAC grant matrix
 
 **Summary:** `Security | REG-VI-05 | Full enforced RBAC grant matrix`
-**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

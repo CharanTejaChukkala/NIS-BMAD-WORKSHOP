@@ -1,7 +1,7 @@
 # STORY REG-DOC-UX2 — UX | Portal shell, help & assisted-digital screens — design
 
 **Summary:** `UX | REG-DOC-UX2 | Portal shell, help & assisted-digital screens — design & states`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

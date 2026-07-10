@@ -1,7 +1,7 @@
 # STORY REG-OFF-10 — Salesforce | Physical card production & dispatch tracking
 
 **Summary:** `Salesforce | REG-OFF-10 | Physical Social Security Card (R400F6) production & dispatch tracking`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

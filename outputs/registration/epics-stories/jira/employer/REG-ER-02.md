@@ -1,7 +1,7 @@
 # STORY REG-ER-02 — React | Employer business details capture with real-time validation
 
 **Summary:** `React | REG-ER-02 | Employer business details capture with real-time validation`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

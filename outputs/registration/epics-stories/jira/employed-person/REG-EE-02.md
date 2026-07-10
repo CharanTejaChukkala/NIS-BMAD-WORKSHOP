@@ -1,7 +1,7 @@
 # STORY REG-EE-02 — React | Employee personal details (Unicode + alias) + validation
 
 **Summary:** `React | REG-EE-02 | Employee personal details capture (Unicode + alias) with validation`
-**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

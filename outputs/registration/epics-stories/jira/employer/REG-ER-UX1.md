@@ -1,7 +1,7 @@
 # STORY REG-ER-UX1 — UX | Employer registration wizard — screen, interaction & state design
 
 **Summary:** `UX | REG-ER-UX1 | Employer registration wizard — screen, interaction & state design`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

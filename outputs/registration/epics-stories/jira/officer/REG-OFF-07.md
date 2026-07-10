@@ -1,7 +1,7 @@
 # STORY REG-OFF-07 — Salesforce | Issuance confirmation & saga completion
 
 **Summary:** `Salesforce | REG-OFF-07 | Issuance confirmation, saga ack & mint-failure handling`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-DOC-04 — Mule | Documents & notifications integration
 
 **Summary:** `Mule | REG-DOC-04 | Documents (Mayan) & notifications (notify) integration`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

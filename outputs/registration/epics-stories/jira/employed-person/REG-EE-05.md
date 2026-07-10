@@ -1,7 +1,7 @@
 # STORY REG-EE-05 — React | Employee review, submit & NIS number
 
 **Summary:** `React | REG-EE-05 | Employee review, submit & NIS-number confirmation`
-**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

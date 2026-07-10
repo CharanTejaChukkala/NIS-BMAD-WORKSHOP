@@ -1,7 +1,7 @@
 # STORY REG-DOC-03 — React | Notifications view
 
 **Summary:** `React | REG-DOC-03 | Applicant notifications view`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

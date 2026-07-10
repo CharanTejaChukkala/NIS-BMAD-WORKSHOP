@@ -1,7 +1,7 @@
 # EPIC — NIMS Coexistence & Migration
 
 **Summary:** `Epic | NIMS Coexistence & Migration — retire the legacy system without corrupting the record`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 > Self-contained context. NIMS integrates by MANUAL CSV ONLY (no synchronous API). All stories depend on
 > GATE-P0 (Foundation REG-FND-11) for the minting model.

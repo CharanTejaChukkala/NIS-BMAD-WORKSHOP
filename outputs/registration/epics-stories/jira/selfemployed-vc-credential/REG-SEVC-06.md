@@ -1,7 +1,7 @@
 # STORY REG-SEVC-06 — Programme | Foreign-national / illegal-entrant registration path
 
 **Summary:** `Programme | REG-SEVC-06 | Foreign-national / illegal-entrant registration path`
-**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Labels:** NISPHASE-1 · **Priority:** Low
+**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Low
 
 **Description:**
 ```

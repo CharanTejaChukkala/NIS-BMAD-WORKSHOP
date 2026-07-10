@@ -1,7 +1,7 @@
 # STORY REG-SEVC-02 — Salesforce | Self-employed compliance bona-fide assessment
 
 **Summary:** `Salesforce | REG-SEVC-02 | Compliance bona-fide assessment BEFORE any number`
-**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

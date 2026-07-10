@@ -1,7 +1,7 @@
 # STORY REG-FND-05 — ODS | Governed reference data
 
 **Summary:** `ODS | REG-FND-05 | Governed reference data (ISO 3166 + 11 legacy lookups)`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

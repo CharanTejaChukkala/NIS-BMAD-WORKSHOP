@@ -1,7 +1,7 @@
 # STORY REG-NIMS-02 — ODS | Origin-owns sync & reconciliation with settlement clock
 
 **Summary:** `ODS | REG-NIMS-02 | Origin-owns sync + ledger reconciliation with settlement clock`
-**Issue Type:** Story · **Parent (Epic):** NIMS Coexistence & Migration · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** NIMS Coexistence & Migration · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

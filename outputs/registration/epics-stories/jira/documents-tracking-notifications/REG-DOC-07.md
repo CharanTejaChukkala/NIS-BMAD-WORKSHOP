@@ -1,7 +1,7 @@
 # STORY REG-DOC-07 — React | Portal help, assisted-digital & legal/error pages
 
 **Summary:** `React | REG-DOC-07 | Portal help, assisted-digital info & legal/error pages`
-**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Documents/Tracking/Notifications · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

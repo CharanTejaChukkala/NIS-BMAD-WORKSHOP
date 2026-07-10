@@ -1,7 +1,7 @@
 # STORY REG-QA-02 — QA | Accessibility conformance (WCAG 2.1 AA)
 
 **Summary:** `QA | REG-QA-02 | Accessibility conformance (WCAG 2.1 AA) across screens & states`
-**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

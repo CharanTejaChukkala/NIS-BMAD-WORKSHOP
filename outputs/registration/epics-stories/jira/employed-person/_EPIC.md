@@ -1,7 +1,7 @@
 # EPIC — Employed-Person Registration (J-EE)
 
 **Summary:** `Epic | Employed-Person Registration (J-EE) — register online and issue a lifetime NIS number`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 > Self-contained context for the child stories. Same platform as the programme (React portal → on-prem
 > MuleSoft → ODS[PII+minting] / Mayan[docs] / Salesforce[process, NON-PII] / Keycloak). PII stays in Guyana.

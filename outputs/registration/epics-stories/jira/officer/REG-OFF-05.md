@@ -1,7 +1,7 @@
 # STORY REG-OFF-05 — Salesforce | Duplicate-verdict review & false-positive disambiguation
 
 **Summary:** `Salesforce | REG-OFF-05 | Duplicate-verdict review & false-positive disambiguation`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

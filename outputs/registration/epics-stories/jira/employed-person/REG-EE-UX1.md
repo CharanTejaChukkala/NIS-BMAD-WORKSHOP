@@ -1,7 +1,7 @@
 # STORY REG-EE-UX1 — UX | Employed-person registration wizard — screen & state design
 
 **Summary:** `UX | REG-EE-UX1 | Employed-person registration wizard — screen, interaction & state design`
-**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

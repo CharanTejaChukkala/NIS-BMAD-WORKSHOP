@@ -1,7 +1,7 @@
 # STORY REG-EE-08 — ODS | Employee record, duplicate-check & status-change branch
 
 **Summary:** `ODS | REG-EE-08 | reg_person capture, duplicate-check & status-change branch`
-**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

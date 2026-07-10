@@ -1,7 +1,7 @@
 # STORY REG-FND-10 — Salesforce | Registration case-model scaffolding + territory/queues
 
 **Summary:** `Salesforce | REG-FND-10 | Registration_Case__c scaffolding (non-PII) + territory/queues`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

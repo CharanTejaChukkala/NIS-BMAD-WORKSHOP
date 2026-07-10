@@ -1,7 +1,7 @@
 # STORY REG-OPS-04 — React | Audit-log viewer (admin, on-prem)
 
 **Summary:** `React | REG-OPS-04 | Audit-log viewer — search who/when/what (on-prem, admin-gated)`
-**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

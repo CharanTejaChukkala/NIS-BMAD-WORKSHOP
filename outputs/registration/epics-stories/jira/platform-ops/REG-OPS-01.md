@@ -1,7 +1,7 @@
 # STORY REG-OPS-01 — Security | Logout & session policy across all surfaces
 
 **Summary:** `Security | REG-OPS-01 | Explicit logout & session policy (portal, officer console, PII panel)`
-**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

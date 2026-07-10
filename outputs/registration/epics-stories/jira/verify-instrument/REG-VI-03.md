@@ -1,7 +1,7 @@
 # STORY REG-VI-03 — Salesforce | Full digital persona-specific approval workflow
 
 **Summary:** `Salesforce | REG-VI-03 | Full digital persona-specific approval workflow`
-**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

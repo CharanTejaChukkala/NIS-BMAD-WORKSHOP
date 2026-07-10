@@ -1,7 +1,7 @@
 # STORY REG-OFF-UX1 — UX | Officer console & on-prem PII panel — screen & state design
 
 **Summary:** `UX | REG-OFF-UX1 | Officer console & on-prem PII panel — screen, interaction & state design`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

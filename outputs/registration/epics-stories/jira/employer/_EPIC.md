@@ -1,7 +1,7 @@
 # EPIC — Employer Registration (J-ER)
 
 **Summary:** `Epic | Employer Registration (J-ER) — register a business online and issue an Employer Number`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 > This Epic description is **self-contained** — it carries the interface catalogue and UX guidelines the
 > child stories rely on, so developers and testers need nothing outside Jira. Each child story inlines its

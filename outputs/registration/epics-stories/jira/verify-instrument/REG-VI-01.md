@@ -1,7 +1,7 @@
 # STORY REG-VI-01 — Salesforce | Digital document verification (evidence-scored)
 
 **Summary:** `Salesforce | REG-VI-01 | Digital document verification (evidence-scored, replaces manual)`
-**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Verify & Instrument · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-EE-01 — React | Employee account creation & sign-in
 
 **Summary:** `React | REG-EE-01 | Employee account creation & sign-in via Keycloak`
-**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Employed-Person Registration (J-EE) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

@@ -1,7 +1,7 @@
 # STORY REG-OFF-02 — React | On-prem PII panel — client-side PII view & edit
 
 **Summary:** `React | REG-OFF-02 | On-prem PII panel — client-side PII view & edit (embedded in console)`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

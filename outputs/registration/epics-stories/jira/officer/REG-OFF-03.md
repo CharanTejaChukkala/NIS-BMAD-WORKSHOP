@@ -1,7 +1,7 @@
 # STORY REG-OFF-03 — React | On-prem PII panel — document viewer & duplicate compare
 
 **Summary:** `React | REG-OFF-03 | On-prem PII panel — document viewer & duplicate compare`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

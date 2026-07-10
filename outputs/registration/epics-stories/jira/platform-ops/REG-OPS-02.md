@@ -1,7 +1,7 @@
 # STORY REG-OPS-02 — DevOps | Environments, CI/CD & cross-zone connectivity
 
 **Summary:** `DevOps | REG-OPS-02 | Environments (DEV→TEST→UAT→PROD), CI/CD & on-prem↔cloud connectivity`
-**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Platform & Operations · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

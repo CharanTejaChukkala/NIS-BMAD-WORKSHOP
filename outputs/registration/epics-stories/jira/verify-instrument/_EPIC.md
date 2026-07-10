@@ -1,7 +1,7 @@
 # EPIC — Verify & Instrument (Phase 2, outline)
 
 **Summary:** `Epic | Verify & Instrument (Phase 2) — automate the Phase-1 baseline controls`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 > Phase-2 outline stories — detailed when scheduled. Automates/instruments the Phase-1 baselines.
 

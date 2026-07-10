@@ -1,7 +1,7 @@
 # STORY REG-FND-08 — ODS | One-number-per-person resolution
 
 **Summary:** `ODS | REG-FND-08 | One-number-per-person resolution (status-change branch)`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

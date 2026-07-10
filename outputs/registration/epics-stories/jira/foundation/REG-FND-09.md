@@ -1,7 +1,7 @@
 # STORY REG-FND-09 — Mule | Registration integration API scaffolding
 
 **Summary:** `Mule | REG-FND-09 | Registration integration API scaffolding (no orchestration tier)`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** High
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** High
 
 **Description:**
 ```

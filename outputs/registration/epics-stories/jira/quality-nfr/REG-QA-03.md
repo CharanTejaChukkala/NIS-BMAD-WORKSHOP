@@ -1,7 +1,7 @@
 # STORY REG-QA-03 — QA | Performance — client-side PII fetch & portal (low-bandwidth)
 
 **Summary:** `QA | REG-QA-03 | Performance — client-side PII fetch & portal under low bandwidth`
-**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Quality & NFR Verification · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

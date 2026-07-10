@@ -1,7 +1,7 @@
 # STORY REG-SEVC-03 — Salesforce/React | Voluntary Contributor registration
 
 **Summary:** `Salesforce | REG-SEVC-03 | Voluntary Contributor — eligibility + direct-to-GM approval`
-**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

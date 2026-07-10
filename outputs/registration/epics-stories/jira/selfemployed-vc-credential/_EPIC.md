@@ -1,7 +1,7 @@
 # EPIC — Self-Employed, Voluntary Contributor & Digital Credential (Phase 3, outline)
 
 **Summary:** `Epic | Self-Employed, Voluntary Contributor & Digital Credential (Phase 3)`
-**Issue Type:** Epic · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Epic · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 > Phase-3 outline. Self-contained context below.
 

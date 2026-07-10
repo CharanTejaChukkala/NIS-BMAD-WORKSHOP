@@ -1,7 +1,7 @@
 # STORY REG-OFF-06 — Salesforce | Persona sign-off → mint trigger (officer-gated)
 
 **Summary:** `Salesforce | REG-OFF-06 | Persona-appropriate sign-off → ODS mint (officer-gated)`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

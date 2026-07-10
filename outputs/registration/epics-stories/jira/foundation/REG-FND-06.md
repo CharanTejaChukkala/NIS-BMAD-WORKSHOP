@@ -1,7 +1,7 @@
 # STORY REG-FND-06 — ODS | NIS/Employer number minting service (CHK_FOR_UPDATE port)
 
 **Summary:** `ODS | REG-FND-06 | Number minting service — CHK_FOR_UPDATE port (gapless, check-digit)`
-**Issue Type:** Story · **Parent (Epic):** Foundation · **Labels:** NISPHASE-1 · **Priority:** Highest
+**Issue Type:** Story · **Parent (Epic):** Foundation · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Highest
 
 **Description:**
 ```

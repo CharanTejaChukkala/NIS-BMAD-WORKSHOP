@@ -1,7 +1,7 @@
 # STORY REG-ER-03 — React | Employer contact & address capture
 
 **Summary:** `React | REG-ER-03 | Employer contact & address capture`
-**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Labels:** NISPHASE-1 · **Priority:** Medium
+**Issue Type:** Story · **Parent (Epic):** Employer Registration (J-ER) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Medium
 
 **Description:**
 ```

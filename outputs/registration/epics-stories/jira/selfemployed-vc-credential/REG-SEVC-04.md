@@ -1,7 +1,7 @@
 # STORY REG-SEVC-04 — Salesforce/ODS | Digital NIS card / verifiable credential
 
 **Summary:** `Salesforce | REG-SEVC-04 | Digital NIS card / verifiable credential`
-**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Labels:** NISPHASE-1 · **Priority:** Low
+**Issue Type:** Story · **Parent (Epic):** SE/VC/Credential · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Low
 
 **Description:**
 ```

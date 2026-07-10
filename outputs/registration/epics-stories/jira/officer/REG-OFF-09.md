@@ -1,7 +1,7 @@
 # STORY REG-OFF-09 — Salesforce | Reassign / escalate (Georgetown-only step)
 
 **Summary:** `Salesforce | REG-OFF-09 | Reassign / escalate (Senior/Chief Inspector, Georgetown-only)`
-**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Labels:** NISPHASE-1 · **Priority:** Low
+**Issue Type:** Story · **Parent (Epic):** Officer Review (J-OFF) · **Project:** GNP1 · **Labels:** NISPHASE-1 · **Priority:** Low
 
 **Description:**
 ```
